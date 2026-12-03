@@ -24,6 +24,7 @@
 |M|[Midterm Presentation](Assignments/Mid_Term_Presentation.html)|Midterm - RI Hospital Discharge Data|
 |K|[Heart Disease Kaggle Project](Kaggle_Assignment/heart_disease.ipynb)|Kaggle - Heart Disease Prediction ([slides](Kaggle_Assignment/Heart%20Disease%20Prediction.pdf), [notes](Kaggle_Assignment/heart_disease_notes.md))|
 |L|[LASSO vs. OLS](Assignments/LASSO_vs_OLS.html)|In-class - LASSO vs. Linear Regression ([notebook](Assignments/LASSO_vs_OLS.ipynb))|
+|LLM|[Three Stages of Training an LLM](LLM_Assignment/LLM_three_stages_slides.pdf)|LLM - Pre-training, SFT and DPO with SmolLM2-135M ([notebook](LLM_Assignment/smollm2_three_stages.ipynb), [OLMo 2 1B version for Colab](LLM_Assignment/olmo_three_stages.ipynb))|
 
 ## Archived
 
