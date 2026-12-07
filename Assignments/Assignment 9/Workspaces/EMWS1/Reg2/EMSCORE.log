@@ -1,0 +1,2341 @@
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:07:59" );
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Score Log";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+*------------------------------------------------------------*
+* Score Log
+Date:                November 30, 2026
+Time:                18:07:59
+*------------------------------------------------------------*
+MPRINT(EM_DIAGRAM):    filename O0IRR4W1 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\Reg2\EMSCORE.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):   proc printto print=O0IRR4W1 new;
+MPRINT(EM_DIAGRAM):   run;
+96457      proc transpose data=EMWS1.Reg2_EMESTIMATE out=WORK.TEMPREG;
+MPRINT(EM_DIAGRAM):    proc transpose data=EMWS1.Reg2_EMESTIMATE out=WORK.TEMPREG;
+96458      where _CHOSEN_ ne '' and _TYPE_='PARMS';
+MPRINT(EM_DIAGRAM):   where _CHOSEN_ ne '' and _TYPE_='PARMS';
+96459      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 1 observations read from the data set EMWS1.REG2_EMESTIMATE.
+      WHERE (_CHOSEN_ not = ' ') and (_TYPE_='PARMS');
+NOTE: The data set WORK.TEMPREG has 64 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.03 seconds
+      
+
+96460      proc transpose data=EMWS1.Reg2_MAPDS out=WORK.TEMPREG2(rename=(TARGET=_TARGET_));
+MPRINT(EM_DIAGRAM):   proc transpose data=EMWS1.Reg2_MAPDS out=WORK.TEMPREG2(rename=(TARGET=_TARGET_));
+96461      var "ContractMONTH_TO_MONTH"n--"tenure"n;
+MPRINT(EM_DIAGRAM):   var "ContractMONTH_TO_MONTH"n--"tenure"n;
+96462      run;
+MPRINT(EM_DIAGRAM):   run;
+
+WARNING: The variable TARGET in the DROP, KEEP, or RENAME list has never been referenced.
+NOTE: There were 2 observations read from the data set EMWS1.REG2_MAPDS.
+NOTE: The data set WORK.TEMPREG2 has 30 observations and 4 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.03 seconds
+      
+
+96463      proc sort data=WORK.TEMPREG NOTHREADS;
+MPRINT(EM_DIAGRAM):   proc sort data=WORK.TEMPREG NOTHREADS;
+96464      by _NAME_;
+MPRINT(EM_DIAGRAM):   by _NAME_;
+96465      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 64 observations read from the data set WORK.TEMPREG.
+NOTE: The data set WORK.TEMPREG has 64 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.01 seconds
+      
+
+96466      proc sort data=WORK.TEMPREG2 NOTHREADS;
+MPRINT(EM_DIAGRAM):   proc sort data=WORK.TEMPREG2 NOTHREADS;
+96467      by _NAME_;
+MPRINT(EM_DIAGRAM):   by _NAME_;
+96468      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 30 observations read from the data set WORK.TEMPREG2.
+NOTE: The data set WORK.TEMPREG2 has 30 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+96469      data WORK.TEMPREG3;
+MPRINT(EM_DIAGRAM):   data WORK.TEMPREG3;
+96470      merge WORK.TEMPREG(in=ina) WORK.TEMPREG2(in=inb);
+MPRINT(EM_DIAGRAM):   merge WORK.TEMPREG(in=ina) WORK.TEMPREG2(in=inb);
+96471      by _NAME_;
+MPRINT(EM_DIAGRAM):   by _NAME_;
+96472      if (ina and inb) and Churn ne . then output;
+MPRINT(EM_DIAGRAM):   if (ina and inb) and Churn ne . then output;
+96473      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 64 observations read from the data set WORK.TEMPREG.
+NOTE: There were 30 observations read from the data set WORK.TEMPREG2.
+NOTE: The data set WORK.TEMPREG3 has 19 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.00 seconds
+      
+
+96474      data WORK.TEMPREG3(KEEP=TERM);
+MPRINT(EM_DIAGRAM):   data WORK.TEMPREG3(KEEP=TERM);
+96475      length term $32;
+MPRINT(EM_DIAGRAM):   length term $32;
+96476      set WORK.TEMPREG3;
+MPRINT(EM_DIAGRAM):   set WORK.TEMPREG3;
+96477      i=1;
+MPRINT(EM_DIAGRAM):   i=1;
+96478      do while( scan(input , i, '*') ne '' );
+MPRINT(EM_DIAGRAM):   do while( scan(input , i, '*') ne '' );
+96479      term= scan(input , i, '*');
+MPRINT(EM_DIAGRAM):   term= scan(input , i, '*');
+96480      i=i+1;
+MPRINT(EM_DIAGRAM):   i=i+1;
+96481      output;
+MPRINT(EM_DIAGRAM):   output;
+96482      end;
+MPRINT(EM_DIAGRAM):   end;
+96483      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 19 observations read from the data set WORK.TEMPREG3.
+NOTE: The data set WORK.TEMPREG3 has 19 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.03 seconds
+      
+
+96484      proc sort data=WORK.TEMPREG3 nodupkey NOTHREADS;
+MPRINT(EM_DIAGRAM):   proc sort data=WORK.TEMPREG3 nodupkey NOTHREADS;
+96485      by TERM;
+MPRINT(EM_DIAGRAM):   by TERM;
+96486      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 19 observations read from the data set WORK.TEMPREG3.
+NOTE: 8 observations with duplicate key values were deleted.
+NOTE: The data set WORK.TEMPREG3 has 11 observations and 1 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.00 seconds
+      
+
+96487      filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\Reg2\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):    filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\Reg2\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Reg2: Scoring DATA data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+96488      *------------------------------------------------------------*;
+96489      * Reg2: Scoring DATA data;
+96490      *------------------------------------------------------------*;
+96491      data EMWS1.Reg2_TRAIN
+96492      / view=EMWS1.Reg2_TRAIN
+96493      ;
+MPRINT(EM_DIAGRAM):   data EMWS1.Reg2_TRAIN / view=EMWS1.Reg2_TRAIN ;
+96494      set EMWS1.Impt_TRAIN
+96495      ;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_TRAIN ;
+96496      %inc emflow;
+NOTE: %INCLUDE (level 1) file EMFLOW is file C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\Reg2\EMFLOWSCORE.sas.
+96497     +*************************************;
+MPRINT(EM_DIAGRAM):   *************************************;
+96498     +*** begin scoring code for regression;
+MPRINT(EM_DIAGRAM):   *** begin scoring code for regression;
+96499     +*************************************;
+MPRINT(EM_DIAGRAM):   *************************************;
+96500     +
+96501     +length _WARN_ $4;
+MPRINT(EM_DIAGRAM):   length _WARN_ $4;
+96502     +label _WARN_ = 'Warnings' ;
+MPRINT(EM_DIAGRAM):   label _WARN_ = 'Warnings' ;
+96503     +
+96504     +length I_Churn $ 3;
+MPRINT(EM_DIAGRAM):   length I_Churn $ 3;
+96505     +label I_Churn = 'Into: Churn' ;
+MPRINT(EM_DIAGRAM):   label I_Churn = 'Into: Churn' ;
+96506     +*** Target Values;
+MPRINT(EM_DIAGRAM):   *** Target Values;
+96507     +array REG2DRF [2] $3 _temporary_ ('YES' 'NO' );
+MPRINT(EM_DIAGRAM):   array REG2DRF [2] $3 _temporary_ ('YES' 'NO' );
+96508     +label U_Churn = 'Unnormalized Into: Churn' ;
+MPRINT(EM_DIAGRAM):   label U_Churn = 'Unnormalized Into: Churn' ;
+96509     +format U_Churn $3.;
+MPRINT(EM_DIAGRAM):   format U_Churn $3.;
+96510     +length U_Churn $ 3;
+MPRINT(EM_DIAGRAM):   length U_Churn $ 3;
+96511     +*** Unnormalized target values;
+MPRINT(EM_DIAGRAM):   *** Unnormalized target values;
+96512     +array REG2DRU[2] $ 3 _temporary_ ('Yes'  'No ' );
+MPRINT(EM_DIAGRAM):   array REG2DRU[2] $ 3 _temporary_ ('Yes' 'No ' );
+96513     +
+96514     +*** Generate dummy variables for Churn ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for Churn ;
+96515     +drop _Y ;
+MPRINT(EM_DIAGRAM):   drop _Y ;
+96516     +label F_Churn = 'From: Churn' ;
+MPRINT(EM_DIAGRAM):   label F_Churn = 'From: Churn' ;
+96517     +length F_Churn $ 3;
+MPRINT(EM_DIAGRAM):   length F_Churn $ 3;
+96518     +F_Churn = put( Churn , $3. );
+MPRINT(EM_DIAGRAM):   F_Churn = put( Churn , $3. );
+96519     +%DMNORMIP( F_Churn )
+MPRINT(DMNORMIP):   call dmnorm(F_Churn,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96520     +if missing( Churn ) then do;
+MPRINT(EM_DIAGRAM):   if missing( Churn ) then do;
+96521     +   _Y = .;
+MPRINT(EM_DIAGRAM):   _Y = .;
+96522     +end;
+MPRINT(EM_DIAGRAM):   end;
+96523     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96524     +   if F_Churn = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if F_Churn = 'NO' then do;
+96525     +      _Y = 1;
+MPRINT(EM_DIAGRAM):   _Y = 1;
+96526     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96527     +   else if F_Churn = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if F_Churn = 'YES' then do;
+96528     +      _Y = 0;
+MPRINT(EM_DIAGRAM):   _Y = 0;
+96529     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96530     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96531     +      _Y = .;
+MPRINT(EM_DIAGRAM):   _Y = .;
+96532     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96533     +end;
+MPRINT(EM_DIAGRAM):   end;
+96534     +
+96535     +drop _DM_BAD;
+MPRINT(EM_DIAGRAM):   drop _DM_BAD;
+96536     +_DM_BAD=0;
+MPRINT(EM_DIAGRAM):   _DM_BAD=0;
+96537     +
+96538     +*** Check IMP_TotalCharges for missing values ;
+MPRINT(EM_DIAGRAM):   *** Check IMP_TotalCharges for missing values ;
+96539     +if missing( IMP_TotalCharges ) then do;
+MPRINT(EM_DIAGRAM):   if missing( IMP_TotalCharges ) then do;
+96540     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96541     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96542     +end;
+MPRINT(EM_DIAGRAM):   end;
+96543     +
+96544     +*** Check tenure for missing values ;
+MPRINT(EM_DIAGRAM):   *** Check tenure for missing values ;
+96545     +if missing( tenure ) then do;
+MPRINT(EM_DIAGRAM):   if missing( tenure ) then do;
+96546     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96547     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96548     +end;
+MPRINT(EM_DIAGRAM):   end;
+96549     +
+96550     +*** Generate dummy variables for Contract ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for Contract ;
+96551     +drop _1_0 _1_1 ;
+MPRINT(EM_DIAGRAM):   drop _1_0 _1_1 ;
+96552     +if missing( Contract ) then do;
+MPRINT(EM_DIAGRAM):   if missing( Contract ) then do;
+96553     +   _1_0 = .;
+MPRINT(EM_DIAGRAM):   _1_0 = .;
+96554     +   _1_1 = .;
+MPRINT(EM_DIAGRAM):   _1_1 = .;
+96555     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96556     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96557     +end;
+MPRINT(EM_DIAGRAM):   end;
+96558     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96559     +   length _dm14 $ 14; drop _dm14 ;
+MPRINT(EM_DIAGRAM):   length _dm14 $ 14;
+MPRINT(EM_DIAGRAM):   drop _dm14 ;
+96560     +   _dm14 = put( Contract , $14. );
+MPRINT(EM_DIAGRAM):   _dm14 = put( Contract , $14. );
+96561     +   %DMNORMIP( _dm14 )
+MPRINT(DMNORMIP):   call dmnorm(_dm14,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96562     +   if _dm14 = 'MONTH-TO-MONTH'  then do;
+MPRINT(EM_DIAGRAM):   if _dm14 = 'MONTH-TO-MONTH' then do;
+96563     +      _1_0 = 1;
+MPRINT(EM_DIAGRAM):   _1_0 = 1;
+96564     +      _1_1 = 0;
+MPRINT(EM_DIAGRAM):   _1_1 = 0;
+96565     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96566     +   else if _dm14 = 'TWO YEAR'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm14 = 'TWO YEAR' then do;
+96567     +      _1_0 = -1;
+MPRINT(EM_DIAGRAM):   _1_0 = -1;
+96568     +      _1_1 = -1;
+MPRINT(EM_DIAGRAM):   _1_1 = -1;
+96569     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96570     +   else if _dm14 = 'ONE YEAR'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm14 = 'ONE YEAR' then do;
+96571     +      _1_0 = 0;
+MPRINT(EM_DIAGRAM):   _1_0 = 0;
+96572     +      _1_1 = 1;
+MPRINT(EM_DIAGRAM):   _1_1 = 1;
+96573     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96574     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96575     +      _1_0 = .;
+MPRINT(EM_DIAGRAM):   _1_0 = .;
+96576     +      _1_1 = .;
+MPRINT(EM_DIAGRAM):   _1_1 = .;
+96577     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96578     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96579     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96580     +end;
+MPRINT(EM_DIAGRAM):   end;
+96581     +
+96582     +*** Generate dummy variables for InternetService ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for InternetService ;
+96583     +drop _4_0 _4_1 ;
+MPRINT(EM_DIAGRAM):   drop _4_0 _4_1 ;
+96584     +if missing( InternetService ) then do;
+MPRINT(EM_DIAGRAM):   if missing( InternetService ) then do;
+96585     +   _4_0 = .;
+MPRINT(EM_DIAGRAM):   _4_0 = .;
+96586     +   _4_1 = .;
+MPRINT(EM_DIAGRAM):   _4_1 = .;
+96587     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96588     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96589     +end;
+MPRINT(EM_DIAGRAM):   end;
+96590     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96591     +   length _dm11 $ 11; drop _dm11 ;
+MPRINT(EM_DIAGRAM):   length _dm11 $ 11;
+MPRINT(EM_DIAGRAM):   drop _dm11 ;
+96592     +   _dm11 = put( InternetService , $11. );
+MPRINT(EM_DIAGRAM):   _dm11 = put( InternetService , $11. );
+96593     +   %DMNORMIP( _dm11 )
+MPRINT(DMNORMIP):   call dmnorm(_dm11,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96594     +   if _dm11 = 'FIBER OPTIC'  then do;
+MPRINT(EM_DIAGRAM):   if _dm11 = 'FIBER OPTIC' then do;
+96595     +      _4_0 = 0;
+MPRINT(EM_DIAGRAM):   _4_0 = 0;
+96596     +      _4_1 = 1;
+MPRINT(EM_DIAGRAM):   _4_1 = 1;
+96597     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96598     +   else if _dm11 = 'DSL'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm11 = 'DSL' then do;
+96599     +      _4_0 = 1;
+MPRINT(EM_DIAGRAM):   _4_0 = 1;
+96600     +      _4_1 = 0;
+MPRINT(EM_DIAGRAM):   _4_1 = 0;
+96601     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96602     +   else if _dm11 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm11 = 'NO' then do;
+96603     +      _4_0 = -1;
+MPRINT(EM_DIAGRAM):   _4_0 = -1;
+96604     +      _4_1 = -1;
+MPRINT(EM_DIAGRAM):   _4_1 = -1;
+96605     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96606     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96607     +      _4_0 = .;
+MPRINT(EM_DIAGRAM):   _4_0 = .;
+96608     +      _4_1 = .;
+MPRINT(EM_DIAGRAM):   _4_1 = .;
+96609     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96610     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96611     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96612     +end;
+MPRINT(EM_DIAGRAM):   end;
+96613     +
+96614     +*** Generate dummy variables for MultipleLines ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for MultipleLines ;
+96615     +drop _5_0 _5_1 ;
+MPRINT(EM_DIAGRAM):   drop _5_0 _5_1 ;
+96616     +if missing( MultipleLines ) then do;
+MPRINT(EM_DIAGRAM):   if missing( MultipleLines ) then do;
+96617     +   _5_0 = .;
+MPRINT(EM_DIAGRAM):   _5_0 = .;
+96618     +   _5_1 = .;
+MPRINT(EM_DIAGRAM):   _5_1 = .;
+96619     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96620     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96621     +end;
+MPRINT(EM_DIAGRAM):   end;
+96622     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96623     +   length _dm16 $ 16; drop _dm16 ;
+MPRINT(EM_DIAGRAM):   length _dm16 $ 16;
+MPRINT(EM_DIAGRAM):   drop _dm16 ;
+96624     +   _dm16 = put( MultipleLines , $16. );
+MPRINT(EM_DIAGRAM):   _dm16 = put( MultipleLines , $16. );
+96625     +   %DMNORMIP( _dm16 )
+MPRINT(DMNORMIP):   call dmnorm(_dm16,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96626     +   if _dm16 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if _dm16 = 'NO' then do;
+96627     +      _5_0 = 1;
+MPRINT(EM_DIAGRAM):   _5_0 = 1;
+96628     +      _5_1 = 0;
+MPRINT(EM_DIAGRAM):   _5_1 = 0;
+96629     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96630     +   else if _dm16 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm16 = 'YES' then do;
+96631     +      _5_0 = -1;
+MPRINT(EM_DIAGRAM):   _5_0 = -1;
+96632     +      _5_1 = -1;
+MPRINT(EM_DIAGRAM):   _5_1 = -1;
+96633     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96634     +   else if _dm16 = 'NO PHONE SERVICE'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm16 = 'NO PHONE SERVICE' then do;
+96635     +      _5_0 = 0;
+MPRINT(EM_DIAGRAM):   _5_0 = 0;
+96636     +      _5_1 = 1;
+MPRINT(EM_DIAGRAM):   _5_1 = 1;
+96637     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96638     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96639     +      _5_0 = .;
+MPRINT(EM_DIAGRAM):   _5_0 = .;
+96640     +      _5_1 = .;
+MPRINT(EM_DIAGRAM):   _5_1 = .;
+96641     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96642     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96643     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96644     +end;
+MPRINT(EM_DIAGRAM):   end;
+96645     +
+96646     +*** Generate dummy variables for OnlineSecurity ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for OnlineSecurity ;
+96647     +drop _7_0 _7_1 ;
+MPRINT(EM_DIAGRAM):   drop _7_0 _7_1 ;
+96648     +if missing( OnlineSecurity ) then do;
+MPRINT(EM_DIAGRAM):   if missing( OnlineSecurity ) then do;
+96649     +   _7_0 = .;
+MPRINT(EM_DIAGRAM):   _7_0 = .;
+96650     +   _7_1 = .;
+MPRINT(EM_DIAGRAM):   _7_1 = .;
+96651     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96652     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96653     +end;
+MPRINT(EM_DIAGRAM):   end;
+96654     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96655     +   length _dm19 $ 19; drop _dm19 ;
+MPRINT(EM_DIAGRAM):   length _dm19 $ 19;
+MPRINT(EM_DIAGRAM):   drop _dm19 ;
+96656     +   _dm19 = put( OnlineSecurity , $19. );
+MPRINT(EM_DIAGRAM):   _dm19 = put( OnlineSecurity , $19. );
+96657     +   %DMNORMIP( _dm19 )
+MPRINT(DMNORMIP):   call dmnorm(_dm19,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96658     +   if _dm19 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if _dm19 = 'NO' then do;
+96659     +      _7_0 = 1;
+MPRINT(EM_DIAGRAM):   _7_0 = 1;
+96660     +      _7_1 = 0;
+MPRINT(EM_DIAGRAM):   _7_1 = 0;
+96661     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96662     +   else if _dm19 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'YES' then do;
+96663     +      _7_0 = -1;
+MPRINT(EM_DIAGRAM):   _7_0 = -1;
+96664     +      _7_1 = -1;
+MPRINT(EM_DIAGRAM):   _7_1 = -1;
+96665     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96666     +   else if _dm19 = 'NO INTERNET SERVICE'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'NO INTERNET SERVICE' then do;
+96667     +      _7_0 = 0;
+MPRINT(EM_DIAGRAM):   _7_0 = 0;
+96668     +      _7_1 = 1;
+MPRINT(EM_DIAGRAM):   _7_1 = 1;
+96669     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96670     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96671     +      _7_0 = .;
+MPRINT(EM_DIAGRAM):   _7_0 = .;
+96672     +      _7_1 = .;
+MPRINT(EM_DIAGRAM):   _7_1 = .;
+96673     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96674     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96675     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96676     +end;
+MPRINT(EM_DIAGRAM):   end;
+96677     +
+96678     +*** Generate dummy variables for PaperlessBilling ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for PaperlessBilling ;
+96679     +drop _8_0 ;
+MPRINT(EM_DIAGRAM):   drop _8_0 ;
+96680     +if missing( PaperlessBilling ) then do;
+MPRINT(EM_DIAGRAM):   if missing( PaperlessBilling ) then do;
+96681     +   _8_0 = .;
+MPRINT(EM_DIAGRAM):   _8_0 = .;
+96682     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96683     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96684     +end;
+MPRINT(EM_DIAGRAM):   end;
+96685     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96686     +   length _dm3 $ 3; drop _dm3 ;
+MPRINT(EM_DIAGRAM):   length _dm3 $ 3;
+MPRINT(EM_DIAGRAM):   drop _dm3 ;
+96687     +   _dm3 = put( PaperlessBilling , $3. );
+MPRINT(EM_DIAGRAM):   _dm3 = put( PaperlessBilling , $3. );
+96688     +   %DMNORMIP( _dm3 )
+MPRINT(DMNORMIP):   call dmnorm(_dm3,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96689     +   if _dm3 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   if _dm3 = 'YES' then do;
+96690     +      _8_0 = -1;
+MPRINT(EM_DIAGRAM):   _8_0 = -1;
+96691     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96692     +   else if _dm3 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm3 = 'NO' then do;
+96693     +      _8_0 = 1;
+MPRINT(EM_DIAGRAM):   _8_0 = 1;
+96694     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96695     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96696     +      _8_0 = .;
+MPRINT(EM_DIAGRAM):   _8_0 = .;
+96697     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96698     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96699     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96700     +end;
+MPRINT(EM_DIAGRAM):   end;
+96701     +
+96702     +*** Generate dummy variables for PaymentMethod ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for PaymentMethod ;
+96703     +drop _10_0 _10_1 _10_2 ;
+MPRINT(EM_DIAGRAM):   drop _10_0 _10_1 _10_2 ;
+96704     +if missing( PaymentMethod ) then do;
+MPRINT(EM_DIAGRAM):   if missing( PaymentMethod ) then do;
+96705     +   _10_0 = .;
+MPRINT(EM_DIAGRAM):   _10_0 = .;
+96706     +   _10_1 = .;
+MPRINT(EM_DIAGRAM):   _10_1 = .;
+96707     +   _10_2 = .;
+MPRINT(EM_DIAGRAM):   _10_2 = .;
+96708     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96709     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96710     +end;
+MPRINT(EM_DIAGRAM):   end;
+96711     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96712     +   length _dm25 $ 25; drop _dm25 ;
+MPRINT(EM_DIAGRAM):   length _dm25 $ 25;
+MPRINT(EM_DIAGRAM):   drop _dm25 ;
+96713     +   _dm25 = put( PaymentMethod , $25. );
+MPRINT(EM_DIAGRAM):   _dm25 = put( PaymentMethod , $25. );
+96714     +   %DMNORMIP( _dm25 )
+MPRINT(DMNORMIP):   call dmnorm(_dm25,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96715     +   if _dm25 = 'ELECTRONIC CHECK'  then do;
+MPRINT(EM_DIAGRAM):   if _dm25 = 'ELECTRONIC CHECK' then do;
+96716     +      _10_0 = 0;
+MPRINT(EM_DIAGRAM):   _10_0 = 0;
+96717     +      _10_1 = 0;
+MPRINT(EM_DIAGRAM):   _10_1 = 0;
+96718     +      _10_2 = 1;
+MPRINT(EM_DIAGRAM):   _10_2 = 1;
+96719     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96720     +   else if _dm25 = 'MAILED CHECK'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm25 = 'MAILED CHECK' then do;
+96721     +      _10_0 = -1;
+MPRINT(EM_DIAGRAM):   _10_0 = -1;
+96722     +      _10_1 = -1;
+MPRINT(EM_DIAGRAM):   _10_1 = -1;
+96723     +      _10_2 = -1;
+MPRINT(EM_DIAGRAM):   _10_2 = -1;
+96724     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96725     +   else if _dm25 = 'BANK TRANSFER (AUTOMATIC)'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm25 = 'BANK TRANSFER (AUTOMATIC)' then do;
+96726     +      _10_0 = 1;
+MPRINT(EM_DIAGRAM):   _10_0 = 1;
+96727     +      _10_1 = 0;
+MPRINT(EM_DIAGRAM):   _10_1 = 0;
+96728     +      _10_2 = 0;
+MPRINT(EM_DIAGRAM):   _10_2 = 0;
+96729     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96730     +   else if _dm25 = 'CREDIT CARD (AUTOMATIC)'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm25 = 'CREDIT CARD (AUTOMATIC)' then do;
+96731     +      _10_0 = 0;
+MPRINT(EM_DIAGRAM):   _10_0 = 0;
+96732     +      _10_1 = 1;
+MPRINT(EM_DIAGRAM):   _10_1 = 1;
+96733     +      _10_2 = 0;
+MPRINT(EM_DIAGRAM):   _10_2 = 0;
+96734     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96735     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96736     +      _10_0 = .;
+MPRINT(EM_DIAGRAM):   _10_0 = .;
+96737     +      _10_1 = .;
+MPRINT(EM_DIAGRAM):   _10_1 = .;
+96738     +      _10_2 = .;
+MPRINT(EM_DIAGRAM):   _10_2 = .;
+96739     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96740     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96741     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96742     +end;
+MPRINT(EM_DIAGRAM):   end;
+96743     +
+96744     +*** Generate dummy variables for SeniorCitizen ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for SeniorCitizen ;
+96745     +drop _12_0 ;
+MPRINT(EM_DIAGRAM):   drop _12_0 ;
+96746     +if missing( SeniorCitizen ) then do;
+MPRINT(EM_DIAGRAM):   if missing( SeniorCitizen ) then do;
+96747     +   _12_0 = .;
+MPRINT(EM_DIAGRAM):   _12_0 = .;
+96748     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96749     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96750     +end;
+MPRINT(EM_DIAGRAM):   end;
+96751     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96752     +   length _dm12 $ 12; drop _dm12 ;
+MPRINT(EM_DIAGRAM):   length _dm12 $ 12;
+MPRINT(EM_DIAGRAM):   drop _dm12 ;
+96753     +   _dm12 = put( SeniorCitizen , BEST12. );
+MPRINT(EM_DIAGRAM):   _dm12 = put( SeniorCitizen , BEST12. );
+96754     +   %DMNORMIP( _dm12 )
+MPRINT(DMNORMIP):   call dmnorm(_dm12,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96755     +   if _dm12 = '0'  then do;
+MPRINT(EM_DIAGRAM):   if _dm12 = '0' then do;
+96756     +      _12_0 = 1;
+MPRINT(EM_DIAGRAM):   _12_0 = 1;
+96757     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96758     +   else if _dm12 = '1'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm12 = '1' then do;
+96759     +      _12_0 = -1;
+MPRINT(EM_DIAGRAM):   _12_0 = -1;
+96760     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96761     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96762     +      _12_0 = .;
+MPRINT(EM_DIAGRAM):   _12_0 = .;
+96763     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96764     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96765     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96766     +end;
+MPRINT(EM_DIAGRAM):   end;
+96767     +
+96768     +*** Generate dummy variables for StreamingTV ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for StreamingTV ;
+96769     +drop _14_0 _14_1 ;
+MPRINT(EM_DIAGRAM):   drop _14_0 _14_1 ;
+96770     +if missing( StreamingTV ) then do;
+MPRINT(EM_DIAGRAM):   if missing( StreamingTV ) then do;
+96771     +   _14_0 = .;
+MPRINT(EM_DIAGRAM):   _14_0 = .;
+96772     +   _14_1 = .;
+MPRINT(EM_DIAGRAM):   _14_1 = .;
+96773     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96774     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96775     +end;
+MPRINT(EM_DIAGRAM):   end;
+96776     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96777     +   length _dm19 $ 19; drop _dm19 ;
+MPRINT(EM_DIAGRAM):   length _dm19 $ 19;
+MPRINT(EM_DIAGRAM):   drop _dm19 ;
+96778     +   _dm19 = put( StreamingTV , $19. );
+MPRINT(EM_DIAGRAM):   _dm19 = put( StreamingTV , $19. );
+96779     +   %DMNORMIP( _dm19 )
+MPRINT(DMNORMIP):   call dmnorm(_dm19,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96780     +   if _dm19 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if _dm19 = 'NO' then do;
+96781     +      _14_0 = 1;
+MPRINT(EM_DIAGRAM):   _14_0 = 1;
+96782     +      _14_1 = 0;
+MPRINT(EM_DIAGRAM):   _14_1 = 0;
+96783     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96784     +   else if _dm19 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'YES' then do;
+96785     +      _14_0 = -1;
+MPRINT(EM_DIAGRAM):   _14_0 = -1;
+96786     +      _14_1 = -1;
+MPRINT(EM_DIAGRAM):   _14_1 = -1;
+96787     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96788     +   else if _dm19 = 'NO INTERNET SERVICE'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'NO INTERNET SERVICE' then do;
+96789     +      _14_0 = 0;
+MPRINT(EM_DIAGRAM):   _14_0 = 0;
+96790     +      _14_1 = 1;
+MPRINT(EM_DIAGRAM):   _14_1 = 1;
+96791     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96792     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96793     +      _14_0 = .;
+MPRINT(EM_DIAGRAM):   _14_0 = .;
+96794     +      _14_1 = .;
+MPRINT(EM_DIAGRAM):   _14_1 = .;
+96795     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96796     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96797     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96798     +end;
+MPRINT(EM_DIAGRAM):   end;
+96799     +
+96800     +*** Generate dummy variables for TechSupport ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for TechSupport ;
+96801     +drop _15_0 _15_1 ;
+MPRINT(EM_DIAGRAM):   drop _15_0 _15_1 ;
+96802     +if missing( TechSupport ) then do;
+MPRINT(EM_DIAGRAM):   if missing( TechSupport ) then do;
+96803     +   _15_0 = .;
+MPRINT(EM_DIAGRAM):   _15_0 = .;
+96804     +   _15_1 = .;
+MPRINT(EM_DIAGRAM):   _15_1 = .;
+96805     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96806     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96807     +end;
+MPRINT(EM_DIAGRAM):   end;
+96808     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96809     +   length _dm19 $ 19; drop _dm19 ;
+MPRINT(EM_DIAGRAM):   length _dm19 $ 19;
+MPRINT(EM_DIAGRAM):   drop _dm19 ;
+96810     +   _dm19 = put( TechSupport , $19. );
+MPRINT(EM_DIAGRAM):   _dm19 = put( TechSupport , $19. );
+96811     +   %DMNORMIP( _dm19 )
+MPRINT(DMNORMIP):   call dmnorm(_dm19,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96812     +   if _dm19 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if _dm19 = 'NO' then do;
+96813     +      _15_0 = 1;
+MPRINT(EM_DIAGRAM):   _15_0 = 1;
+96814     +      _15_1 = 0;
+MPRINT(EM_DIAGRAM):   _15_1 = 0;
+96815     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96816     +   else if _dm19 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'YES' then do;
+96817     +      _15_0 = -1;
+MPRINT(EM_DIAGRAM):   _15_0 = -1;
+96818     +      _15_1 = -1;
+MPRINT(EM_DIAGRAM):   _15_1 = -1;
+96819     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96820     +   else if _dm19 = 'NO INTERNET SERVICE'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'NO INTERNET SERVICE' then do;
+96821     +      _15_0 = 0;
+MPRINT(EM_DIAGRAM):   _15_0 = 0;
+96822     +      _15_1 = 1;
+MPRINT(EM_DIAGRAM):   _15_1 = 1;
+96823     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96824     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96825     +      _15_0 = .;
+MPRINT(EM_DIAGRAM):   _15_0 = .;
+96826     +      _15_1 = .;
+MPRINT(EM_DIAGRAM):   _15_1 = .;
+96827     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+96828     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96829     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96830     +end;
+MPRINT(EM_DIAGRAM):   end;
+96831     +
+96832     +*** If missing inputs, use averages;
+MPRINT(EM_DIAGRAM):   *** If missing inputs, use averages;
+96833     +if _DM_BAD > 0 then do;
+MPRINT(EM_DIAGRAM):   if _DM_BAD > 0 then do;
+96834     +   _P0 = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P0 = 0.2651653479;
+96835     +   _P1 = 0.7348346521;
+MPRINT(EM_DIAGRAM):   _P1 = 0.7348346521;
+96836     +   goto REG2DR1;
+MPRINT(EM_DIAGRAM):   goto REG2DR1;
+96837     +end;
+MPRINT(EM_DIAGRAM):   end;
+96838     +
+96839     +*** Compute Linear Predictor;
+MPRINT(EM_DIAGRAM):   *** Compute Linear Predictor;
+96840     +drop _TEMP;
+MPRINT(EM_DIAGRAM):   drop _TEMP;
+96841     +drop _LP0;
+MPRINT(EM_DIAGRAM):   drop _LP0;
+96842     +_LP0 = 0;
+MPRINT(EM_DIAGRAM):   _LP0 = 0;
+96843     +
+96844     +***  Effect: Contract ;
+MPRINT(EM_DIAGRAM):   *** Effect: Contract ;
+96845     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96846     +_LP0 = _LP0 + (    0.61972342410328) * _TEMP * _1_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.61972342410328) * _TEMP * _1_0;
+96847     +_LP0 = _LP0 + (    0.06950883546114) * _TEMP * _1_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.06950883546114) * _TEMP * _1_1;
+96848     +
+96849     +***  Effect: IMP_TotalCharges ;
+MPRINT(EM_DIAGRAM):   *** Effect: IMP_TotalCharges ;
+96850     +_TEMP = IMP_TotalCharges ;
+MPRINT(EM_DIAGRAM):   _TEMP = IMP_TotalCharges ;
+96851     +_LP0 = _LP0 + (    0.00027078715696 * _TEMP);
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.00027078715696 * _TEMP);
+96852     +
+96853     +***  Effect: InternetService ;
+MPRINT(EM_DIAGRAM):   *** Effect: InternetService ;
+96854     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96855     +_LP0 = _LP0 + (   -0.06776138937672) * _TEMP * _4_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.06776138937672) * _TEMP * _4_0;
+96856     +_LP0 = _LP0 + (    0.71069903850108) * _TEMP * _4_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.71069903850108) * _TEMP * _4_1;
+96857     +
+96858     +***  Effect: MultipleLines ;
+MPRINT(EM_DIAGRAM):   *** Effect: MultipleLines ;
+96859     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96860     +_LP0 = _LP0 + (   -0.29499448315231) * _TEMP * _5_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.29499448315231) * _TEMP * _5_0;
+96861     +_LP0 = _LP0 + (    0.29011035796075) * _TEMP * _5_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.29011035796075) * _TEMP * _5_1;
+96862     +
+96863     +***  Effect: OnlineSecurity ;
+MPRINT(EM_DIAGRAM):   *** Effect: OnlineSecurity ;
+96864     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96865     +_LP0 = _LP0 + (    0.22837233773512) * _TEMP * _7_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.22837233773512) * _TEMP * _7_0;
+96866     +_LP0 = _LP0 + (                   0) * _TEMP * _7_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0) * _TEMP * _7_1;
+96867     +
+96868     +***  Effect: PaperlessBilling ;
+MPRINT(EM_DIAGRAM):   *** Effect: PaperlessBilling ;
+96869     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96870     +_LP0 = _LP0 + (   -0.16040523050112) * _TEMP * _8_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.16040523050112) * _TEMP * _8_0;
+96871     +
+96872     +***  Effect: PaymentMethod ;
+MPRINT(EM_DIAGRAM):   *** Effect: PaymentMethod ;
+96873     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96874     +_LP0 = _LP0 + (   -0.03405984480345) * _TEMP * _10_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.03405984480345) * _TEMP * _10_0;
+96875     +_LP0 = _LP0 + (   -0.10051273402713) * _TEMP * _10_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.10051273402713) * _TEMP * _10_1;
+96876     +_LP0 = _LP0 + (    0.28754351648091) * _TEMP * _10_2;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.28754351648091) * _TEMP * _10_2;
+96877     +
+96878     +***  Effect: SeniorCitizen ;
+MPRINT(EM_DIAGRAM):   *** Effect: SeniorCitizen ;
+96879     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96880     +_LP0 = _LP0 + (   -0.11296857262519) * _TEMP * _12_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.11296857262519) * _TEMP * _12_0;
+96881     +
+96882     +***  Effect: StreamingTV ;
+MPRINT(EM_DIAGRAM):   *** Effect: StreamingTV ;
+96883     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96884     +_LP0 = _LP0 + (   -0.11263885607364) * _TEMP * _14_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.11263885607364) * _TEMP * _14_0;
+96885     +_LP0 = _LP0 + (                   0) * _TEMP * _14_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0) * _TEMP * _14_1;
+96886     +
+96887     +***  Effect: TechSupport ;
+MPRINT(EM_DIAGRAM):   *** Effect: TechSupport ;
+96888     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+96889     +_LP0 = _LP0 + (    0.16987645312961) * _TEMP * _15_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.16987645312961) * _TEMP * _15_0;
+96890     +_LP0 = _LP0 + (                   0) * _TEMP * _15_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0) * _TEMP * _15_1;
+96891     +
+96892     +***  Effect: tenure ;
+MPRINT(EM_DIAGRAM):   *** Effect: tenure ;
+96893     +_TEMP = tenure ;
+MPRINT(EM_DIAGRAM):   _TEMP = tenure ;
+96894     +_LP0 = _LP0 + (   -0.05745477411897 * _TEMP);
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.05745477411897 * _TEMP);
+96895     +
+96896     +*** Naive Posterior Probabilities;
+MPRINT(EM_DIAGRAM):   *** Naive Posterior Probabilities;
+96897     +drop _MAXP _IY _P0 _P1;
+MPRINT(EM_DIAGRAM):   drop _MAXP _IY _P0 _P1;
+96898     +_TEMP =    -0.78002056020637 + _LP0;
+MPRINT(EM_DIAGRAM):   _TEMP = -0.78002056020637 + _LP0;
+96899     +if (_TEMP < 0) then do;
+MPRINT(EM_DIAGRAM):   if (_TEMP < 0) then do;
+96900     +   _TEMP = exp(_TEMP);
+MPRINT(EM_DIAGRAM):   _TEMP = exp(_TEMP);
+96901     +   _P0 = _TEMP / (1 + _TEMP);
+MPRINT(EM_DIAGRAM):   _P0 = _TEMP / (1 + _TEMP);
+96902     +end;
+MPRINT(EM_DIAGRAM):   end;
+96903     +else _P0 = 1 / (1 + exp(-_TEMP));
+MPRINT(EM_DIAGRAM):   else _P0 = 1 / (1 + exp(-_TEMP));
+96904     +_P1 = 1.0 - _P0;
+MPRINT(EM_DIAGRAM):   _P1 = 1.0 - _P0;
+96905     +
+96906     +REG2DR1:
+96907     +
+96908     +*** Residuals;
+MPRINT(EM_DIAGRAM):   REG2DR1: *** Residuals;
+96909     +if (_Y = .) then do;
+MPRINT(EM_DIAGRAM):   if (_Y = .) then do;
+96910     +   R_ChurnYes = .;
+MPRINT(EM_DIAGRAM):   R_ChurnYes = .;
+96911     +   R_ChurnNo = .;
+MPRINT(EM_DIAGRAM):   R_ChurnNo = .;
+96912     +end;
+MPRINT(EM_DIAGRAM):   end;
+96913     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96914     +    label R_ChurnYes = 'Residual: Churn=Yes' ;
+MPRINT(EM_DIAGRAM):   label R_ChurnYes = 'Residual: Churn=Yes' ;
+96915     +    label R_ChurnNo = 'Residual: Churn=No' ;
+MPRINT(EM_DIAGRAM):   label R_ChurnNo = 'Residual: Churn=No' ;
+96916     +   R_ChurnYes = - _P0;
+MPRINT(EM_DIAGRAM):   R_ChurnYes = - _P0;
+96917     +   R_ChurnNo = - _P1;
+MPRINT(EM_DIAGRAM):   R_ChurnNo = - _P1;
+96918     +   select( _Y );
+MPRINT(EM_DIAGRAM):   select( _Y );
+96919     +      when (0)  R_ChurnYes = R_ChurnYes + 1;
+MPRINT(EM_DIAGRAM):   when (0) R_ChurnYes = R_ChurnYes + 1;
+96920     +      when (1)  R_ChurnNo = R_ChurnNo + 1;
+MPRINT(EM_DIAGRAM):   when (1) R_ChurnNo = R_ChurnNo + 1;
+96921     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96922     +end;
+MPRINT(EM_DIAGRAM):   end;
+96923     +
+96924     +*** Posterior Probabilities and Predicted Level;
+MPRINT(EM_DIAGRAM):   *** Posterior Probabilities and Predicted Level;
+96925     +label P_ChurnYes = 'Predicted: Churn=Yes' ;
+MPRINT(EM_DIAGRAM):   label P_ChurnYes = 'Predicted: Churn=Yes' ;
+96926     +label P_ChurnNo = 'Predicted: Churn=No' ;
+MPRINT(EM_DIAGRAM):   label P_ChurnNo = 'Predicted: Churn=No' ;
+96927     +P_ChurnYes = _P0;
+MPRINT(EM_DIAGRAM):   P_ChurnYes = _P0;
+96928     +_MAXP = _P0;
+MPRINT(EM_DIAGRAM):   _MAXP = _P0;
+96929     +_IY = 1;
+MPRINT(EM_DIAGRAM):   _IY = 1;
+96930     +P_ChurnNo = _P1;
+MPRINT(EM_DIAGRAM):   P_ChurnNo = _P1;
+96931     +if (_P1 >  _MAXP + 1E-8) then do;
+MPRINT(EM_DIAGRAM):   if (_P1 > _MAXP + 1E-8) then do;
+96932     +   _MAXP = _P1;
+MPRINT(EM_DIAGRAM):   _MAXP = _P1;
+96933     +   _IY = 2;
+MPRINT(EM_DIAGRAM):   _IY = 2;
+96934     +end;
+MPRINT(EM_DIAGRAM):   end;
+96935     +I_Churn = REG2DRF[_IY];
+MPRINT(EM_DIAGRAM):   I_Churn = REG2DRF[_IY];
+96936     +U_Churn = REG2DRU[_IY];
+MPRINT(EM_DIAGRAM):   U_Churn = REG2DRU[_IY];
+96937     +
+96938     +*************************************;
+MPRINT(EM_DIAGRAM):   *************************************;
+96939     +***** end scoring code for regression;
+MPRINT(EM_DIAGRAM):   ***** end scoring code for regression;
+96940     +*************************************;
+MPRINT(EM_DIAGRAM):   *************************************;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(EM_DIAGRAM):   run;
+96941      run;
+
+NOTE: DATA STEP view saved on file EMWS1.REG2_TRAIN.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_TRAIN.VIEW used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.14 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.16 seconds
+      cpu time            0.15 seconds
+      
+
+MPRINT(EM_DIAGRAM):   quit;
+96942      quit;
+96943      filename emflow;
+MPRINT(EM_DIAGRAM):   filename emflow;
+NOTE: Fileref EMFLOW has been deassigned.
+96944      filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\Reg2\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):    filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\Reg2\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Reg2: Scoring VALIDATE data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+96945      *------------------------------------------------------------*;
+96946      * Reg2: Scoring VALIDATE data;
+96947      *------------------------------------------------------------*;
+96948      data EMWS1.Reg2_VALIDATE
+96949      / view=EMWS1.Reg2_VALIDATE
+96950      ;
+MPRINT(EM_DIAGRAM):   data EMWS1.Reg2_VALIDATE / view=EMWS1.Reg2_VALIDATE ;
+96951      set EMWS1.Impt_VALIDATE
+96952      ;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_VALIDATE ;
+96953      %inc emflow;
+NOTE: %INCLUDE (level 1) file EMFLOW is file C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\Reg2\EMFLOWSCORE.sas.
+96954     +*************************************;
+MPRINT(EM_DIAGRAM):   *************************************;
+96955     +*** begin scoring code for regression;
+MPRINT(EM_DIAGRAM):   *** begin scoring code for regression;
+96956     +*************************************;
+MPRINT(EM_DIAGRAM):   *************************************;
+96957     +
+96958     +length _WARN_ $4;
+MPRINT(EM_DIAGRAM):   length _WARN_ $4;
+96959     +label _WARN_ = 'Warnings' ;
+MPRINT(EM_DIAGRAM):   label _WARN_ = 'Warnings' ;
+96960     +
+96961     +length I_Churn $ 3;
+MPRINT(EM_DIAGRAM):   length I_Churn $ 3;
+96962     +label I_Churn = 'Into: Churn' ;
+MPRINT(EM_DIAGRAM):   label I_Churn = 'Into: Churn' ;
+96963     +*** Target Values;
+MPRINT(EM_DIAGRAM):   *** Target Values;
+96964     +array REG2DRF [2] $3 _temporary_ ('YES' 'NO' );
+MPRINT(EM_DIAGRAM):   array REG2DRF [2] $3 _temporary_ ('YES' 'NO' );
+96965     +label U_Churn = 'Unnormalized Into: Churn' ;
+MPRINT(EM_DIAGRAM):   label U_Churn = 'Unnormalized Into: Churn' ;
+96966     +format U_Churn $3.;
+MPRINT(EM_DIAGRAM):   format U_Churn $3.;
+96967     +length U_Churn $ 3;
+MPRINT(EM_DIAGRAM):   length U_Churn $ 3;
+96968     +*** Unnormalized target values;
+MPRINT(EM_DIAGRAM):   *** Unnormalized target values;
+96969     +array REG2DRU[2] $ 3 _temporary_ ('Yes'  'No ' );
+MPRINT(EM_DIAGRAM):   array REG2DRU[2] $ 3 _temporary_ ('Yes' 'No ' );
+96970     +
+96971     +*** Generate dummy variables for Churn ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for Churn ;
+96972     +drop _Y ;
+MPRINT(EM_DIAGRAM):   drop _Y ;
+96973     +label F_Churn = 'From: Churn' ;
+MPRINT(EM_DIAGRAM):   label F_Churn = 'From: Churn' ;
+96974     +length F_Churn $ 3;
+MPRINT(EM_DIAGRAM):   length F_Churn $ 3;
+96975     +F_Churn = put( Churn , $3. );
+MPRINT(EM_DIAGRAM):   F_Churn = put( Churn , $3. );
+96976     +%DMNORMIP( F_Churn )
+MPRINT(DMNORMIP):   call dmnorm(F_Churn,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+96977     +if missing( Churn ) then do;
+MPRINT(EM_DIAGRAM):   if missing( Churn ) then do;
+96978     +   _Y = .;
+MPRINT(EM_DIAGRAM):   _Y = .;
+96979     +end;
+MPRINT(EM_DIAGRAM):   end;
+96980     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+96981     +   if F_Churn = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if F_Churn = 'NO' then do;
+96982     +      _Y = 1;
+MPRINT(EM_DIAGRAM):   _Y = 1;
+96983     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96984     +   else if F_Churn = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if F_Churn = 'YES' then do;
+96985     +      _Y = 0;
+MPRINT(EM_DIAGRAM):   _Y = 0;
+96986     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96987     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+96988     +      _Y = .;
+MPRINT(EM_DIAGRAM):   _Y = .;
+96989     +   end;
+MPRINT(EM_DIAGRAM):   end;
+96990     +end;
+MPRINT(EM_DIAGRAM):   end;
+96991     +
+96992     +drop _DM_BAD;
+MPRINT(EM_DIAGRAM):   drop _DM_BAD;
+96993     +_DM_BAD=0;
+MPRINT(EM_DIAGRAM):   _DM_BAD=0;
+96994     +
+96995     +*** Check IMP_TotalCharges for missing values ;
+MPRINT(EM_DIAGRAM):   *** Check IMP_TotalCharges for missing values ;
+96996     +if missing( IMP_TotalCharges ) then do;
+MPRINT(EM_DIAGRAM):   if missing( IMP_TotalCharges ) then do;
+96997     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+96998     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+96999     +end;
+MPRINT(EM_DIAGRAM):   end;
+97000     +
+97001     +*** Check tenure for missing values ;
+MPRINT(EM_DIAGRAM):   *** Check tenure for missing values ;
+97002     +if missing( tenure ) then do;
+MPRINT(EM_DIAGRAM):   if missing( tenure ) then do;
+97003     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97004     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97005     +end;
+MPRINT(EM_DIAGRAM):   end;
+97006     +
+97007     +*** Generate dummy variables for Contract ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for Contract ;
+97008     +drop _1_0 _1_1 ;
+MPRINT(EM_DIAGRAM):   drop _1_0 _1_1 ;
+97009     +if missing( Contract ) then do;
+MPRINT(EM_DIAGRAM):   if missing( Contract ) then do;
+97010     +   _1_0 = .;
+MPRINT(EM_DIAGRAM):   _1_0 = .;
+97011     +   _1_1 = .;
+MPRINT(EM_DIAGRAM):   _1_1 = .;
+97012     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97013     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97014     +end;
+MPRINT(EM_DIAGRAM):   end;
+97015     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97016     +   length _dm14 $ 14; drop _dm14 ;
+MPRINT(EM_DIAGRAM):   length _dm14 $ 14;
+MPRINT(EM_DIAGRAM):   drop _dm14 ;
+97017     +   _dm14 = put( Contract , $14. );
+MPRINT(EM_DIAGRAM):   _dm14 = put( Contract , $14. );
+97018     +   %DMNORMIP( _dm14 )
+MPRINT(DMNORMIP):   call dmnorm(_dm14,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97019     +   if _dm14 = 'MONTH-TO-MONTH'  then do;
+MPRINT(EM_DIAGRAM):   if _dm14 = 'MONTH-TO-MONTH' then do;
+97020     +      _1_0 = 1;
+MPRINT(EM_DIAGRAM):   _1_0 = 1;
+97021     +      _1_1 = 0;
+MPRINT(EM_DIAGRAM):   _1_1 = 0;
+97022     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97023     +   else if _dm14 = 'TWO YEAR'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm14 = 'TWO YEAR' then do;
+97024     +      _1_0 = -1;
+MPRINT(EM_DIAGRAM):   _1_0 = -1;
+97025     +      _1_1 = -1;
+MPRINT(EM_DIAGRAM):   _1_1 = -1;
+97026     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97027     +   else if _dm14 = 'ONE YEAR'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm14 = 'ONE YEAR' then do;
+97028     +      _1_0 = 0;
+MPRINT(EM_DIAGRAM):   _1_0 = 0;
+97029     +      _1_1 = 1;
+MPRINT(EM_DIAGRAM):   _1_1 = 1;
+97030     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97031     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97032     +      _1_0 = .;
+MPRINT(EM_DIAGRAM):   _1_0 = .;
+97033     +      _1_1 = .;
+MPRINT(EM_DIAGRAM):   _1_1 = .;
+97034     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97035     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97036     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97037     +end;
+MPRINT(EM_DIAGRAM):   end;
+97038     +
+97039     +*** Generate dummy variables for InternetService ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for InternetService ;
+97040     +drop _4_0 _4_1 ;
+MPRINT(EM_DIAGRAM):   drop _4_0 _4_1 ;
+97041     +if missing( InternetService ) then do;
+MPRINT(EM_DIAGRAM):   if missing( InternetService ) then do;
+97042     +   _4_0 = .;
+MPRINT(EM_DIAGRAM):   _4_0 = .;
+97043     +   _4_1 = .;
+MPRINT(EM_DIAGRAM):   _4_1 = .;
+97044     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97045     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97046     +end;
+MPRINT(EM_DIAGRAM):   end;
+97047     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97048     +   length _dm11 $ 11; drop _dm11 ;
+MPRINT(EM_DIAGRAM):   length _dm11 $ 11;
+MPRINT(EM_DIAGRAM):   drop _dm11 ;
+97049     +   _dm11 = put( InternetService , $11. );
+MPRINT(EM_DIAGRAM):   _dm11 = put( InternetService , $11. );
+97050     +   %DMNORMIP( _dm11 )
+MPRINT(DMNORMIP):   call dmnorm(_dm11,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97051     +   if _dm11 = 'FIBER OPTIC'  then do;
+MPRINT(EM_DIAGRAM):   if _dm11 = 'FIBER OPTIC' then do;
+97052     +      _4_0 = 0;
+MPRINT(EM_DIAGRAM):   _4_0 = 0;
+97053     +      _4_1 = 1;
+MPRINT(EM_DIAGRAM):   _4_1 = 1;
+97054     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97055     +   else if _dm11 = 'DSL'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm11 = 'DSL' then do;
+97056     +      _4_0 = 1;
+MPRINT(EM_DIAGRAM):   _4_0 = 1;
+97057     +      _4_1 = 0;
+MPRINT(EM_DIAGRAM):   _4_1 = 0;
+97058     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97059     +   else if _dm11 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm11 = 'NO' then do;
+97060     +      _4_0 = -1;
+MPRINT(EM_DIAGRAM):   _4_0 = -1;
+97061     +      _4_1 = -1;
+MPRINT(EM_DIAGRAM):   _4_1 = -1;
+97062     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97063     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97064     +      _4_0 = .;
+MPRINT(EM_DIAGRAM):   _4_0 = .;
+97065     +      _4_1 = .;
+MPRINT(EM_DIAGRAM):   _4_1 = .;
+97066     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97067     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97068     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97069     +end;
+MPRINT(EM_DIAGRAM):   end;
+97070     +
+97071     +*** Generate dummy variables for MultipleLines ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for MultipleLines ;
+97072     +drop _5_0 _5_1 ;
+MPRINT(EM_DIAGRAM):   drop _5_0 _5_1 ;
+97073     +if missing( MultipleLines ) then do;
+MPRINT(EM_DIAGRAM):   if missing( MultipleLines ) then do;
+97074     +   _5_0 = .;
+MPRINT(EM_DIAGRAM):   _5_0 = .;
+97075     +   _5_1 = .;
+MPRINT(EM_DIAGRAM):   _5_1 = .;
+97076     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97077     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97078     +end;
+MPRINT(EM_DIAGRAM):   end;
+97079     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97080     +   length _dm16 $ 16; drop _dm16 ;
+MPRINT(EM_DIAGRAM):   length _dm16 $ 16;
+MPRINT(EM_DIAGRAM):   drop _dm16 ;
+97081     +   _dm16 = put( MultipleLines , $16. );
+MPRINT(EM_DIAGRAM):   _dm16 = put( MultipleLines , $16. );
+97082     +   %DMNORMIP( _dm16 )
+MPRINT(DMNORMIP):   call dmnorm(_dm16,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97083     +   if _dm16 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if _dm16 = 'NO' then do;
+97084     +      _5_0 = 1;
+MPRINT(EM_DIAGRAM):   _5_0 = 1;
+97085     +      _5_1 = 0;
+MPRINT(EM_DIAGRAM):   _5_1 = 0;
+97086     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97087     +   else if _dm16 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm16 = 'YES' then do;
+97088     +      _5_0 = -1;
+MPRINT(EM_DIAGRAM):   _5_0 = -1;
+97089     +      _5_1 = -1;
+MPRINT(EM_DIAGRAM):   _5_1 = -1;
+97090     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97091     +   else if _dm16 = 'NO PHONE SERVICE'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm16 = 'NO PHONE SERVICE' then do;
+97092     +      _5_0 = 0;
+MPRINT(EM_DIAGRAM):   _5_0 = 0;
+97093     +      _5_1 = 1;
+MPRINT(EM_DIAGRAM):   _5_1 = 1;
+97094     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97095     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97096     +      _5_0 = .;
+MPRINT(EM_DIAGRAM):   _5_0 = .;
+97097     +      _5_1 = .;
+MPRINT(EM_DIAGRAM):   _5_1 = .;
+97098     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97099     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97100     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97101     +end;
+MPRINT(EM_DIAGRAM):   end;
+97102     +
+97103     +*** Generate dummy variables for OnlineSecurity ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for OnlineSecurity ;
+97104     +drop _7_0 _7_1 ;
+MPRINT(EM_DIAGRAM):   drop _7_0 _7_1 ;
+97105     +if missing( OnlineSecurity ) then do;
+MPRINT(EM_DIAGRAM):   if missing( OnlineSecurity ) then do;
+97106     +   _7_0 = .;
+MPRINT(EM_DIAGRAM):   _7_0 = .;
+97107     +   _7_1 = .;
+MPRINT(EM_DIAGRAM):   _7_1 = .;
+97108     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97109     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97110     +end;
+MPRINT(EM_DIAGRAM):   end;
+97111     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97112     +   length _dm19 $ 19; drop _dm19 ;
+MPRINT(EM_DIAGRAM):   length _dm19 $ 19;
+MPRINT(EM_DIAGRAM):   drop _dm19 ;
+97113     +   _dm19 = put( OnlineSecurity , $19. );
+MPRINT(EM_DIAGRAM):   _dm19 = put( OnlineSecurity , $19. );
+97114     +   %DMNORMIP( _dm19 )
+MPRINT(DMNORMIP):   call dmnorm(_dm19,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97115     +   if _dm19 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if _dm19 = 'NO' then do;
+97116     +      _7_0 = 1;
+MPRINT(EM_DIAGRAM):   _7_0 = 1;
+97117     +      _7_1 = 0;
+MPRINT(EM_DIAGRAM):   _7_1 = 0;
+97118     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97119     +   else if _dm19 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'YES' then do;
+97120     +      _7_0 = -1;
+MPRINT(EM_DIAGRAM):   _7_0 = -1;
+97121     +      _7_1 = -1;
+MPRINT(EM_DIAGRAM):   _7_1 = -1;
+97122     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97123     +   else if _dm19 = 'NO INTERNET SERVICE'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'NO INTERNET SERVICE' then do;
+97124     +      _7_0 = 0;
+MPRINT(EM_DIAGRAM):   _7_0 = 0;
+97125     +      _7_1 = 1;
+MPRINT(EM_DIAGRAM):   _7_1 = 1;
+97126     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97127     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97128     +      _7_0 = .;
+MPRINT(EM_DIAGRAM):   _7_0 = .;
+97129     +      _7_1 = .;
+MPRINT(EM_DIAGRAM):   _7_1 = .;
+97130     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97131     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97132     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97133     +end;
+MPRINT(EM_DIAGRAM):   end;
+97134     +
+97135     +*** Generate dummy variables for PaperlessBilling ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for PaperlessBilling ;
+97136     +drop _8_0 ;
+MPRINT(EM_DIAGRAM):   drop _8_0 ;
+97137     +if missing( PaperlessBilling ) then do;
+MPRINT(EM_DIAGRAM):   if missing( PaperlessBilling ) then do;
+97138     +   _8_0 = .;
+MPRINT(EM_DIAGRAM):   _8_0 = .;
+97139     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97140     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97141     +end;
+MPRINT(EM_DIAGRAM):   end;
+97142     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97143     +   length _dm3 $ 3; drop _dm3 ;
+MPRINT(EM_DIAGRAM):   length _dm3 $ 3;
+MPRINT(EM_DIAGRAM):   drop _dm3 ;
+97144     +   _dm3 = put( PaperlessBilling , $3. );
+MPRINT(EM_DIAGRAM):   _dm3 = put( PaperlessBilling , $3. );
+97145     +   %DMNORMIP( _dm3 )
+MPRINT(DMNORMIP):   call dmnorm(_dm3,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97146     +   if _dm3 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   if _dm3 = 'YES' then do;
+97147     +      _8_0 = -1;
+MPRINT(EM_DIAGRAM):   _8_0 = -1;
+97148     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97149     +   else if _dm3 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm3 = 'NO' then do;
+97150     +      _8_0 = 1;
+MPRINT(EM_DIAGRAM):   _8_0 = 1;
+97151     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97152     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97153     +      _8_0 = .;
+MPRINT(EM_DIAGRAM):   _8_0 = .;
+97154     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97155     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97156     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97157     +end;
+MPRINT(EM_DIAGRAM):   end;
+97158     +
+97159     +*** Generate dummy variables for PaymentMethod ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for PaymentMethod ;
+97160     +drop _10_0 _10_1 _10_2 ;
+MPRINT(EM_DIAGRAM):   drop _10_0 _10_1 _10_2 ;
+97161     +if missing( PaymentMethod ) then do;
+MPRINT(EM_DIAGRAM):   if missing( PaymentMethod ) then do;
+97162     +   _10_0 = .;
+MPRINT(EM_DIAGRAM):   _10_0 = .;
+97163     +   _10_1 = .;
+MPRINT(EM_DIAGRAM):   _10_1 = .;
+97164     +   _10_2 = .;
+MPRINT(EM_DIAGRAM):   _10_2 = .;
+97165     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97166     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97167     +end;
+MPRINT(EM_DIAGRAM):   end;
+97168     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97169     +   length _dm25 $ 25; drop _dm25 ;
+MPRINT(EM_DIAGRAM):   length _dm25 $ 25;
+MPRINT(EM_DIAGRAM):   drop _dm25 ;
+97170     +   _dm25 = put( PaymentMethod , $25. );
+MPRINT(EM_DIAGRAM):   _dm25 = put( PaymentMethod , $25. );
+97171     +   %DMNORMIP( _dm25 )
+MPRINT(DMNORMIP):   call dmnorm(_dm25,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97172     +   if _dm25 = 'ELECTRONIC CHECK'  then do;
+MPRINT(EM_DIAGRAM):   if _dm25 = 'ELECTRONIC CHECK' then do;
+97173     +      _10_0 = 0;
+MPRINT(EM_DIAGRAM):   _10_0 = 0;
+97174     +      _10_1 = 0;
+MPRINT(EM_DIAGRAM):   _10_1 = 0;
+97175     +      _10_2 = 1;
+MPRINT(EM_DIAGRAM):   _10_2 = 1;
+97176     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97177     +   else if _dm25 = 'MAILED CHECK'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm25 = 'MAILED CHECK' then do;
+97178     +      _10_0 = -1;
+MPRINT(EM_DIAGRAM):   _10_0 = -1;
+97179     +      _10_1 = -1;
+MPRINT(EM_DIAGRAM):   _10_1 = -1;
+97180     +      _10_2 = -1;
+MPRINT(EM_DIAGRAM):   _10_2 = -1;
+97181     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97182     +   else if _dm25 = 'BANK TRANSFER (AUTOMATIC)'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm25 = 'BANK TRANSFER (AUTOMATIC)' then do;
+97183     +      _10_0 = 1;
+MPRINT(EM_DIAGRAM):   _10_0 = 1;
+97184     +      _10_1 = 0;
+MPRINT(EM_DIAGRAM):   _10_1 = 0;
+97185     +      _10_2 = 0;
+MPRINT(EM_DIAGRAM):   _10_2 = 0;
+97186     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97187     +   else if _dm25 = 'CREDIT CARD (AUTOMATIC)'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm25 = 'CREDIT CARD (AUTOMATIC)' then do;
+97188     +      _10_0 = 0;
+MPRINT(EM_DIAGRAM):   _10_0 = 0;
+97189     +      _10_1 = 1;
+MPRINT(EM_DIAGRAM):   _10_1 = 1;
+97190     +      _10_2 = 0;
+MPRINT(EM_DIAGRAM):   _10_2 = 0;
+97191     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97192     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97193     +      _10_0 = .;
+MPRINT(EM_DIAGRAM):   _10_0 = .;
+97194     +      _10_1 = .;
+MPRINT(EM_DIAGRAM):   _10_1 = .;
+97195     +      _10_2 = .;
+MPRINT(EM_DIAGRAM):   _10_2 = .;
+97196     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97197     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97198     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97199     +end;
+MPRINT(EM_DIAGRAM):   end;
+97200     +
+97201     +*** Generate dummy variables for SeniorCitizen ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for SeniorCitizen ;
+97202     +drop _12_0 ;
+MPRINT(EM_DIAGRAM):   drop _12_0 ;
+97203     +if missing( SeniorCitizen ) then do;
+MPRINT(EM_DIAGRAM):   if missing( SeniorCitizen ) then do;
+97204     +   _12_0 = .;
+MPRINT(EM_DIAGRAM):   _12_0 = .;
+97205     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97206     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97207     +end;
+MPRINT(EM_DIAGRAM):   end;
+97208     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97209     +   length _dm12 $ 12; drop _dm12 ;
+MPRINT(EM_DIAGRAM):   length _dm12 $ 12;
+MPRINT(EM_DIAGRAM):   drop _dm12 ;
+97210     +   _dm12 = put( SeniorCitizen , BEST12. );
+MPRINT(EM_DIAGRAM):   _dm12 = put( SeniorCitizen , BEST12. );
+97211     +   %DMNORMIP( _dm12 )
+MPRINT(DMNORMIP):   call dmnorm(_dm12,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97212     +   if _dm12 = '0'  then do;
+MPRINT(EM_DIAGRAM):   if _dm12 = '0' then do;
+97213     +      _12_0 = 1;
+MPRINT(EM_DIAGRAM):   _12_0 = 1;
+97214     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97215     +   else if _dm12 = '1'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm12 = '1' then do;
+97216     +      _12_0 = -1;
+MPRINT(EM_DIAGRAM):   _12_0 = -1;
+97217     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97218     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97219     +      _12_0 = .;
+MPRINT(EM_DIAGRAM):   _12_0 = .;
+97220     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97221     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97222     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97223     +end;
+MPRINT(EM_DIAGRAM):   end;
+97224     +
+97225     +*** Generate dummy variables for StreamingTV ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for StreamingTV ;
+97226     +drop _14_0 _14_1 ;
+MPRINT(EM_DIAGRAM):   drop _14_0 _14_1 ;
+97227     +if missing( StreamingTV ) then do;
+MPRINT(EM_DIAGRAM):   if missing( StreamingTV ) then do;
+97228     +   _14_0 = .;
+MPRINT(EM_DIAGRAM):   _14_0 = .;
+97229     +   _14_1 = .;
+MPRINT(EM_DIAGRAM):   _14_1 = .;
+97230     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97231     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97232     +end;
+MPRINT(EM_DIAGRAM):   end;
+97233     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97234     +   length _dm19 $ 19; drop _dm19 ;
+MPRINT(EM_DIAGRAM):   length _dm19 $ 19;
+MPRINT(EM_DIAGRAM):   drop _dm19 ;
+97235     +   _dm19 = put( StreamingTV , $19. );
+MPRINT(EM_DIAGRAM):   _dm19 = put( StreamingTV , $19. );
+97236     +   %DMNORMIP( _dm19 )
+MPRINT(DMNORMIP):   call dmnorm(_dm19,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97237     +   if _dm19 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if _dm19 = 'NO' then do;
+97238     +      _14_0 = 1;
+MPRINT(EM_DIAGRAM):   _14_0 = 1;
+97239     +      _14_1 = 0;
+MPRINT(EM_DIAGRAM):   _14_1 = 0;
+97240     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97241     +   else if _dm19 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'YES' then do;
+97242     +      _14_0 = -1;
+MPRINT(EM_DIAGRAM):   _14_0 = -1;
+97243     +      _14_1 = -1;
+MPRINT(EM_DIAGRAM):   _14_1 = -1;
+97244     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97245     +   else if _dm19 = 'NO INTERNET SERVICE'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'NO INTERNET SERVICE' then do;
+97246     +      _14_0 = 0;
+MPRINT(EM_DIAGRAM):   _14_0 = 0;
+97247     +      _14_1 = 1;
+MPRINT(EM_DIAGRAM):   _14_1 = 1;
+97248     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97249     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97250     +      _14_0 = .;
+MPRINT(EM_DIAGRAM):   _14_0 = .;
+97251     +      _14_1 = .;
+MPRINT(EM_DIAGRAM):   _14_1 = .;
+97252     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97253     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97254     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97255     +end;
+MPRINT(EM_DIAGRAM):   end;
+97256     +
+97257     +*** Generate dummy variables for TechSupport ;
+MPRINT(EM_DIAGRAM):   *** Generate dummy variables for TechSupport ;
+97258     +drop _15_0 _15_1 ;
+MPRINT(EM_DIAGRAM):   drop _15_0 _15_1 ;
+97259     +if missing( TechSupport ) then do;
+MPRINT(EM_DIAGRAM):   if missing( TechSupport ) then do;
+97260     +   _15_0 = .;
+MPRINT(EM_DIAGRAM):   _15_0 = .;
+97261     +   _15_1 = .;
+MPRINT(EM_DIAGRAM):   _15_1 = .;
+97262     +   substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+97263     +   _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97264     +end;
+MPRINT(EM_DIAGRAM):   end;
+97265     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97266     +   length _dm19 $ 19; drop _dm19 ;
+MPRINT(EM_DIAGRAM):   length _dm19 $ 19;
+MPRINT(EM_DIAGRAM):   drop _dm19 ;
+97267     +   _dm19 = put( TechSupport , $19. );
+The SAS System
+
+MPRINT(EM_DIAGRAM):   _dm19 = put( TechSupport , $19. );
+97268     +   %DMNORMIP( _dm19 )
+MPRINT(DMNORMIP):   call dmnorm(_dm19,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+97269     +   if _dm19 = 'NO'  then do;
+MPRINT(EM_DIAGRAM):   if _dm19 = 'NO' then do;
+97270     +      _15_0 = 1;
+MPRINT(EM_DIAGRAM):   _15_0 = 1;
+97271     +      _15_1 = 0;
+MPRINT(EM_DIAGRAM):   _15_1 = 0;
+97272     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97273     +   else if _dm19 = 'YES'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'YES' then do;
+97274     +      _15_0 = -1;
+MPRINT(EM_DIAGRAM):   _15_0 = -1;
+97275     +      _15_1 = -1;
+MPRINT(EM_DIAGRAM):   _15_1 = -1;
+97276     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97277     +   else if _dm19 = 'NO INTERNET SERVICE'  then do;
+MPRINT(EM_DIAGRAM):   else if _dm19 = 'NO INTERNET SERVICE' then do;
+97278     +      _15_0 = 0;
+MPRINT(EM_DIAGRAM):   _15_0 = 0;
+97279     +      _15_1 = 1;
+MPRINT(EM_DIAGRAM):   _15_1 = 1;
+97280     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97281     +   else do;
+MPRINT(EM_DIAGRAM):   else do;
+97282     +      _15_0 = .;
+MPRINT(EM_DIAGRAM):   _15_0 = .;
+97283     +      _15_1 = .;
+MPRINT(EM_DIAGRAM):   _15_1 = .;
+97284     +      substr(_warn_,2,1) = 'U';
+MPRINT(EM_DIAGRAM):   substr(_warn_,2,1) = 'U';
+97285     +      _DM_BAD = 1;
+MPRINT(EM_DIAGRAM):   _DM_BAD = 1;
+97286     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97287     +end;
+MPRINT(EM_DIAGRAM):   end;
+97288     +
+97289     +*** If missing inputs, use averages;
+MPRINT(EM_DIAGRAM):   *** If missing inputs, use averages;
+97290     +if _DM_BAD > 0 then do;
+MPRINT(EM_DIAGRAM):   if _DM_BAD > 0 then do;
+97291     +   _P0 = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P0 = 0.2651653479;
+97292     +   _P1 = 0.7348346521;
+MPRINT(EM_DIAGRAM):   _P1 = 0.7348346521;
+97293     +   goto REG2DR1;
+MPRINT(EM_DIAGRAM):   goto REG2DR1;
+97294     +end;
+MPRINT(EM_DIAGRAM):   end;
+97295     +
+97296     +*** Compute Linear Predictor;
+MPRINT(EM_DIAGRAM):   *** Compute Linear Predictor;
+97297     +drop _TEMP;
+MPRINT(EM_DIAGRAM):   drop _TEMP;
+97298     +drop _LP0;
+MPRINT(EM_DIAGRAM):   drop _LP0;
+97299     +_LP0 = 0;
+MPRINT(EM_DIAGRAM):   _LP0 = 0;
+97300     +
+97301     +***  Effect: Contract ;
+MPRINT(EM_DIAGRAM):   *** Effect: Contract ;
+97302     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97303     +_LP0 = _LP0 + (    0.61972342410328) * _TEMP * _1_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.61972342410328) * _TEMP * _1_0;
+97304     +_LP0 = _LP0 + (    0.06950883546114) * _TEMP * _1_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.06950883546114) * _TEMP * _1_1;
+97305     +
+97306     +***  Effect: IMP_TotalCharges ;
+MPRINT(EM_DIAGRAM):   *** Effect: IMP_TotalCharges ;
+97307     +_TEMP = IMP_TotalCharges ;
+MPRINT(EM_DIAGRAM):   _TEMP = IMP_TotalCharges ;
+97308     +_LP0 = _LP0 + (    0.00027078715696 * _TEMP);
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.00027078715696 * _TEMP);
+97309     +
+97310     +***  Effect: InternetService ;
+MPRINT(EM_DIAGRAM):   *** Effect: InternetService ;
+97311     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97312     +_LP0 = _LP0 + (   -0.06776138937672) * _TEMP * _4_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.06776138937672) * _TEMP * _4_0;
+97313     +_LP0 = _LP0 + (    0.71069903850108) * _TEMP * _4_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.71069903850108) * _TEMP * _4_1;
+97314     +
+97315     +***  Effect: MultipleLines ;
+MPRINT(EM_DIAGRAM):   *** Effect: MultipleLines ;
+97316     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97317     +_LP0 = _LP0 + (   -0.29499448315231) * _TEMP * _5_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.29499448315231) * _TEMP * _5_0;
+97318     +_LP0 = _LP0 + (    0.29011035796075) * _TEMP * _5_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.29011035796075) * _TEMP * _5_1;
+97319     +
+97320     +***  Effect: OnlineSecurity ;
+MPRINT(EM_DIAGRAM):   *** Effect: OnlineSecurity ;
+97321     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97322     +_LP0 = _LP0 + (    0.22837233773512) * _TEMP * _7_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.22837233773512) * _TEMP * _7_0;
+97323     +_LP0 = _LP0 + (                   0) * _TEMP * _7_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0) * _TEMP * _7_1;
+97324     +
+97325     +***  Effect: PaperlessBilling ;
+MPRINT(EM_DIAGRAM):   *** Effect: PaperlessBilling ;
+97326     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97327     +_LP0 = _LP0 + (   -0.16040523050112) * _TEMP * _8_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.16040523050112) * _TEMP * _8_0;
+97328     +
+97329     +***  Effect: PaymentMethod ;
+MPRINT(EM_DIAGRAM):   *** Effect: PaymentMethod ;
+97330     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97331     +_LP0 = _LP0 + (   -0.03405984480345) * _TEMP * _10_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.03405984480345) * _TEMP * _10_0;
+97332     +_LP0 = _LP0 + (   -0.10051273402713) * _TEMP * _10_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.10051273402713) * _TEMP * _10_1;
+97333     +_LP0 = _LP0 + (    0.28754351648091) * _TEMP * _10_2;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.28754351648091) * _TEMP * _10_2;
+97334     +
+97335     +***  Effect: SeniorCitizen ;
+MPRINT(EM_DIAGRAM):   *** Effect: SeniorCitizen ;
+97336     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97337     +_LP0 = _LP0 + (   -0.11296857262519) * _TEMP * _12_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.11296857262519) * _TEMP * _12_0;
+97338     +
+97339     +***  Effect: StreamingTV ;
+MPRINT(EM_DIAGRAM):   *** Effect: StreamingTV ;
+97340     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97341     +_LP0 = _LP0 + (   -0.11263885607364) * _TEMP * _14_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.11263885607364) * _TEMP * _14_0;
+97342     +_LP0 = _LP0 + (                   0) * _TEMP * _14_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0) * _TEMP * _14_1;
+97343     +
+97344     +***  Effect: TechSupport ;
+MPRINT(EM_DIAGRAM):   *** Effect: TechSupport ;
+97345     +_TEMP = 1;
+MPRINT(EM_DIAGRAM):   _TEMP = 1;
+97346     +_LP0 = _LP0 + (    0.16987645312961) * _TEMP * _15_0;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0.16987645312961) * _TEMP * _15_0;
+97347     +_LP0 = _LP0 + (                   0) * _TEMP * _15_1;
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( 0) * _TEMP * _15_1;
+97348     +
+97349     +***  Effect: tenure ;
+MPRINT(EM_DIAGRAM):   *** Effect: tenure ;
+97350     +_TEMP = tenure ;
+MPRINT(EM_DIAGRAM):   _TEMP = tenure ;
+97351     +_LP0 = _LP0 + (   -0.05745477411897 * _TEMP);
+MPRINT(EM_DIAGRAM):   _LP0 = _LP0 + ( -0.05745477411897 * _TEMP);
+97352     +
+97353     +*** Naive Posterior Probabilities;
+MPRINT(EM_DIAGRAM):   *** Naive Posterior Probabilities;
+97354     +drop _MAXP _IY _P0 _P1;
+MPRINT(EM_DIAGRAM):   drop _MAXP _IY _P0 _P1;
+97355     +_TEMP =    -0.78002056020637 + _LP0;
+MPRINT(EM_DIAGRAM):   _TEMP = -0.78002056020637 + _LP0;
+97356     +if (_TEMP < 0) then do;
+MPRINT(EM_DIAGRAM):   if (_TEMP < 0) then do;
+97357     +   _TEMP = exp(_TEMP);
+MPRINT(EM_DIAGRAM):   _TEMP = exp(_TEMP);
+97358     +   _P0 = _TEMP / (1 + _TEMP);
+MPRINT(EM_DIAGRAM):   _P0 = _TEMP / (1 + _TEMP);
+97359     +end;
+MPRINT(EM_DIAGRAM):   end;
+97360     +else _P0 = 1 / (1 + exp(-_TEMP));
+MPRINT(EM_DIAGRAM):   else _P0 = 1 / (1 + exp(-_TEMP));
+97361     +_P1 = 1.0 - _P0;
+MPRINT(EM_DIAGRAM):   _P1 = 1.0 - _P0;
+97362     +
+97363     +REG2DR1:
+97364     +
+97365     +*** Residuals;
+MPRINT(EM_DIAGRAM):   REG2DR1: *** Residuals;
+97366     +if (_Y = .) then do;
+MPRINT(EM_DIAGRAM):   if (_Y = .) then do;
+97367     +   R_ChurnYes = .;
+MPRINT(EM_DIAGRAM):   R_ChurnYes = .;
+97368     +   R_ChurnNo = .;
+MPRINT(EM_DIAGRAM):   R_ChurnNo = .;
+97369     +end;
+MPRINT(EM_DIAGRAM):   end;
+97370     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+97371     +    label R_ChurnYes = 'Residual: Churn=Yes' ;
+MPRINT(EM_DIAGRAM):   label R_ChurnYes = 'Residual: Churn=Yes' ;
+97372     +    label R_ChurnNo = 'Residual: Churn=No' ;
+MPRINT(EM_DIAGRAM):   label R_ChurnNo = 'Residual: Churn=No' ;
+97373     +   R_ChurnYes = - _P0;
+MPRINT(EM_DIAGRAM):   R_ChurnYes = - _P0;
+97374     +   R_ChurnNo = - _P1;
+MPRINT(EM_DIAGRAM):   R_ChurnNo = - _P1;
+97375     +   select( _Y );
+MPRINT(EM_DIAGRAM):   select( _Y );
+97376     +      when (0)  R_ChurnYes = R_ChurnYes + 1;
+MPRINT(EM_DIAGRAM):   when (0) R_ChurnYes = R_ChurnYes + 1;
+97377     +      when (1)  R_ChurnNo = R_ChurnNo + 1;
+MPRINT(EM_DIAGRAM):   when (1) R_ChurnNo = R_ChurnNo + 1;
+97378     +   end;
+MPRINT(EM_DIAGRAM):   end;
+97379     +end;
+MPRINT(EM_DIAGRAM):   end;
+97380     +
+97381     +*** Posterior Probabilities and Predicted Level;
+MPRINT(EM_DIAGRAM):   *** Posterior Probabilities and Predicted Level;
+97382     +label P_ChurnYes = 'Predicted: Churn=Yes' ;
+MPRINT(EM_DIAGRAM):   label P_ChurnYes = 'Predicted: Churn=Yes' ;
+97383     +label P_ChurnNo = 'Predicted: Churn=No' ;
+MPRINT(EM_DIAGRAM):   label P_ChurnNo = 'Predicted: Churn=No' ;
+97384     +P_ChurnYes = _P0;
+MPRINT(EM_DIAGRAM):   P_ChurnYes = _P0;
+97385     +_MAXP = _P0;
+MPRINT(EM_DIAGRAM):   _MAXP = _P0;
+97386     +_IY = 1;
+MPRINT(EM_DIAGRAM):   _IY = 1;
+97387     +P_ChurnNo = _P1;
+MPRINT(EM_DIAGRAM):   P_ChurnNo = _P1;
+97388     +if (_P1 >  _MAXP + 1E-8) then do;
+MPRINT(EM_DIAGRAM):   if (_P1 > _MAXP + 1E-8) then do;
+97389     +   _MAXP = _P1;
+MPRINT(EM_DIAGRAM):   _MAXP = _P1;
+97390     +   _IY = 2;
+MPRINT(EM_DIAGRAM):   _IY = 2;
+97391     +end;
+MPRINT(EM_DIAGRAM):   end;
+97392     +I_Churn = REG2DRF[_IY];
+MPRINT(EM_DIAGRAM):   I_Churn = REG2DRF[_IY];
+97393     +U_Churn = REG2DRU[_IY];
+MPRINT(EM_DIAGRAM):   U_Churn = REG2DRU[_IY];
+97394     +
+97395     +*************************************;
+MPRINT(EM_DIAGRAM):   *************************************;
+97396     +***** end scoring code for regression;
+MPRINT(EM_DIAGRAM):   ***** end scoring code for regression;
+97397     +*************************************;
+MPRINT(EM_DIAGRAM):   *************************************;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(EM_DIAGRAM):   run;
+97398      run;
+
+NOTE: DATA STEP view saved on file EMWS1.REG2_VALIDATE.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_VALIDATE.VIEW used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.12 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.16 seconds
+      cpu time            0.15 seconds
+      
+
+MPRINT(EM_DIAGRAM):   quit;
+97399      quit;
+97400      filename emflow;
+MPRINT(EM_DIAGRAM):   filename emflow;
+NOTE: Fileref EMFLOW has been deassigned.
+97401      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+97402      * Reg2: Computing metadata for TRAIN data;
+MPRINT(EM_DIAGRAM):   * Reg2: Computing metadata for TRAIN data;
+97403      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+
+NOTE: View EMWS1.REG2_TRAIN.VIEW used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.14 seconds
+      
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * &nodeid: Computing Metadata for TRAIN data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   filename _delta "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\Reg2\CDELTA_TRAIN.sas";
+MPRINT(EMADVISECOLUMNS):   proc display c=sashelp.emmeta.advisecolumns.scl;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    options validvarname=any;
+MPRINT(EMADVISECOLUMNS):   proc contents data=EMWS1.Reg2_TRAIN out=_tempAdvisor noprint;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   options validvarname=V7;
+MPRINT(EMADVISECOLUMNS):    data _null_;
+MPRINT(EMADVISECOLUMNS):   dsid = open('EMWS1.Reg2_TRAIN');
+MPRINT(EMADVISECOLUMNS):   call symput('_dsidTable', strip(put(dsid, best.)));
+MPRINT(EMADVISECOLUMNS):   if dsid then do;
+MPRINT(EMADVISECOLUMNS):   call symput('_engineTable', attrc(dsid, 'ENGINE'));
+MPRINT(EMADVISECOLUMNS):   dsid = close(dsid);
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    proc contents data=EMWS1.Reg2_TRAIN out=WORK.M3C2MGBT noprint;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M3C2MGBT;
+MPRINT(EMADVISECOLUMNS):   length NAME $ 64 TYPE $ 1 LABEL $ 200 FORMAT $ 36 INFORMAT $36 INDEX $ 1 INDEXTYPE $ 9;
+MPRINT(EMADVISECOLUMNS):   label NAME =;
+MPRINT(EMADVISECOLUMNS):   set WORK.M3C2MGBT(keep=name type length label format formatl formatd informat informl informd idxusage rename=(type=itype));
+MPRINT(EMADVISECOLUMNS):   if itype = 1 then type = 'N';
+MPRINT(EMADVISECOLUMNS):   else type = 'C';
+MPRINT(EMADVISECOLUMNS):   if formatl > 0 then do;
+MPRINT(EMADVISECOLUMNS):   if format ne '' then do;
+MPRINT(EMADVISECOLUMNS):   if type='N' then format = strip(format)!!strip(put(formatl, best12.))!!'.'!!strip(put(formatd, best12.));
+MPRINT(EMADVISECOLUMNS):   else format = strip(format)!!strip(put(formatl, best12.))!!'.';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else format = strip(put(formatl, best12.))!!'.'!!strip(put(formatd, best12.));
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if format ne '' then format = strip(format)!!'.';
+MPRINT(EMADVISECOLUMNS):   if informl > 0 then do;
+MPRINT(EMADVISECOLUMNS):   if informat ne ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if type='N' then informat = strip(informat)!!strip(put(informl, best12.))!!'.'!!strip(put(informd, best12.));
+MPRINT(EMADVISECOLUMNS):   else informat = strip(informat)!!strip(put(informl, best12.))!!'.';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else informat = strip(put(informl, best12.))!!'.'!!strip(put(informd, best12.));
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if informat ne '' then informat = strip(informat)!!'.';
+MPRINT(EMADVISECOLUMNS):   if idxusage = 'NONE' then index ="N";
+MPRINT(EMADVISECOLUMNS):   else index = "Y";
+MPRINT(EMADVISECOLUMNS):   indextype = idxusage;
+MPRINT(EMADVISECOLUMNS):   drop idxusage itype formatl formatd informl informd;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M3C2MGBT;
+MPRINT(EMADVISECOLUMNS):   length UNAME $64;
+MPRINT(EMADVISECOLUMNS):   set WORK.M3C2MGBT;
+MPRINT(EMADVISECOLUMNS):   UNAME = upcase(NAME);
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    proc sort data=WORK.M08PB5WB NOTHREADS;
+MPRINT(EMADVISECOLUMNS):   by UNAME;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M08PB5WB;
+MPRINT(EMADVISECOLUMNS):   drop UNAME;
+MPRINT(EMADVISECOLUMNS):   set WORK.M08PB5WB;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M30L48IU(keep=NAME ATTR);
+MPRINT(EMADVISECOLUMNS):   length ATTR $ 20;
+MPRINT(EMADVISECOLUMNS):   set WORK.M08PB5WB;
+MPRINT(EMADVISECOLUMNS):   if level ne "INTERVAL" then do;
+MPRINT(EMADVISECOLUMNS):   if order = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'ORDER';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if format ne ' ' and formattype = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'FORMATTYPE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'ROLE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if level = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'LEVEL';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if type = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'TYPE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if index = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'INDEX';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if report = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'REPORT';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   proc sort NOTHREADS;
+MPRINT(EMADVISECOLUMNS):   by attr;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M08PB5WB;
+MPRINT(EMADVISECOLUMNS):   length NAME $64 ROLE $ 32 LEVEL $ 10 ORDER $ 8 CREATOR $32 FORMATTYPE $ 10 FAMILY $ 10 LOWERLIMIT 8 UPPERLIMIT 8 REPORT $1 DISTRIBUTION $ 20 COMMENT $64;
+MPRINT(EMADVISECOLUMNS):   length levelAssigned 8 roleAssigned 8 PRICE 8;
+MPRINT(EMADVISECOLUMNS):   set WORK.M08PB5WB;
+MPRINT(EMADVISECOLUMNS):   if formattype = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if format ne ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if type = 'N' then do;
+MPRINT(EMADVISECOLUMNS):   pos = indexc(format,'.1234567890');
+MPRINT(EMADVISECOLUMNS):   if pos > 1 then tempfmt = substr(format,1, pos-1);
+MPRINT(EMADVISECOLUMNS):   else tempfmt = ' ';
+MPRINT(EMADVISECOLUMNS):   flen = length(tempfmt);
+MPRINT(EMADVISECOLUMNS):   select;
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("DATE" "DAY" "DDMMYY" "DOWNAME" "JULDAY" "JULIAN" "MMDDYY" "MMDDYYD" "MMDDYYC" "MMDDYYN" "MMDDYYP" "MMDDYYS" "MONNAME" "MONTH" "MONYY" "NENGO" "QTR" "QTRR" "WEEKDATE" "WEEKDATX" "WEEKDAY" "WORDDATE" "WORDDATX" 
+"YEAR" "YYMMDD" "YYMON" "YYMMDDC" "YYMMDDD" "YYMMDDN" "YYMMDDP" "YYMMDDS" "EURDFDE" "NJDATE" "NLDATE" "EURDFDD" "EURDFDWN" "EURDFMN" "EURDFMY" "EURDFWK" "EURDFWKX" "EURDFWDX" "EURDFDN" "EURDFDE" )) formattype = 'DATE';
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("DATETIME" "EURDFDT" "TOD" )) formattype = "DATETIME";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("HHMM" "HOUR" "MMSS" "TIME" "TIMEAMPM" )) formattype = "TIME";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("COMMA" "COMMAX" "DOLLAR" "DOLLARX" "E" "FRACT" "NEGPAREN" "PERCENT")) formattype="QUANTITY";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("BINARY" "HEX" "IB" "OCTAL" "PD" "PIB" "PK" "RB" "SSN" "Z" "ZD")) formattype = "CODING";
+MPRINT(EMADVISECOLUMNS):   otherwise do;
+MPRINT(EMADVISECOLUMNS):   formattype = "USER";
+MPRINT(EMADVISECOLUMNS):   if compress(tempfmt, '0123456789.', '') = '' then formattype='NUM';
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 6)='NLDATE' then formattype = "DATE";
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 6)='NLDATM' then formattype = "DATETIME";
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 4)='NLTIM' then formattype = "TIME";
+MPRINT(EMADVISECOLUMNS):   else if flen >= 4 then do;
+MPRINT(EMADVISECOLUMNS):   str = substr(tempfmt,1,4);
+MPRINT(EMADVISECOLUMNS):   if str in ("MMYY" "YYMM" "YYQR") then formattype ="DATE";
+MPRINT(EMADVISECOLUMNS):   else if str = "S370" then formattype = "CODING";
+MPRINT(EMADVISECOLUMNS):   else if str = "BEST" then formattype = "NUM";
+MPRINT(EMADVISECOLUMNS):   drop str;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if flen >=3 and substr(tempfmt,1,3) = "YYQ" then formatType = "DATE";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   drop flen tempfmt pos;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   formatType = "CATEGORY";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if formatType = "NUM" then do;
+MPRINT(EMADVISECOLUMNS):   if index = "Y" then formatType = "DISCRETE";
+MPRINT(EMADVISECOLUMNS):   else formatType = "QUANTITY";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if level = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if formatType in ("CATEGORY", "CODING", "ID") or type = "C" then level = "NOMINAL";
+MPRINT(EMADVISECOLUMNS):   else level = "INTERVAL";
+MPRINT(EMADVISECOLUMNS):   levelAssigned = 1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else level = upcase(level);
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   length name_prefix $8 _uname $64;
+MPRINT(EMADVISECOLUMNS):   drop name_prefix _uname _freqflag;
+MPRINT(EMADVISECOLUMNS):   retain _freqflag;
+MPRINT(EMADVISECOLUMNS):   if LENGTH> 80 then ROLE = 'TEXT';
+MPRINT(EMADVISECOLUMNS):   _uname = upcase(NAME);
+MPRINT(EMADVISECOLUMNS):   select(_uname);
+MPRINT(EMADVISECOLUMNS):   when('_PARTIND_') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'ID';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('_WARN_') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_SEGMENT') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('_NODE_') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('EM_CLASSTARGET') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_VALUETARGET') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_PREDICTION') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_PROBABILITY') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_EVENTPROBABILITY') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_CLASSIFICATION') ROLE = 'CLASSIFICATION';
+MPRINT(EMADVISECOLUMNS):   when('EM_DECISION') ROLE = 'DECISION';
+MPRINT(EMADVISECOLUMNS):   when('EM_PROFIT') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_LOSS') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_ROI') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('URI') ROLE = 'URL';
+MPRINT(EMADVISECOLUMNS):   when('FILTERED') ROLE = 'TEXTLOC';
+MPRINT(EMADVISECOLUMNS):   otherwise do;
+MPRINT(EMADVISECOLUMNS):   if upcase(NAME) =: 'ZIP' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'REJECTED';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   COMMENT = 'Rejected by: Exceed the maximum class level of %s';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if upcase(NAME) in('FREQ', 'FREQUENCY') then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'FREQ';
+MPRINT(EMADVISECOLUMNS):   if TYPE = 'C' then ROLE = 'INPUT';
+MPRINT(EMADVISECOLUMNS):   else if _freqflag =1 then ROLE='REJECTED';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   name_prefix = scan(_uname, 1, '_');
+MPRINT(EMADVISECOLUMNS):   if scan(_uname, 2, '_') = '' then name_prefix='';
+MPRINT(EMADVISECOLUMNS):   if name_prefix in('F', 'I', 'U') then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'CLASSIFICATION';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('Q') then ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('P', 'V') then ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('R', 'RS', 'RT', 'RD', 'RDS', 'RDT', 'RA', 'RAS', 'RAT') then ROLE = 'RESIDUAL';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix ='D' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'DECISION';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix ='B' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('EP', 'BP', 'CP', 'EL', 'CL', 'BL', 'ROI', 'IC') then ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   array _ROLE_ (19) $32 _TEMPORARY_ ('ASSESS','CLASSIFICATION','CENSOR', 'COST', 'CROSSID', 'DECISION', 'ID','INPUT', 'LABEL', 'MISSING','PREDICT','REFERRER','REJECTED', 'RESIDUAL','SEGMENT', 'SEQUENCE','TARGET', 'TEXT', 'TIMEID');
+MPRINT(EMADVISECOLUMNS):   drop _found_ i;
+MPRINT(EMADVISECOLUMNS):   _found_=0;
+MPRINT(EMADVISECOLUMNS):   do i=1 to 19 until(_found_=1);
+MPRINT(EMADVISECOLUMNS):   if index(_uname, trim(_ROLE_{i}))=1 then do;
+MPRINT(EMADVISECOLUMNS):   ROLE=_ROLE_{i};
+MPRINT(EMADVISECOLUMNS):   if ROLE = 'ID' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'SEGMENT' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'TIMEID' and TYPE='N' then LEVEL = 'INTERVAL';
+MPRINT(EMADVISECOLUMNS):   _found_=1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if length(_uname)>2 then do;
+MPRINT(EMADVISECOLUMNS):   if substr(reverse(trim(_uname)), 1, 3) = 'DI_' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'ID';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if ROLE='FREQ' then _freqflag=1;
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'CLASSIFICATION' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   if symexist('RATEMKG_ROLE') then do;
+MPRINT(EMADVISECOLUMNS):   if upcase(symget('RATEMKG_ROLE')) in('Y', 'YES') then do;
+MPRINT(EMADVISECOLUMNS):   if _uname =: 'POLICY' then ROLE = 'POLICYID';
+MPRINT(EMADVISECOLUMNS):   else if _uname in ('PARTITION', '_PARTIND_') then ROLE = 'PARTITION';
+MPRINT(EMADVISECOLUMNS):   else if type = 'N' then do;
+MPRINT(EMADVISECOLUMNS):   if _uname = 'EXPOSURE' then ROLE = 'EXPOSURE';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'YEAR' then ROLE = 'YEAR';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'WEIGHT' then ROLE = 'WEIGHT';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'OFFSET' then ROLE = 'OFFSET';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if formattype in('DATE', 'DATETIME', 'TIME') then role = 'TIMEID';
+MPRINT(EMADVISECOLUMNS):   else role = 'INPUT';
+MPRINT(EMADVISECOLUMNS):   roleAssigned = 1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else role = upcase(role);
+MPRINT(EMADVISECOLUMNS):   if REPORT = '' then REPORT = 'N';
+MPRINT(EMADVISECOLUMNS):   if symexist('dmwb_product') then do;
+MPRINT(EMADVISECOLUMNS):   if upcase(symget('dmwb_product')) = 'FACTORYMINER_DATASOURCE' then do;
+MPRINT(EMADVISECOLUMNS):   if ROLE ^in('INPUT', 'TARGET', 'REJECTED', 'SEGMENT', 'FREQ', 'ID', 'KEY') then ROLE='REJECTED';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M08PB5WB;
+MPRINT(EMADVISECOLUMNS):   set WORK.M08PB5WB;
+MPRINT(EMADVISECOLUMNS):   label NAME = "Variable Name" TYPE = "Type" ROLE = "Role" LEVEL= "Measurement Level" ORDER= "Order" CREATOR= "Creator" FORMATTYPE= "Format Type" FAMILY= "Family" DISTRIBUTION= "Distribution" PRICE= "Price" LOWERLIMIT= "Lower 
+limit" UPPERLIMIT= "Upper Limit" REPORT= "Report" COMMENT= "Comment" INDEX= "Index" INDEXTYPE= "IndexType" LABEL= "Label" LENGTH= "Length";
+MPRINT(EMADVISECOLUMNS):   drop levelAssigned roleAssigned;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   proc sort data=WORK.COLUMNMETA;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * &nodeid: Merge incoming metadata;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   proc contents data=EMWS1.Impt_TRAIN noprint out=_temp2(keep=NAME);
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   proc sort data=_temp2;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   proc sort data=EMWS1.Impt_CMeta_TRAIN out=_temp;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data EMWS1.Reg2_CMeta_TRAIN;
+MPRINT(EM_DIAGRAM):   merge WORK.COLUMNMETA(in=_a) _temp2(in=_b) _temp(drop=FORMAT INFORMAT LENGTH INDEX INDEXTYPE in=_c) end=_eof_;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   if (^_a and _b) or (^_c and _a and _b) then delete;
+MPRINT(EM_DIAGRAM):   if ^_b then CREATOR = "Reg2";
+MPRINT(EM_DIAGRAM):   length model $200;
+MPRINT(EM_DIAGRAM):   label MODEL = "Model Node";
+MPRINT(EM_DIAGRAM):   select(upcase(name));
+MPRINT(EM_DIAGRAM):   when("CHURN") model = "Reg2";
+MPRINT(EM_DIAGRAM):   when('');
+MPRINT(EM_DIAGRAM):   otherwise;
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Reg2: Apply Delta Code;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   if ROLE in('INPUT', 'REJECTED') then do;
+MPRINT(EM_DIAGRAM):   if upcase(NAME) in( 'CONTRACT' 'IMP_TOTALCHARGES' 'INTERNETSERVICE' 'MULTIPLELINES' 'ONLINESECURITY' 'PAPERLESSBILLING' 'PAYMENTMETHOD' 'SENIORCITIZEN' 'STREAMINGTV' 'TECHSUPPORT' 'TENURE' ) then ROLE='INPUT';
+MPRINT(EM_DIAGRAM):   else do;
+MPRINT(EM_DIAGRAM):   ROLE='REJECTED';
+MPRINT(EM_DIAGRAM):   COMMENT = "Reg2: Rejected using stepwise selection";
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   filename _delta;
+97767      data EMWS1.Reg2_EMINFO;
+MPRINT(EM_DIAGRAM):    data EMWS1.Reg2_EMINFO;
+97768      length TARGET KEY $32 DATA $43;
+MPRINT(EM_DIAGRAM):   length TARGET KEY $32 DATA $43;
+97769      input TARGET KEY DATA $;
+MPRINT(EM_DIAGRAM):   input TARGET KEY DATA $;
+97770      cards;
+MPRINT(EM_DIAGRAM):   cards;
+
+NOTE: The data set EMWS1.REG2_EMINFO has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_DIAGRAM):   run;
+97774      run;
+97775      proc sort data = EMWS1.Reg2_EMINFO NOTHREADS;
+MPRINT(EM_DIAGRAM):   proc sort data = EMWS1.Reg2_EMINFO NOTHREADS;
+97776      by TARGET KEY;
+MPRINT(EM_DIAGRAM):   by TARGET KEY;
+97777      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 3 observations read from the data set EMWS1.REG2_EMINFO.
+NOTE: The data set EMWS1.REG2_EMINFO has 3 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: View EMWS1.REG2_TRAIN.VIEW used (Total process time):
+      real time           0.20 seconds
+      cpu time            0.20 seconds
+      
+NOTE: View EMWS1.REG2_VALIDATE.VIEW used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.12 seconds
+      
+MPRINT(EM_DIAGRAM):    proc printto;
+MPRINT(EM_DIAGRAM):   run;

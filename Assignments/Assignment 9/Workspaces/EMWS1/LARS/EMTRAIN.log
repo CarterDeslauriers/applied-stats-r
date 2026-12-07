@@ -1,0 +1,3591 @@
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:08:15" );
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Training Log";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+*------------------------------------------------------------*
+* Training Log
+Date:                November 30, 2026
+Time:                18:08:15
+*------------------------------------------------------------*
+MPRINT(EM_DIAGRAM):    filename O1O7QSQF "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMTRAIN.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):   proc printto print=O1O7QSQF new;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _LOG "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMLOG.log" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:08:15" );
+MPRINT(EM_DIAGRAM):   file _LOG;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "User:                student";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "Site:                70082322";
+MPRINT(EM_DIAGRAM):   put "Platform:            X64_10PRO";
+MPRINT(EM_DIAGRAM):   put "Maintenance Release: 9.04.01M7P080520";
+MPRINT(EM_DIAGRAM):   put "EM Version:          15.2";
+MPRINT(EM_DIAGRAM):   put "* ";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _LOGIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMTRAIN.log" encoding="UTF-8" NOBOM;
+MPRINT(EM_COPYFILE):   data _null_;
+MPRINT(EM_COPYFILE):   length line $20000;
+MPRINT(EM_COPYFILE):   file _LOG MOD lrecl=20000;
+MPRINT(EM_COPYFILE):   fid=fopen("_LOGIN",'i',20000,'v');
+MPRINT(EM_COPYFILE):   if fid > 0 then do;
+MPRINT(EM_COPYFILE):   do while(^fread(fid));
+MPRINT(EM_COPYFILE):   rlen = frlen(fid);
+MPRINT(EM_COPYFILE):   rc= fget(fid,line,20000);
+MPRINT(EM_COPYFILE):   start = length(line)-length(left(line))+1;
+MPRINT(EM_COPYFILE):   line=strip(line);
+MPRINT(EM_COPYFILE):   put @start line;
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   if fid > 0 then rc=fclose(fid);
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   run;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _LOGIN;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   file _LOG mod;
+MPRINT(EM_DIAGRAM):   put _page_;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   filename _LOGIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMSCORE.log" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   file _LOG mod;
+MPRINT(EM_DIAGRAM):   put _page_;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _LOGIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMREPORT.log" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _LOGIN;
+MPRINT(EM_DIAGRAM):    filename _LOG;
+MPRINT(EM_DIAGRAM):    filename _OUT "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMOUTPUT.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:08:15" );
+MPRINT(EM_DIAGRAM):   file _OUT;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "User:                student";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Training Output";
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _OUTIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMTRAIN.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):   ;
+MPRINT(EM_COPYFILE):   data _null_;
+MPRINT(EM_COPYFILE):   length line $20000;
+MPRINT(EM_COPYFILE):   file _OUT MOD lrecl=20000;
+MPRINT(EM_COPYFILE):   fid=fopen("_OUTIN",'i',20000,'v');
+MPRINT(EM_COPYFILE):   if fid > 0 then do;
+MPRINT(EM_COPYFILE):   do while(^fread(fid));
+MPRINT(EM_COPYFILE):   rlen = frlen(fid);
+MPRINT(EM_COPYFILE):   rc= fget(fid,line,20000);
+MPRINT(EM_COPYFILE):   start = length(line)-length(left(line))+1;
+MPRINT(EM_COPYFILE):   line=strip(line);
+MPRINT(EM_COPYFILE):   put @start line;
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   if fid > 0 then rc=fclose(fid);
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   run;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _OUTIN;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   file _OUT mod;
+MPRINT(EM_DIAGRAM):   put _page_;
+MPRINT(EM_DIAGRAM):   put // "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Score Output";
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _OUTIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMSCORE.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _OUTIN;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   file _OUT mod;
+MPRINT(EM_DIAGRAM):   put _page_;
+MPRINT(EM_DIAGRAM):   put // "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Report Output";
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _OUTIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMREPORT.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _OUTIN;
+MPRINT(EM_DIAGRAM):    filename _OUT;
+MPRINT(EM_DIAGRAM):    filename _emtool_ 'C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMRUNSTATUS.xml' encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):    filename _emtool_ 'C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMRUNSTATUS.xml' encoding="UTF-8" NOBOM;
+113063     proc freq data=EMWS1.LARS_VariableSet noprint;
+MPRINT(EM_DIAGRAM):    proc freq data=EMWS1.LARS_VariableSet noprint;
+113064     table ROLE*LEVEL/out=WORK.LARSMETA;
+MPRINT(EM_DIAGRAM):   table ROLE*LEVEL/out=WORK.LARSMETA;
+113065     run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 22 observations read from the data set EMWS1.LARS_VARIABLESET.
+NOTE: The data set WORK.LARSMETA has 6 observations and 4 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.25 seconds
+      cpu time            0.04 seconds
+      
+
+113066     proc print data=WORK.LARSMETA label noobs;
+MPRINT(EM_DIAGRAM):   proc print data=WORK.LARSMETA label noobs;
+113067     var ROLE LEVEL COUNT;
+MPRINT(EM_DIAGRAM):   var ROLE LEVEL COUNT;
+113068     label ROLE = "%sysfunc(sasmsg(sashelp.dmine, meta_role_vlabel, NOQUOTE))" LEVEL = "%sysfunc(sasmsg(sashelp.dmine, meta_level_vlabel, NOQUOTE))" COUNT = "%sysfunc(sasmsg(sashelp.dmine, rpt_count_vlabel, NOQUOTE))";
+MPRINT(EM_DIAGRAM):   label ROLE = "Role" LEVEL = "Measurement Level" COUNT = "Frequency Count";
+113069     title9 ' ';
+MPRINT(EM_DIAGRAM):   title9 ' ';
+113070     title10 "%sysfunc(sasmsg(sashelp.dmine, rpt_varSummary_title  , NOQUOTE))";
+MPRINT(EM_DIAGRAM):   title10 "Variable Summary";
+MPRINT(EM_DIAGRAM):   run;
+113071     run;
+
+NOTE: There were 6 observations read from the data set WORK.LARSMETA.
+NOTE: The PROCEDURE PRINT printed page 59.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.03 seconds
+      
+
+113072     title10;
+MPRINT(EM_DIAGRAM):   title10;
+113073     %let EMNORLEN = %DMNORLEN;
+MPRINT(EM_DIAGRAM):   
+EMWS1.Impt_TRAIN EMWS1.Impt_TRAIN 
+EMWS1.Impt_TRAIN EMWS1.Impt_TRAIN EMWS1 Impt_TRAIN 
+EMWS1.Impt_TRAIN EMWS1.Impt_TRAIN 
+EMWS1.Impt_TRAIN EMWS1.Impt_TRAIN EMWS1 Impt_TRAIN 
+MPRINT(EM_DIAGRAM):    proc dmdb data=EMWS1.Impt_TRAIN classout=WORK._DMDBCLASSTARGET(keep=NAME NRAW CRAW LEVEL FREQUENCY NMISSPERCENT);
+MPRINT(EM_DIAGRAM):   class Churn(DESC) ;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   set WORK._DMDBCLASSTARGET;
+MPRINT(EM_DIAGRAM):   where ^(NRAW eq . and CRAW eq '') and NAME="Churn";
+MPRINT(EM_DIAGRAM):   if _N_=1 then call symput('_newevent', strip(LEVEL));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   proc sort data=WORK._DMDBCLASSTARGET out=_TEMPCLASS(keep=LEVEL FREQUENCY NMISSPERCENT rename=(LEVEL=Churn));
+MPRINT(EM_DIAGRAM):   by LEVEL;
+MPRINT(EM_DIAGRAM):   where ^(NRAW eq . and CRAW eq '') and NAME="Churn";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _TEMPCLASS;
+MPRINT(EM_DIAGRAM):   set _TEMPCLASS;
+MPRINT(EM_DIAGRAM):   NMISSPERCENT= NMISSPERCENT/100;
+MPRINT(EM_DIAGRAM):   run;
+>>>>>>>>>>>>>> TARGET(   USE='Y' 
+                         REPORT='N' 
+                         NAME='Churn' 
+                         ROLE='TARGET' 
+                         LEVEL='BINARY' 
+                         ORDER='' 
+                         CREATOR='' 
+                         FORMATTYPE='CATEGORY' 
+                         FAMILY='' 
+                         LOWERLIMIT=. 
+                         UPPERLIMIT=. 
+                         DISTRIBUTION='' 
+                         COMMENT='' 
+                         PRICE=. 
+                         TYPE='C' 
+                         LABEL='' 
+                         FORMAT='$3.' 
+                         INFORMAT='$3.' 
+                         INDEX='N' 
+                         INDEXTYPE='NONE' 
+                         LENGTH=3 
+                      )[26103] 
+MPRINT(EM_DIAGRAM):   
+MPRINT(HPDM_GRIDSETOPTIONS):   data _null_;
+MPRINT(HPDM_GRIDSETOPTIONS):   length optionString string $2000;
+MPRINT(HPDM_GRIDSETOPTIONS):   optionString = reverse(getoption('SET'));
+MPRINT(HPDM_GRIDSETOPTIONS):   index = index(optionString, reverse('GRIDHOST'));
+MPRINT(HPDM_GRIDSETOPTIONS):   if index then do;
+MPRINT(HPDM_GRIDSETOPTIONS):   string = reverse(substr(optionString, 1, index-4));
+MPRINT(HPDM_GRIDSETOPTIONS):   host = '"'!!strip(tranwrd(scan(string, 1, ']'), '"', ''))!!'"';
+MPRINT(HPDM_GRIDSETOPTIONS):   call symput('_HPDMGRIDHOST', strip(host));
+MPRINT(HPDM_GRIDSETOPTIONS):   end;
+MPRINT(HPDM_GRIDSETOPTIONS):   index = index(optionString, reverse('GRIDINSTALLLOC'));
+MPRINT(HPDM_GRIDSETOPTIONS):   if index then do;
+MPRINT(HPDM_GRIDSETOPTIONS):   string = reverse(substr(optionString, 1, index-4));
+MPRINT(HPDM_GRIDSETOPTIONS):   install = '"'!!strip(tranwrd(scan(string, 1, ']'), '"', ''))!!'"';
+MPRINT(HPDM_GRIDSETOPTIONS):   call symput('_HPDMGRIDINSTALLLOC', strip(install));
+MPRINT(HPDM_GRIDSETOPTIONS):   end;
+MPRINT(HPDM_GRIDSETOPTIONS):   index = index(optionString, reverse('GRIDDATASERVER'));
+MPRINT(HPDM_GRIDSETOPTIONS):   if index then do;
+MPRINT(HPDM_GRIDSETOPTIONS):   string = reverse(substr(optionString, 1, index-4));
+MPRINT(HPDM_GRIDSETOPTIONS):   server = '"'!!strip(tranwrd(scan(string, 1, ']'), '"', ''))!!'"';
+MPRINT(HPDM_GRIDSETOPTIONS):   call symput('_HPDMGRIDDATASERVER', strip(server));
+MPRINT(HPDM_GRIDSETOPTIONS):   end;
+MPRINT(HPDM_GRIDSETOPTIONS):   run;
+MPRINT(HPDM_ISGRID):  ;
+MPRINT(HPDM_PERFORMANCE):  ;
+PERFORMANCE  DETAILS
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   * EM: DMDBClass Macro ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   * EM: DMDBVar Macro ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * EM: Create DMDB;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   proc dmdb batch data=EMWS1.Impt_TRAIN dmdbcat=WORK.EM_DMDB maxlevel = 513 ;
+MPRINT(EM_DIAGRAM):   class
+MPRINT(DMDBCLASS):   Churn(DESC)
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   target Churn ;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):   *--- end code ---*;
+WORK.EM_DMDB WORK.EM_DMDB 
+WORK.EM_DMDB WORK.EM_DMDB WORK EM_DMDB 
+MPRINT(EM_DIAGRAM):    proc datasets lib=EMWS1 nolist;
+MPRINT(EM_DIAGRAM):   modify LARS_Churn_DD(type=PROFIT label= Churn);
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * LARS: Determine decision variables for Churn;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   data WORK.LARS_SCORE;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_TRAIN;
+MPRINT(EM_DIAGRAM):   keep Churn;
+MPRINT(EM_DIAGRAM):   keep 'P_ChurnYes'n;
+MPRINT(EM_DIAGRAM):   'P_ChurnYes'n = 0.5;
+MPRINT(EM_DIAGRAM):   keep 'P_ChurnNo'n;
+MPRINT(EM_DIAGRAM):   'P_ChurnNo'n = 0.5;
+MPRINT(EM_DIAGRAM):   if _N_=1 then do;
+MPRINT(EM_DIAGRAM):   output;
+MPRINT(EM_DIAGRAM):   stop;
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    data EMWS1.LARS_Churn_DM;
+MPRINT(EM_DIAGRAM):   set EMWS1.LARS_Churn_DM;
+MPRINT(EM_DIAGRAM):   where _TYPE_ ^in('FREQ', 'BESTPROFIT', 'COMPUTEDPROFIT', 'EXPECTEDPROFIT', 'BESTLOSS', 'COMPUTEDLOSS', 'EXPECTEDLOSS', 'ROI', 'INVESTMENTCOST', 'MODELDECISION');
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    proc datasets lib=work nolist;
+MPRINT(EM_DIAGRAM):   modify Churn(type=PROFIT label= Churn);
+MPRINT(EM_DIAGRAM):   label DECISION1= 'YES';
+MPRINT(EM_DIAGRAM):   label DECISION2= 'NO';
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):    data EMWS1.LARS_Churn_DM;
+MPRINT(EM_DIAGRAM):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(EM_DIAGRAM):   output;
+MPRINT(EM_DIAGRAM):   if eof then do;
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   run;
+113158     data WORK.LARS_EVENT(KEEP=VARIABLE LABEL LEVEL EVENT NUMLEVELS ORDER);
+MPRINT(EM_DIAGRAM):    data WORK.LARS_EVENT(KEEP=VARIABLE LABEL LEVEL EVENT NUMLEVELS ORDER);
+113159     length ORDER $20;
+MPRINT(EM_DIAGRAM):   length ORDER $20;
+113160     label VARIABLE = "%sysfunc(sasmsg(sashelp.dmine, rpt_target_vlabel,  NOQUOTE))" EVENT = "%sysfunc(sasmsg(sashelp.dmine, assmt_event_vlabel, NOQUOTE))" NUMLEVELS = "%sysfunc(sasmsg(sashelp.dmine, rpt_numcat_vlabel, NOQUOTE))" LEVEL =
+113161        "%sysfunc(sasmsg(sashelp.dmine, meta_level_vlabel, NOQUOTE))" ORDER = "%sysfunc(sasmsg(sashelp.dmine, meta_order_vlabel, NOQUOTE))" LABEL = "%sysfunc(sasmsg(sashelp.dmine, meta_label_vlabel, NOQUOTE))";
+MPRINT(EM_DIAGRAM):   label VARIABLE = "Target" EVENT = "Event" NUMLEVELS = "Number of Levels" LEVEL = "Measurement Level" ORDER = "Order" LABEL = "Label";
+113162     set EMWS1.LARS_CHURN_DM( where=(_TYPE_="TARGET"));
+MPRINT(EM_DIAGRAM):   set EMWS1.LARS_CHURN_DM( where=(_TYPE_="TARGET"));
+113163     NumLevels=2;
+MPRINT(EM_DIAGRAM):   NumLevels=2;
+113164     select(upcase(ORDER));
+MPRINT(EM_DIAGRAM):   select(upcase(ORDER));
+113165     when('DESC') ORDER = 'Descending';
+MPRINT(EM_DIAGRAM):   when('DESC') ORDER = 'Descending';
+113166     when('ASC') ORDER = 'Ascending';
+MPRINT(EM_DIAGRAM):   when('ASC') ORDER = 'Ascending';
+113167     when('FMTDESC') ORDER = 'Formatted Descending';
+MPRINT(EM_DIAGRAM):   when('FMTDESC') ORDER = 'Formatted Descending';
+113168     when('FMTASC') ORDER = 'Formatted Ascending';
+MPRINT(EM_DIAGRAM):   when('FMTASC') ORDER = 'Formatted Ascending';
+113169     otherwise ORDER = 'Descending';
+MPRINT(EM_DIAGRAM):   otherwise ORDER = 'Descending';
+113170     end;
+MPRINT(EM_DIAGRAM):   end;
+113171     output;
+MPRINT(EM_DIAGRAM):   output;
+113172     run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 1 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='TARGET';
+NOTE: The data set WORK.LARS_EVENT has 1 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.04 seconds
+      
+
+113173     title9 ' ';
+MPRINT(EM_DIAGRAM):   title9 ' ';
+113174     proc print data=WORK.LARS_EVENT noobs label;
+MPRINT(EM_DIAGRAM):   proc print data=WORK.LARS_EVENT noobs label;
+113175     var VARIABLE EVENT LEVEL NUMLEVELS ORDER LABEL;
+MPRINT(EM_DIAGRAM):   var VARIABLE EVENT LEVEL NUMLEVELS ORDER LABEL;
+113176     title9 ' ';
+MPRINT(EM_DIAGRAM):   title9 ' ';
+113177     title10 "%sysfunc(sasmsg(sashelp.dmine, rpt_modelEvent_title  , NOQUOTE))";
+MPRINT(EM_DIAGRAM):   title10 "Model Events";
+MPRINT(EM_DIAGRAM):   run;
+113178     run;
+
+NOTE: There were 1 observations read from the data set WORK.LARS_EVENT.
+NOTE: The PROCEDURE PRINT printed page 60.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.01 seconds
+      
+
+113179     title10;
+MPRINT(EM_DIAGRAM):   title10;
+"No decisions defined for target "Churn"." 
+113180     proc print data = EMWS1.LARS_Churn_DM noobs label;
+MPRINT(EM_DIAGRAM):    proc print data = EMWS1.LARS_Churn_DM noobs label;
+113181     var _type_ variable label;
+MPRINT(EM_DIAGRAM):   var _type_ variable label;
+113182     where _type_ ^in('MATRIX', 'DECISION', 'TRAINPRIOR', 'DATAPRIOR', 'DECPRIOR');
+MPRINT(EM_DIAGRAM):   where _type_ ^in('MATRIX', 'DECISION', 'TRAINPRIOR', 'DATAPRIOR', 'DECPRIOR');
+113183     label _TYPE_ = "%sysfunc(sasmsg(sashelp.dmine, rpt_type_vlabel,     NOQUOTE))" VARIABLE = "%sysfunc(sasmsg(sashelp.dmine, rpt_variable_vlabel, NOQUOTE))" LABEL = "%sysfunc(sasmsg(sashelp.dmine, meta_label_vlabel, NOQUOTE))";
+MPRINT(EM_DIAGRAM):   label _TYPE_ = "Type" VARIABLE = "Variable" LABEL = "Label";
+113184     title9 ' ';
+MPRINT(EM_DIAGRAM):   title9 ' ';
+113185     title10 "%sysfunc(sasmsg(sashelp.dmine, rpt_predDecVars_title  , NOQUOTE))";
+MPRINT(EM_DIAGRAM):   title10 "Predicted and decision variables";
+MPRINT(EM_DIAGRAM):   run;
+113186     run;
+
+NOTE: There were 7 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _type_ not in ('DATAPRIOR', 'DECISION', 'DECPRIOR', 'MATRIX', 'TRAINPRIOR');
+NOTE: The PROCEDURE PRINT printed page 61.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.01 seconds
+      
+
+113187     title10;
+MPRINT(EM_DIAGRAM):   title10;
+113188     %let EMEXCEPTIONSTRING=;
+MPRINT(EM_DIAGRAM):     proc datasets lib=work nolist;
+MPRINT(EM_DIAGRAM):   modify Churn(type=PROFIT label= Churn);
+MPRINT(EM_DIAGRAM):   label DECISION1= "YES";
+MPRINT(EM_DIAGRAM):   label DECISION2= "NO";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * LARS: Generation of macros and macro variables;
+MPRINT(EM_DIAGRAM):   * To see the code generated, set the EM_DEBUG macro variable to SOURCE or _ALL_;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * LARS: EM Macro Variables and Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   * System Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   length string $2000;
+MPRINT(EM_DIAGRAM):   string = 'Assignment 9';
+MPRINT(EM_DIAGRAM):   call symput('EM_PROJECTNAME', trim(string));
+MPRINT(EM_DIAGRAM):   string = 'Assignment 9 Diagram';
+MPRINT(EM_DIAGRAM):   call symput('EM_WSNAME', trim(string));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   * Properties Macro Variables ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Files Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Import Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Export Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Decision Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   filename temp catalog 'sashelp.emutil.em_decdata.source';
+MPRINT(EM_DIAGRAM):   filename temp;
+MPRINT(EM_DECDATA):   proc display cat=sashelp.emutil.makedecdata.scl;
+MPRINT(EM_DECDATA):   run;
+MPRINT(EM_DECDATA):   *------------------------------------------------------------*;
+MPRINT(EM_DECDATA):   * LARS: Create decision matrix;
+MPRINT(EM_DECDATA):   *------------------------------------------------------------*;
+MPRINT(EM_DECDATA):   data WORK.Churn(label="Churn");
+MPRINT(EM_DECDATA):   length Churn $ 32 COUNT 8 DATAPRIOR 8 TRAINPRIOR 8 DECPRIOR 8 DECISION1 8 DECISION2 8 ;
+MPRINT(EM_DECDATA):   label COUNT= "Level Counts" DATAPRIOR= "Data Proportions" TRAINPRIOR= "Training Proportions" DECPRIOR= "Decision Priors" DECISION1= "YES" DECISION2= "NO" ;
+MPRINT(EM_DECDATA):   Churn="YES";
+MPRINT(EM_DECDATA):   COUNT=1307;
+MPRINT(EM_DECDATA):   DATAPRIOR=0.26516534794075;
+MPRINT(EM_DECDATA):   TRAINPRIOR=0.26516534794075;
+MPRINT(EM_DECDATA):   DECPRIOR=.;
+MPRINT(EM_DECDATA):   DECISION1=1;
+MPRINT(EM_DECDATA):   DECISION2=0;
+MPRINT(EM_DECDATA):   output;
+MPRINT(EM_DECDATA):   Churn="NO";
+MPRINT(EM_DECDATA):   COUNT=3622;
+MPRINT(EM_DECDATA):   DATAPRIOR=0.73483465205924;
+MPRINT(EM_DECDATA):   TRAINPRIOR=0.73483465205924;
+MPRINT(EM_DECDATA):   DECPRIOR=.;
+MPRINT(EM_DECDATA):   DECISION1=0;
+MPRINT(EM_DECDATA):   DECISION2=1;
+MPRINT(EM_DECDATA):   output;
+MPRINT(EM_DECDATA):   ;
+MPRINT(EM_DECDATA):   run;
+MPRINT(EM_DECDATA):   proc datasets lib=work nolist;
+MPRINT(EM_DECDATA):   modify Churn(type=PROFIT label= Churn);
+MPRINT(EM_DECDATA):   label DECISION1= 'YES';
+MPRINT(EM_DECDATA):   label DECISION2= 'NO';
+MPRINT(EM_DECDATA):   run;
+MPRINT(EM_DECDATA):   quit;
+MPRINT(EM_DECDATA):   
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   proc datasets lib=work nolist;
+MPRINT(EM_DIAGRAM):   modify Churn(type=PROFIT label= Churn);
+MPRINT(EM_DIAGRAM):   label DECISION1= "YES";
+MPRINT(EM_DIAGRAM):   label DECISION2= "NO";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Statement Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * General Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Target Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Input Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Rejected Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Misc Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * End Create EM Macro Variables and Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   data EM_TARGETDECINFO;
+MPRINT(EM_DIAGRAM):   length TARGET $32 DECDATA DECMETA $43;
+MPRINT(EM_DIAGRAM):   TARGET="Churn";
+MPRINT(EM_DIAGRAM):   DECDATA="EMWS1.LARS_Churn_DD";
+MPRINT(EM_DIAGRAM):   DECMETA="EMWS1.LARS_Churn_DM";
+MPRINT(EM_DIAGRAM):   output;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data EM_TARGETDECINFO;
+MPRINT(EM_DIAGRAM):   length TARGET $32 DECDATA DECMETA $43;
+MPRINT(EM_DIAGRAM):   TARGET="Churn";
+MPRINT(EM_DIAGRAM):   DECDATA="EMWS1.LARS_Churn_DD";
+MPRINT(EM_DIAGRAM):   DECMETA="EMWS1.LARS_Churn_DM";
+MPRINT(EM_DIAGRAM):   output;
+MPRINT(EM_DIAGRAM):   run;
+113624     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+113625     * LARS: Generation of macros and macro variables;
+MPRINT(EM_DIAGRAM):   * LARS: Generation of macros and macro variables;
+113626     * To see the code generated, set the EM_DEBUG macro variable to SOURCE or _ALL_;
+MPRINT(EM_DIAGRAM):   * To see the code generated, set the EM_DEBUG macro variable to SOURCE or _ALL_;
+113627     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+
+113628     %let EMEXCEPTIONSTRING=;
+113629     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+113630     * TRAIN: LARS;
+MPRINT(EM_DIAGRAM):   * TRAIN: LARS;
+113631     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+113632     %let EM_ACTION = TRAIN;
+113633     %let syscc = 0;
+113634     %macro main;
+113635     
+113636        filename temp catalog 'sashelp.emmodl.lars_macros.source';
+113637        %include temp;
+113638        filename temp;
+113639        %SetProperties;
+113640        %if %upcase(&EM_ACTION) = CREATE %then %do;
+113641            filename temp catalog 'sashelp.emmodl.lars_create.source';
+113642            %include temp;
+113643            filename temp;
+113644            %create;
+113645        %end;
+113646        %else
+113647        %if %upcase(&EM_ACTION) = TRAIN %then %do;
+113648            filename temp catalog 'sashelp.emmodl.lars_train.source';
+113649            %include temp;
+113650            filename temp;
+113651            %train;
+113652        %end;
+113653        %else
+113654        %if %upcase(&EM_ACTION) = SCORE %then %do;
+113655            filename temp catalog 'sashelp.emmodl.lars_score.source';
+113656            %include temp;
+113657            filename temp;
+113658            %score;
+113659        %end;
+113660        %else
+113661        %if %upcase(&EM_ACTION) = REPORT %then %do;
+113662            filename temp catalog 'sashelp.emmodl.lars_report.source';
+113663            %include temp;
+113664            filename temp;
+113665            %report;
+113666        %end;
+113667     
+113668     %mend main;
+113669     
+113670     %main;
+MPRINT(EM_DIAGRAM):    
+MPRINT(MAIN):   filename temp catalog 'sashelp.emmodl.lars_macros.source';
+NOTE: %INCLUDE (level 1) file TEMP is file SASHELP.EMMODL.LARS_MACROS.SOURCE.
+113671    +%macro SetProperties;
+113672    +   %em_checkmacro(name=EM_PROPERTY_SELMETHOD,  global=Y, value=LAR);
+113673    +   %em_checkmacro(name=EM_PROPERTY_FOLD,  global=Y, value=5);
+113674    +   %em_checkmacro(name=EM_PROPERTY_SEED,  global=Y, value=12345);
+113675    +   %em_checkmacro(name=EM_PROPERTY_CHOOSECRIT,  global=Y, value=SBC);
+113676    +   %em_checkmacro(name=EM_PROPERTY_STOPCRIT,  global=Y, value=MAXSTEPS);
+113677    +   %em_checkmacro(name=EM_PROPERTY_MAXSTEPS,  global=Y, value=200);
+113678    +   %em_checkmacro(name=EM_PROPERTY_CV,  global=Y, value=None);
+113679    +   %em_checkmacro(name=EM_PROPERTY_EXCLUDEDVARS, global=Y, value=Reject);
+113681    +   %em_checkmacro(name=EM_PROPERTY_CLASSVAR, global=Y, value=Y);
+113683    +   %em_checkmacro(name=EM_PROPERTY_INTERCEPT, global=Y, value=Y);
+113684    +   %em_checkmacro(name=EM_PROPERTY_DETAILS, global=Y, value=Summary);
+113685    +%mend SetProperties;
+113688    +%em_getname(key=pest, type=DATA);
+MPRINT(MAIN):  ;
+113689    +%em_getname(key=est, type=DATA);
+MPRINT(MAIN):  ;
+113692    +%macro em_dmglmselect(indata=,
+113693    +                   valdata=,
+113694    +                   testdata=,
+113695    +                   invarset=,
+113696    +                   cv=None,
+113697    +                   fold=,
+113698    +                   outdata=,
+113699    +                   outest =,
+113700    +                   selmethod =,
+113701    +                   stopcrit =,
+113702    +                   maxsteps=,
+113703    +                   choosecrit=,
+113704    +                   intercept=,
+113705    +                   details=,
+113706    +                   );
+113708    +     %if &stopcrit = MAXSTEPS %then %let stopcrit=&maxsteps;
+113709    +     %if (&valdata eq ) and &stopcrit=Validate %then %let stopcrit = NONE;
+113711    +     %if (&valdata eq ) and &choosecrit=Validate %then %let choosecrit=SBC;
+113713    +     data _null_;
+113714    +         call symput('workpath',strip(pathname('work')));
+113715    +     run;
+113716    +     ods listing GPATH="&WORKPATH";
+113717    +     ods html file="f.html" path="&WORKPATH"(url=none) gpath="&WORKPATH"(url=none);
+113719    +     ods graphics on;
+113720    +     ods trace off;
+113723    +    %if &EM_NUM_INTERVAL_INPUT ne 0 or &EM_NUM_INTERVAL_REJECTED ne 0 %then %do;
+113724    +     proc stdize data=&indata out=stdata method=std pstat;
+113725    +        var %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED;
+113726    +     run;
+113727    +    %end;
+113729    +   %global syslogistic;
+113730    +   %let syslogistic = 0;
+113731    +   %let _status_ = 0;
+113732    +   %if &SELMETHOD = ADALASSO %then %do;
+113733    +        %if &lars_target_level eq BINARY %then %do;
+113735    +            %if &EM_NUM_INTERVAL_INPUT ne 0 or &EM_NUM_INTERVAL_REJECTED ne 0 %then %do;
+113738    +                proc logistic      data =   stdata    descending outest = _est; %put;
+113739    +                    %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+113740    +                    class %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED
+113741    +                       %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/    missing     param=ref;
+113742    +                    %end;      %put;
+113743    +                    model %EM_TARGET =
+113744    +                    %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+113745    +                        %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED
+113746    +                         %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED
+113747    +                    %end;
+113748    +                    %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED   /   firth    maxiter =700                      ;
+113749    +                run;
+113751    +            %end;            /*end of EM_NUM_INTERVAL or EM_NUM_INTERVAL_REJECTED ne 0*/
+113753    +            %else %do;
+113754    +                proc logistic   data = &indata descending outest = _est; %put;
+113755    +                    %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+113756    +                    class %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED
+113757    +                      %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/    missing    param=ref ;
+113758    +                    %end;
+113759    +                    model %EM_TARGET =
+113760    +                    %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+113761    +                        %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED
+113762    +                    %end;
+113763    +                    %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED /     firth maxiter = 700                         ;
+113764    +                run;
+113765    +            %end;
+113766    +                  /* when _est has 0 observations, only way to get that info was from output of contents */
+113767    +            proc contents data = _est noprint out = _est_cont (keep = nobs); run;
+113768    +            data _null_; set _est_cont (obs = 1);
+113769    +                if nobs = 0 then call symputx ("syslogistic", "4"); run;
+113770    +            %if &syslogistic. > 0 %then %goto doend;
+113772    +            data _null_;
+113773    +                set _est             ;
+113774    +                call symputx ("_status_"  , _status_);
+113775    +            run;
+113776    +        %end;/*End of %if &lars_target_level eq BINARY */
+113777    +     %end; /*End of %if &SELMETHOD = ADALASSO*/
+113779    +     proc glmselect data = &indata
+113780    +        %if &valdata^= %then %do;
+113781    +            valdata=&valdata
+113782    +        %end;
+113783    +        %if &testdata^= %then %do;
+113784    +            testdata=&testdata
+113785    +        %end;
+113786    +        plots=coefficientpanel namelen=128 seed=&EM_PROPERTY_SEED;  %put;
+113787    +        %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+113788    +            class %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/missing param=ref;
+113789    +        %end;
+113790    +        model
+113791    +                %if &lars_target_level ne BINARY %then
+113792    +                    %EM_TARGET;
+113793    +                %else targetcode;
+113794    +           =
+113795    +          %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+113796    +             %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT
+113797    +                    %EM_ORDINAL_REJECTED
+113798    +          %end;
+113799    +          %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED / SELECTION =
+113801    +        %if &selmethod = ADALASSO %then %do;
+113802    +           LASSO(adaptive
+113804    +           %if &lars_target_level eq BINARY & &_status_. = 0 %then %do;
+113805    +                      (inest = _est)
+113806    +           %end;
+113807    +        %end;
+113808    +        %else  &SELMETHOD ( ;
+113810    +        stop = &StopCrit choose = &choosecrit.)
+113811    +        %if "&StopCrit"="CV" or "&choosecrit"="CV" %then %do;
+113812    +          cvMethod=&cv(&fold)
+113813    +        %end;
+113814    +        details=&details
+113815    +        %if &intercept = N %then %do;
+113816    +          noint
+113817    +        %end;
+113818    +        ;
+113819    +         %if %EM_FREQ ne  %then %do;
+113820    +         freq %EM_FREQ;
+113821    +         %end;
+113823    +          %if &lars_target_level eq BINARY %then %do;
+113824    +             %put; score data=%if &valdata^= %then &valdata; %else &indata; out=pred_data;   %put;
+113825    +          %end;
+113826    +          ods output coefficientpanel=_tmp_out;
+113827    +          ods output Glmselect.SelectedModel.ParameterEstimates=_sel_out;
+113828    +          ods output FitStatistics=fitstat;
+113829    +          ods output SelectionSummary=fitstats;
+113830    +       run;
+113832    +       ods graphics off;
+113833    +       ods html close;
+113835    +      %if &lars_target_level eq BINARY %then %do;
+113837    +        proc logistic data = pred_data out = pout;
+113838    +           model targetcode = p_targetcode / link = glogit;
+113839    +        run;
+113840    +        %if %index (&em_debug., TEST) %then %do;
+113841    +          proc print data = pout; title9 "pout"; run; title9;
+113842    +        %end;
+113843    +     %end;
+113846    +     %if %sysfunc(exist(_tmp_out)) %then %do;
+113847    +        data COEF_OUT;
+113848    +           set _tmp_out;
+113849    +           %if &intercept = N %then %do;
+113850    +              step=step+1;
+113851    +           %end;
+113852    +        run;
+113853    +        proc sql;
+113854    +           create table _coefout_ as
+113855    +           select StandardizedEst, STEP, Parameter from COEF_OUT;
+113856    +        run;
+113857    +        data &outdata;
+113858    +           set _coefout_;
+113859    +           label StandardizedEst = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_stdest, noquote))";
+113860    +           label Step = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_step, noquote))";
+113861    +           label Parameter = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_param, noquote))";
+113862    +        run;
+113863    +     %end;
+113865    +     data _sel_out;
+113866    +        set _sel_out;
+113867    +        length var1 $128;
+113868    +        length var2 $128;
+113869    +        if parameter='Intercept' then var1='_INTERCEPT_';
+113870    +        else var1=parameter;
+113871    +        var2=var1;
+113872    +        drop parameter;
+113873    +        drop effect;
+113874    +        rename var1=parameter;
+113875    +        rename var2=effect;
+113876    +     run;
+113878    +     %if &choosecrit=Validate %then
+113879    +        %let choosecrit=ValidationASE;
+113880    +     %if &choosecrit=CV %then
+113881    +        %let choosecrit=CVPRESS;
+113883    +     %if &stopcrit=Validate %then
+113884    +        %let stopcrit=ValidationASE;
+113885    +     %if &stopcrit=CV %then
+113886    +        %let stopcrit=CVPRESS;
+113888    +     proc sql;
+113889    +        delete * from fitstats where step=.;
+113890    +     run;
+113892    +     data &EM_USER_STATOUT;
+113893    +        set fitstats;
+113894    +        drop StepLabel;
+113895    +        drop EffectEntered;
+113896    +        drop nEffectsIn;
+113897    +        drop nParmsIn;
+113898    +        drop OptAdjRSq;
+113899    +        drop OptAIC;
+113900    +        drop OptAICC;
+113901    +        drop OptBIC;
+113902    +        drop OptCp;
+113903    +        drop OptSBC;
+113904    +        drop FValue;
+113905    +        drop ProbF;
+113907    +        %if &EM_PROPERTY_SELMETHOD = LASSO %then %do;
+113908    +            drop EffectRemoved;
+113909    +        %end;
+113911    +        %if &valdata^= %then %do;
+113912    +           drop OptValidationASE;
+113913    +        %end;
+113914    +           drop Control;
+113915    +        %if &choosecrit= CVPRESS or &stopcrit= CVPRESS %then %do;
+113916    +           drop OptCVPRESS;
+113917    +        %end;
+113918    +        label AIC=     "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_aic,    noquote))";
+113919    +        label AICC=    "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_aicc,   noquote))";
+113920    +        label ASE =    "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_ase,    noquote))";
+113921    +        label BIC=     "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_bic,    noquote))";
+113922    +        label Cp=      "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_cp,     noquote))";
+113923    +        label RSquare=     "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_rsq,    noquote))";
+113924    +        label AdjRSq = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_adjrsq, noquote))";
+113925    +        label SBC=     "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_sbc,    noquote))";
+113926    +        label Step=    "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_step,   noquote))";
+113927    +        %if &valdata^=
+113928    +        %then %do;
+113929    +           label ValidationASE= "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_valase, noquote))";
+113930    +        %end;
+113931    +        %if &testdata^= %then %do;
+113932    +           label TestASE= "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_testase, noquote))";
+113933    +        %end;
+113934    +        %if &choosecrit=CVPRESS or &stopcrit=CVPRESS %then %do;
+113935    +           label CVPRESS= "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_cvpress, noquote))";
+113936    +        %end;
+113937    +     run;
+113939    +     %let qut_choosecrit=%sysfunc(quote(&choosecrit));
+113940    +     %let qut_stopcrit=%sysfunc(quote(&stopcrit));
+113942    +     %if &valdata= %then %do;
+113943    +        %let isvaldata=0;
+113944    +     %end;
+113945    +     %else %do;
+113946    +        %let isvaldata=1;
+113947    +     %end;
+113948    +     %if &testdata= %then %do;
+113949    +        %let istestdata=0;
+113950    +     %end;
+113951    +     %else %do;
+113952    +        %let istestdata=1;
+113953    +     %end;
+113955    +     data statname;
+113956    +        choosestat=&qut_choosecrit;
+113957    +        stopstat=&qut_stopcrit;
+113958    +        isvaldata=&isvaldata;
+113959    +        istestdata=&istestdata;
+113960    +     run;
+113961    +     data &EM_USER_STATNAMES;
+113962    +        set statname;
+113963    +     run;
+113964    +     proc sql;
+113965    +       create table statemp as select min(&choosecrit) as &choosecrit from fitstats;
+113966    +       create table _sel_stat as select STEP from fitstats where &choosecrit in select &choosecrit from statemp;
+113967    +     quit;
+113968    +     data &EM_USER_SELSTATOUT;
+113969    +        set _sel_stat;
+113970    +     run;
+113973    +     %doend:    ;
+113974    +%mend em_dmglmselect;
+113976    +%macro em_dmnoselect(indata=,
+113977    +                   valdata=,
+113978    +                   testdata=,
+113979    +                   outdata=,
+113980    +                   outest =,
+113981    +                   selmethod=,
+113982    +                   intercept=,
+113983    +                   details=);
+113984    +     data _null_;
+113985    +        call symput('workpath',strip(pathname('work')));
+113986    +     run;
+113987    +     ods listing GPATH="&WORKPATH";
+113988    +     ods html file="f.html" path="&WORKPATH"(url=none) gpath="&WORKPATH"(url=none);
+113990    +     ods graphics on;
+113991    +     ods trace off;
+113992    +     proc glmselect data=&indata
+113993    +        %if &valdata^= %then %do;
+113994    +           valdata=&valdata
+113995    +        %end;
+113996    +        %if &testdata^= %then %do;
+113997    +           testdata=&testdata
+113998    +        %end;
+113999    +        plots=coefficientpanel namelen=40;
+114000    +        %if &EM_PROPERTY_CLASSVAR=Y %then %do;
+114001    +            class %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/missing;
+114002    +        %end;
+114003    +        model %if &lars_target_level ne BINARY %then %EM_TARGET; %else targetcode;=
+114004    +        %if &EM_PROPERTY_CLASSVAR=Y %then %do;
+114005    +           %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED
+114006    +        %end;
+114007    +        %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED/SELECTION=&SELMETHOD details=&details
+114008    +        %if &intercept=N %then %do;
+114009    +           noint
+114010    +        %end;
+114011    +        ;
+114012    +        %if &lars_target_level eq BINARY %then %do;
+114013    +           score data=%if &valdata^= %then &valdata; %else &indata; out=pred_data;
+114014    +        %end;
+114015    +        ods output coefficientpanel=_tmp_out;
+114016    +        ods output Glmselect.SelectedModel.ParameterEstimates=_sel_out;
+114017    +        ods output SelectionSummary=fitstats;
+114018    +     run;
+114020    +     ods graphics off;
+114021    +     ods html close;
+114023    +   %if &lars_target_level eq BINARY %then %do;
+114024    +        proc logistic data=pred_data out = pout;
+114025    +           model targetcode=p_targetcode/link=glogit;
+114026    +        run;
+114027    +        %if %index (&em_debug., TEST) %then %do;
+114028    +          proc print data = pout; title9 "pout"; run; title9;
+114029    +        %end;
+114030    +     %end;
+114032    +     data &outdata;
+114033    +          set _tmp_out;
+114034    +     run;
+114035    +     data _sel_out;
+114036    +        set _sel_out;
+114037    +        length var1 $128;
+114038    +        length var2 $128;
+114039    +        if parameter='Intercept' then var1='_INTERCEPT_';
+114040    +        else var1=parameter;
+114041    +        var2=var1;
+114042    +        drop parameter;
+114043    +        drop effect;
+114044    +        rename var1=parameter;
+114045    +        rename var2=effect;
+114046    +     run;
+114048    +     data _rej_out;
+114049    +     run;
+114052    +%mend em_dmnoselect;
+114054    +%macro em_lars_scorecode ( File = , ParaEstDs = , DecMeta = , ColumnsMeta = , Residual = , indata =  );
+114057    +   %let lars_target_event=;
+114058    +   %let lars_target_nevent=;
+114059    +   %let lars_target_qevent=;
+114060    +   %let lars_target_qnevent=;
+114061    +   %let lars_target_type=;
+114062    +   %let lars_target_format=;
+114063    +   %let lars_target_name=;
+114065    +   data _null_;
+114066    +      set &em_dec_decmeta end=eof;
+114067    +      where _TYPE_='TARGET';
+114068    +      if eof then do;
+114069    +         call symput('lars_target_qevent', "'"!!tranwrd(trim(event), "'", "''")!!"'");
+114070    +         call symput('lars_target_event', trim(event));
+114071    +         call symput('lars_target_format', format);
+114072    +         call symput('lars_target_type',   type);
+114073    +         call symput('lars_target_name',   variable);
+114074    +      end;
+114075    +   run;
+114079    +                    /* value to impute target in case of missings. For binary, */
+114080    +                    /* 'use' for decprior is i decmeta, but true values in decdata. */
+114081    +   %if &lars_target_level. = INTERVAL %then %do;
+114082    +     proc means data=&EM_IMPORT_DATA;
+114083    +     var %em_target;
+114084    +     output out=target_mean (where=(_STAT_="MEAN"));
+114085    +     run;
+114086    +   %end; /*end of target level eq INTERVAL*/
+114089    +   %if &lars_target_level. = BINARY %then %do;
+114090    +     data _null_;
+114091    +       set &em_dec_decmeta. (where = (_type_ = "DECPRIOR"));
+114092    +       call symputx ("useprior", upcase (use));
+114093    +     run;
+114094    +   %end;
+114095    +   %else %let useprior = ;
+114097    +   data _null_;
+114098    +      %if &lars_target_level eq BINARY %then %do;
+114099    +        set &em_dec_decdata. ;
+114100    +        if _n_ = 1 then do;
+114101    +          if "&useprior." = "Y" & decprior > 0 then call symputx ("imputingvalue", decprior );
+114102    +          else                                      call symputx ("imputingvalue", dataprior);
+114103    +        end;
+114104    +      %end;
+114105    +      %else %do;
+114106    +        set target_mean;
+114107    +          call symputx ("imputingvalue", %em_target );
+114108    +      %end;
+114109    +   run;
+114111    +   data _cmeta_;
+114112    +      set &ColumnsMeta;
+114113    +      NAME = upcase(strip(NAME));
+114114    +   run;
+114116    +   proc contents data=_sel_out out = selcvar  noprint  ;
+114117    +   run;
+114119    +   data selcvar;
+114120    +      set selcvar;
+114121    +      where upcase(name) ^in('EFFECT' 'DF' 'ESTIMATE' 'STANDARDIZEDEST' 'PARAMETER' 'STDERR' 'TVALUE' 'PROBT');
+114122    +      keep name;
+114123    +   run;
+114125    +   data _tmp_sel_out;
+114126    +      set _sel_out;
+114127    +      length ClassLevel $128;
+114128    +      length Variable $128;
+114129    +   run;
+114131    +   %let dsid =%sysfunc(open(selcvar));
+114132    +   %let vn_level =%sysfunc(varnum(&dsid, NAME));
+114133    +   %do %while(^ %sysfunc(fetch(&dsid)));
+114134    +      %let _selvarname= %sysfunc(getvarc(&dsid, &vn_level));
+114135    +      %let _qt_selvarname= %sysfunc(quote(&_selvarname));
+114136    +      data _tmp_sel_out;
+114137    +         set _tmp_sel_out;
+114138    +         length clevel $128;
+114139    +         clevel=put(&_selvarname, $32.);
+114140    +      run;
+114142    +      proc sql;
+114143    +      %if &EM_PROPERTY_SELMETHOD^=NONE %then %do;
+114144    +         update _tmp_sel_out set ClassLevel=strip(clevel), Variable=&_qt_selvarname
+114145    +         where EFFECT=strip(&_qt_selvarname)||'_'||strip(clevel);
+114146    +      %end;
+114147    +      %else %do;
+114148    +         update _tmp_sel_out set ClassLevel=strip(clevel), Variable=&_qt_selvarname
+114149    +         where strip(scan(EFFECT, 1, ' '))=strip(&_qt_selvarname) and strip(substr(EFFECT, length(scan(EFFECT, 1, ' '))+1, length(EFFECT)))=strip(clevel);
+114150    +      %end;
+114151    +      quit;
+114152    +   %end;
+114153    +   %let dsid = %sysfunc(close(&dsid));
+114155    +   data _selparam_;
+114156    +      set _tmp_sel_out;
+114157    +      if variable='' then variable=effect;
+114158    +      variable = upcase(strip(variable));
+114159    +      NAME = upcase(strip(EFFECT));
+114160    +   run;
+114162    +   proc sql;
+114163    +      create table _score_paramest_ as
+114164    +      select _selparam_.NAME, ESTIMATE, STANDARDIZEDEST, CLASSLEVEL, VARIABLE, TYPE, LEVEL, FORMAT
+114165    +      from _selparam_ full join _cmeta_ on _selparam_.VARIABLE = _cmeta_.NAME;
+114166    +   quit;
+114168    +   proc sql;
+114169    +      create table _rejparam_out as
+114170    +      select NAME
+114171    +      from _cmeta_ where (upcase(ROLE)='INPUT' or upcase(ROLE)='REJECTED') and name not in select variable
+114172    +           from _selparam_;
+114173    +   quit;
+114175    +   data _score_parads_;
+114176    +      set _score_paramest_;
+114177    +      if NAME eq ' ' then delete;
+114178    +      else
+114179    +         if NAME eq '_INTERCEPT_' then do;
+114180    +            TYPE = 'N';
+114181    +           LEVEL='INTERVAL';
+114182    +         end;
+114183    +   run;
+114185    +   proc sql;
+114186    +      create table _selparam_out as
+114187    +      select Name as Effect, Variable, ClassLevel,
+114188    +            StandardizedEst,Estimate from _score_parads_ order by abs(StandardizedEst) desc;
+114189    +   quit;
+114191    +   data &EM_USER_SELOUT;
+114192    +      set _selparam_out;
+114193    +      label Effect               = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_effect, noquote))";
+114194    +      label Variable             = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_var,    noquote))";
+114195    +      label ClassLevel           = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_clv,    noquote))";
+114196    +      label StandardizedEst      = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_stdest, noquote))";
+114197    +      label Estimate             = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_est,    noquote))";
+114198    +   run;
+114200    +   data &EM_USER_REJOUT;
+114201    +      set _rejparam_out;
+114202    +   run;
+114204    +   %if &lars_target_level eq BINARY %then %do;
+114205    +       %let beta0 = .;
+114206    +       %let beta1 = .;
+114209    +       proc contents data = pout noprint out = _auxpout (keep = name); run;
+114210    +       data _null_;
+114211    +            set _auxpout;
+114212    +                if substr (UPCASE(name), 1, 6) = "INTERC" then call symputx ("intercept", name);
+114213    +           else if substr (UPCASE(name), 1, 6) = "P_TARG" then call symputx ("p_targetcode", name);
+114214    +       run;
+114215    +       proc datasets nolist; delete _auxpout; quit;
+114217    +       data _null_;
+114218    +          set pout;
+114219    +                                               /* logistic output */
+114220    +          call symput('beta0', strip(put(&intercept., best12.)));
+114221    +          call symput('beta1', strip(put(&p_targetcode., best12.)));
+114222    +       run;
+114224    +   %end;                      /* if lars_target_level */
+114226    +   %let cutoff=0.5;
+114227    +   filename  _File_ "&File";
+114228    +   data _null_;
+114229    +      FILE _File_;
+114230    +      length oldvname $64;
+114231    +      length vname $64;
+114232    +      length vclevel $64;
+114233    +      length vlevel $200;
+114234    +      length qvlevel $200;
+114235    +      length vformat $20;
+114236    +      put ' ';
+114237    +      put '/*-------------------------------------------------*/';
+114238    +      put '/*' "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_score_title_begin, noquote))"  '*/';
+114239    +      put '/*-------------------------------------------------*/';
+114240    +      put ' ';
+114242    +      put 'length _warn_ $ 4;';
+114243    +      put 'label _warn_ = "Warnings";';
+114244    +      put 'length _lars_uname $32;';
+114245    +      put 'DROP _lars_uname _P;';
+114247    +      dsid=open("work._score_parads_");
+114248    +      put '_P = 0 ;';
+114249    +      if dsid then do;
+114250    +         j = 1;
+114251    +         oldvname ='';
+114252    +         do while(not fetch(dsid));
+114254    +            vname     = upcase(trim(left(getvarc(dsid,5))));
+114255    +            vclevel   = upcase(trim(left(getvarc(dsid,4))));
+114256    +            vcoef     = getvarn(dsid, 2);
+114257    +            signflag  =(vcoef > 0);
+114258    +            vcoef     =abs(vcoef);
+114260    +            vtype     = upcase(trim(left(getvarc(dsid, 6))));
+114261    +            vlevel    = upcase(trim(left(getvarc(dsid, 7))));
+114262    +            vformat   = upcase(trim(left(getvarc(dsid, 8))));
+114263    +            if vlevel ='INTERVAL' then do;
+114264    +               if vname = '_INTERCEPT_' then do;
+114265    +                     if signflag = 1 then
+114266    +                      put  '_P = _P + ' vcoef ';' ;
+114267    +                 else put  '_P = _P - ' vcoef ';' ;
+114268    +               end;
+114269    +               else do;
+114270    +                    put "if " vname " = . then do; " ;
+114271    +                      string="substr(_warn_,1,1) = 'M';";
+114272    +                      put string;
+114273    +                    put "  _P = &imputingvalue.;";
+114274    +                    put "  goto foundmis&emloopid;";
+114275    +                    put "end;";
+114276    +                    if signflag = 1 then
+114277    +                    put  '_P = _P + ' vcoef ' * ' vname ';' ;
+114278    +              else  put  '_P = _P - ' vcoef ' * ' vname ';' ;
+114279    +               end;
+114280    +            end;
+114281    +            else do;                                  /* if variable level not interval level */
+114282    +               qvlevel = quote(strip(vclevel));       /* qvlevel has double quotes around it */
+114283    +               if oldvname ne vname then do;
+114284    +                       if vtype = 'N' then do;
+114285    +                            if vformat eq ' ' then
+114286    +                              put '_lars_uname = put(' vname ', Best12.);';
+114287    +                            else do;
+114288    +                              put '_lars_uname = put(' vname ',' vformat ');';
+114289    +                            end;
+114290    +                            put '%DMNORMIP( _lars_uname );';
+114291    +                            put "if _lars_uname = ' ' then do; ";
+114292    +                            string="substr(_warn_,1,1) = 'M';";
+114293    +                            put string;
+114294    +                            put "  _p = &imputingvalue.;";
+114295    +                            put "  goto foundmis&emloopid;";
+114296    +                            put "end;";
+114297    +                            put 'if _lars_uname = ' qvlevel ' then ';
+114298    +                            if signflag = 1 then
+114299    +                            put  '_P = _P + ' vcoef ';' ;
+114300    +                       else put  '_P = _P - ' vcoef ';' ;
+114301    +                        end;                    /* if numeric variable */
+114302    +                        else do;
+114303    +                            if vformat eq ' ' then
+114304    +                              put '_lars_uname = put(' vname ', $32.);';
+114305    +                            else do;
+114306    +                              put '_lars_uname = put(' vname ',' vformat ');';
+114307    +                            end;
+114308    +                            put "if _lars_uname = ' ' then do; ";
+114309    +                              string="substr(_warn_,1,1) = 'M';";
+114310    +                              put string;
+114311    +                            put "  _p = &imputingvalue.;";
+114312    +                            put "  goto foundmis&emloopid;";
+114313    +                            put "end;";
+114314    +                            put '%DMNORMIP( _lars_uname );';
+114315    +                            put 'if _lars_uname = ' qvlevel ' then ';
+114316    +                            if signflag = 1 then
+114317    +                            put  '_P = _P + ' vcoef ';' ;
+114318    +                       else put  '_P = _P - ' vcoef ';' ;
+114319    +                        end;
+114320    +               end;                       /* if oldvname ne vname */
+114321    +               else do;
+114322    +                     put 'else if _lars_uname =' qvlevel ' then ';
+114323    +                     if signflag = 1 then
+114324    +                     put  '_P = _P + ' vcoef ';' ;
+114325    +                else put  '_P = _P - ' vcoef ';' ;
+114326    +               end;
+114327    +               oldvname = vname;
+114328    +            end;                            /* if vlevel ne interval */
+114329    +            j = j + 1;
+114330    +         end;                               /* do while not */
+114332    +      end;                                  /* if dsid */
+114333    +      dsid=close(dsid);
+114334    +   run;
+114336    +   %put;
+114337    +   %if &lars_target_level eq BINARY %then %do;
+114338    +       data _null_;
+114339    +          length string $200;
+114340    +          file _FILE_ mod;
+114341    +          set &EM_DEC_DECMETA end=eof;
+114342    +          where _TYPE_='PREDICTED';
+114343    +          if _N_=1 then do;                          /* beta0 and beta1 come from the logistic */
+114345    +             put "if ((&beta0)+ (&beta1)*_P) > 15 then _P = 0; ";
+114346    +             put "else";
+114348    +             %if %sysevalf(&beta1 ^= 0)  %then %do;
+114349    +               /* put "_P = exp(-(&beta0)-(&beta1)*_P)/(1+exp(-(&beta0)-(&beta1)*_P)) ;";   */
+114350    +                  put "_P = 1/(1+exp((&beta0)+(&beta1)*_P)) ;";
+114351    +             %end;
+114352    +             %else %do;
+114353    +                 _P = exp(-&beta0)/(1+exp(-&beta0));
+114354    +                 string = "_P = "!!_P!!";";
+114355    +                 put string;
+114356    +             %end;
+114357    +               put " foundmis&emloopid : ;" ;
+114358    +               put ;
+114359    +          end;
+114361    +          if level eq &lars_target_qevent then do;
+114362    +             put Variable "= _P;";
+114363    +          end;
+114364    +          else do;
+114365    +             put Variable "= 1 - _P;";
+114366    +             call symput('lars_target_qnevent', "'"!!tranwrd(trim(level), "'", "''")!!"'");
+114367    +          end;
+114368    +          string = "label "!!strip(variable)!!" = '"!!tranwrd(trim(label), "'", "''")!!"';";
+114369    +          put string;
+114371    +       run;
+114372    +   %end;
+114373    +   %else
+114374    +   %if &lars_target_level eq INTERVAL %then %do;
+114375    +       %let lars_predicted_name=;
+114376    +       data _null_;
+114377    +          length string $200;
+114378    +          file _FILE_ mod;
+114379    +          set &EM_DEC_DECMETA end=eof;
+114380    +          where _TYPE_='PREDICTED';
+114381    +          put " foundmis&emloopid : ;" ;
+114382    +          put Variable '= _P;';
+114383    +          string = "label " !! strip(variable)!!" = '"!!tranwrd(trim(label), "'", "''")!!"';";
+114384    +          put string;
+114385    +          call symputx ('lars_predicted_name', variable);
+114386    +       run;
+114387    +  %end;
+114388    +  filename _File_;
+114389    +%mend em_lars_scorecode;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(MAIN):   filename temp;
+NOTE: Fileref TEMP has been deassigned.
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(MAIN):  ;
+MPRINT(MAIN):   filename temp catalog 'sashelp.emmodl.lars_train.source';
+NOTE: %INCLUDE (level 1) file TEMP is file SASHELP.EMMODL.LARS_TRAIN.SOURCE.
+114390    +filename _temp catalog 'sashelp.emapps.em_Prenormalizeclassvars.source';
+MPRINT(MAIN):   filename _temp catalog 'sashelp.emapps.em_Prenormalizeclassvars.source';
+114391    +%include _temp;
+NOTE: %INCLUDE (level 2) file _TEMP is file SASHELP.EMAPPS.EM_PRENORMALIZECLASSVARS.SOURCE.
+114392    +%macro em_PreNormalizeClassVars(incmeta=, outcmeta=);
+114393    +
+114394    +   data &outcmeta(keep=INDEXVAR NAME LEVEL TYPE LABEL FORMAT INFORMAT) ;
+114395    +      length INDEXVAR $32; retain _index 0;
+114396    +      set &incmeta(where=((ROLE='INPUT' and USE in('Y', 'D')) or ROLE='REJECTED' and USE='Y'));
+114397    +      if strip(LEVEL) eq 'INTERVAL' then delete;
+114398    +      else do;
+114399    +         _index+1;
+114400    +         INDEXVAR='_INDEXVAR'||strip(put(_index, Best12.));
+114401    +      end;
+114402    +   run;
+114403    +%mend em_PreNormalizeClassVars;
+NOTE: %INCLUDE (level 2) ending.
+NOTE: %INCLUDE (level 1) resuming.
+114404    +filename _temp;
+MPRINT(MAIN):   filename _temp;
+NOTE: Fileref _TEMP has been deassigned.
+114405    +filename _temp catalog 'sashelp.emapps.em_Normalizeclassvars.source';
+MPRINT(MAIN):   filename _temp catalog 'sashelp.emapps.em_Normalizeclassvars.source';
+114406    +%include _temp;
+NOTE: %INCLUDE (level 2) file _TEMP is file SASHELP.EMAPPS.EM_NORMALIZECLASSVARS.SOURCE.
+114407    +%macro em_NormalizeClassVars(indata=,
+114408    +                          cmeta=,
+114409    +                          encodedTarget=N,
+114410    +                          target=,
+114411    +                          targetEvent=,
+114412    +                          targetNonEvent=,
+114413    +                          outdata=);
+114414    + %let dsid = %sysfunc(open(&cmeta));
+114415    + %let vn_name =%sysfunc(varnum(&dsid, NAME));
+114416    + %let vn_indexvar =%sysfunc(varnum(&dsid, INDEXVAR));
+114417    + %let vn_format =%sysfunc(varnum(&dsid, FORMAT));
+114418    + %let vn_type =%sysfunc(varnum(&dsid, TYPE));
+114419    +
+114420    + data &outdata/view=&outdata;
+114421    +      length _normedvar32 $32.;
+114422    +      set &indata( rename = (
+114423    +      %let k = 1;
+114424    +      %do %while(^%sysfunc(fetch(&dsid)));
+114425    +          %let _name     = %sysfunc(getvarc(&dsid, &vn_name));
+114426    +          %let _indexvar = %sysfunc(getvarc(&dsid, &vn_indexvar));
+114427    +          %let _format   = %sysfunc(getvarc(&dsid, &vn_format));
+114428    +          &_name = &_indexvar
+114429    +          %let k = %eval(&k+1);
+114430    +      %end;
+114431    +      ));
+114432    +      drop  _normedvar32;
+114433    +
+114434    +      %let rc=%sysfunc(rewind(&dsid));
+114435    +      %let k = 1;
+114436    +      %do %while(^%sysfunc(fetch(&dsid)));
+114437    +          %let _name     = %sysfunc(getvarc(&dsid, &vn_name));
+114438    +          %let _indexvar = %sysfunc(getvarc(&dsid, &vn_indexvar));
+114439    +          %let _format   = %sysfunc(getvarc(&dsid, &vn_format));
+114440    +          %let _type     = %sysfunc(getvarc(&dsid, &vn_type));
+114441    +          %if &_format ne %then %do;
+114442    +              _normedvar32 = put(&_indexvar, &_format);
+114443    +          %end;
+114444    +          %else %do;
+114445    +              %if &_type = N %then %do;
+114446    +                  _normedvar32 = put(&_indexvar, Best12.);
+114447    +              %end;
+114448    +              %else %do;
+114449    +                  _normedvar32 = put(&_indexvar, $32.);
+114450    +              %end;
+114451    +          %end;
+114452    +          %DMNORMIP(_normedvar32);
+114453    +          &_name = _normedvar32;
+114454    +          drop &_indexvar;
+114455    +          %let k = %eval(&k+1);
+114456    +      %end;
+114457    +      %let dsid = %sysfunc(close(&dsid));
+114458    +
+114459    +      %if &encodedTarget = Y %then %do;
+114460    +          %let qtargetEvent = %sysfunc(quote(&targetEvent));
+114461    +          %let qtargetNonEvent = %sysfunc(quote(&targetNonEvent));
+114462    +          if upcase(strip(&target)) = &qtargetEvent then _EncodedTarget_ =1;
+114463    +          else if upcase(strip(&target)) = &qtargetNonEvent then _EncodedTarget_ = 0;
+114464    +      %end;
+114465    + run;
+114466    +
+114467    +%mend em_NormalizeClassVars;
+NOTE: %INCLUDE (level 2) ending.
+NOTE: %INCLUDE (level 1) resuming.
+114468    +filename _temp;
+MPRINT(MAIN):   filename _temp;
+NOTE: Fileref _TEMP has been deassigned.
+114469    +filename _temp catalog 'sashelp.emapps.em_Postnormalizeclassvars.source';
+MPRINT(MAIN):   filename _temp catalog 'sashelp.emapps.em_Postnormalizeclassvars.source';
+114470    +%include _temp;
+NOTE: %INCLUDE (level 2) file _TEMP is file SASHELP.EMAPPS.EM_POSTNORMALIZECLASSVARS.SOURCE.
+114471    +%macro em_PostNormalizeClassVars(outcmeta=, outNormedTrain=, outNormedValid=, outNormedTest= );
+114472    +
+114473    +   %if %sysfunc(exist(&outcmeta)) %then %do;
+114474    +       proc datasets lib=work nolist;
+114475    +          delete &outcmeta(mtype=DATA);
+114476    +          %if %sysfunc(exist(&outNormedTrain, VIEW)) %then &outNormedTrain(mtype=VIEW);
+114477    +          %if %sysfunc(exist(&outNormedValid, VIEW)) %then &outNormedValid(mtype=VIEW) ;
+114478    +          %if %sysfunc(exist(&outNormedTest, VIEW))  %then  &outNormedTest(mtype=VIEW) ;
+114479    +          ;
+114480    +       run;
+114481    +       quit;
+114482    +   %end;
+114483    +
+114484    +%mend em_PostNormalizeClassVars;
+NOTE: %INCLUDE (level 2) ending.
+NOTE: %INCLUDE (level 1) resuming.
+114485    +filename _temp;
+MPRINT(MAIN):   filename _temp;
+NOTE: Fileref _TEMP has been deassigned.
+114486    +
+114487    +%Macro Train;
+114488    +
+114489    +
+114490    +    %if %sysfunc(indexw(&EM_DEBUG, _ALL_)) or %sysfunc(indexw(&EM_DEBUG, SOURCE)) %then %do;
+114491    +        options MPRINT;
+114492    +    %end;
+114493    +
+114494    +    /*---------- Check the input data set ---------------------*/
+114495    +    %if &EM_IMPORT_DATA eq  %then %do;
+114496    +        %PUT ERROR:THERE IS NO VALID INPUT DATA ;
+114497    +        %let  EMEXCEPTIONSTRING = exception.server.IMPORT.NOTRAIN,1;
+114498    +        %GOTO ENDLINE;
+114499    +    %end;
+114500    +
+114501    +    /*----------- Check the target variable  -------------------*/
+114502    +    %let _targetVar   = %EM_TARGET;
+114503    +    %let _targetlevel = %EM_TARGET_LEVEL;
+114504    +
+114505    +    %if &_targetVar eq  %then %do;
+114506    +        %PUT ERROR:THERE IS NO VALID TARGET;
+114507    +        %let  EMEXCEPTIONSTRING = exception.server.USE1TARGET;
+114508    +        %GOTO ENDLINE;
+114509    +    %end;
+114510    +
+114511    +    %if %eval(&EM_NUM_TARGET>1) %then %do;
+114512    +        %PUT ERROR:THERE ARE MORE THAN ONE TARGET;
+114513    +        %let  EMEXCEPTIONSTRING = exception.server.USE1TARGET;
+114514    +        %GOTO ENDLINE;
+114515    +    %end;
+114516    +
+114517    +    %if (&_targetLevel ne INTERVAL) and (&_targetLevel ne BINARY) %then %do;
+114518    +        %PUT ERROR:ONE INTERVAL OR BINARY TARGET IS REQUIRED;
+114519    +        %let  EMEXCEPTIONSTRING = exception.server.METADATA.USE1INTERVALBINARYTARGET;
+114520    +        %goto ENDLINE;
+114521    +   %end;
+114522    +
+114523    +   %if (&EM_NUM_NOMINAL_INPUT = 0 and &EM_NUM_BINARY_INPUT =0 and &EM_NUM_ORDINAL_INPUT = 0 and &EM_NUM_INTERVAL_INPUT = 0
+114524    +       and &EM_NUM_NOMINAL_REJECTED = 0 and &EM_NUM_BINARY_REJECTED =0 and &EM_NUM_ORDINAL_REJECTED = 0
+114525    +       and &EM_NUM_INTERVAL_REJECTED = 0)
+114526    +       or (&EM_NUM_INTERVAL_INPUT = 0 and &EM_NUM_INTERVAL_REJECTED = 0 and &EM_PROPERTY_CLASSVAR = N)
+114527    +       %then %do;
+114528    +       %PUT ERROR: NO INPUT VARIABLES;
+114529    +       %let  EMEXCEPTIONSTRING = exception.server.VARSEL.NOINPUTVARSREMAIN;
+114530    +       %goto ENDLINE;
+114531    +   %end;
+114532    +
+114533    +   /*------ Training ----------------------*/
+114534    +   %EM_GETNAME(key=COEFOUT,     type=DATA) ;
+114535    +   %EM_GETNAME(key=SELOUT,      type=DATA) ;
+114536    +   %EM_GETNAME(key=REJOUT,      type=DATA) ;
+114537    +   %EM_GETNAME(key=SELSTATOUT,  type=DATA) ;
+114538    +   %EM_GETNAME(key=STATOUT,     type=DATA) ;
+114539    +   %EM_GETNAME(key=CODEMAP,     type=DATA) ;
+114540    +   %EM_GETNAME(key=PLOTSTATOUT, type=DATA) ;
+114541    +   %EM_GETNAME(key=STATNAMES,   type=DATA) ;
+114542    +   %em_PreNormalizeClassVars(incmeta=&EM_DATA_VARIABLESET, outcmeta=_cmetatmp);
+114543    +   %em_NormalizeClassVars(indata=&EM_IMPORT_DATA, cmeta=_cmetatmp, encodedTarget=N, outdata=_tmp_train);
+114544    +
+114545    +   %let traindata=_tmp_train;
+114546    +   %if &EM_IMPORT_VALIDATE^=  %then %do;
+114547    +       %em_NormalizeClassVars(indata=&EM_IMPORT_VALIDATE, cmeta=_cmetatmp, encodedTarget=N, outdata=_tmp_validate);
+114548    +       %let valdata=_tmp_validate;
+114549    +   %end;
+114550    +   %else %let valdata=;
+114551    +
+114552    +   %if &EM_IMPORT_TEST^= %then %do;
+114553    +       %em_NormalizeClassVars(indata=&EM_IMPORT_TEST, cmeta=_cmetatmp, encodedTarget=N, outdata=_tmp_test);
+114554    +       %let testdata=_tmp_test;
+114555    +   %end;
+114556    +   %else %let testdata=;
+114557    +
+114558    +   %global lars_target_level;
+114559    +   data _null_;
+114560    +      set &em_dec_decmeta end=eof;
+114561    +      where _TYPE_='TARGET';
+114562    +      if eof then do;
+114563    +         call symput('lars_target_event', "'"!!tranwrd(event, "'", "''")!!"'");
+114564    +         call symput('lars_target_level', level);
+114565    +         call symput('lars_target_type',   type);
+114566    +         call symput('lars_target_format', format);
+114567    +      end;
+114568    +   run;
+114569    +
+114570    +     data _null_;
+114571    +     set &em_dec_decmeta;
+114572    +      %if &lars_target_format ne  %then %let lars_format_ind=Y;
+114573    +      %else %let lars_format_ind=N;
+114574    +      run;
+114575    +
+114576    +
+114577    +   %if &lars_target_level= BINARY %then %do;
+114578    +       proc sql;
+114579    +          create table a as select distinct %EM_TARGET from _tmp_train;
+114580    +       quit;
+114581    +
+114582    +
+114583    +      %if &lars_Target_Type=N %then %do;
+114584    +
+114585    +            data _null_;
+114586    +            set &em_dec_decmeta;
+114587    +            where _TYPE_='TARGET';
+114588    +            call symput('lars_target_event_int', tranwrd(event, '"', '""'));
+114589    +            run;
+114590    +       %end;
+114591    +
+114592    +       data codemap;
+114593    +          set a;
+114594    +
+114595    +           %if &lars_Target_Type=N %then %do;
+114596    +
+114597    +              %if &lars_format_ind=Y %then %do;
+114598    +                 if upcase(strip(put(%EM_TARGET,&lars_target_format)))="&lars_target_event_int" then targetcode=1;
+114599    +                 else targetcode=0;
+114600    +             %end;
+114601    +             %else %do;
+114602    +                 if %em_target=&lars_target_event_int then targetcode=1;
+114603    +                 else targetcode=0;
+114604    +             %end;
+114605    +          %end;
+114606    +          %else %do;
+114607    +              %if &lars_format_ind=Y %then %do;
+114608    +             if upcase(strip(put(%EM_TARGET,&lars_target_format)))=&lars_target_event then targetcode=1;
+114609    +             else targetcode=0;
+114610    +             %end;
+114611    +
+114612    +             %if &lars_format_ind=N %then %do;
+114613    +             if upcase(strip(%EM_TARGET))=&lars_target_event then targetcode=1;
+114614    +             else targetcode=0;
+114615    +             %end;
+114616    +          %end;   /*end of Target_Type ne N*/
+114617    +
+114618    +       run;
+114619    +
+114620    +       proc sql;
+114621    +          create table _tmp_train2 as
+114622    +          select b.*, targetcode from _tmp_train b left join codemap c on b.%EM_TARGET=c.%EM_TARGET;
+114623    +          %if &EM_IMPORT_VALIDATE^=  %then %do;
+114624    +              create table _tmp_validate2 as
+114625    +              select b.*, targetcode from _tmp_validate b left join codemap c on b.%EM_TARGET=c.%EM_TARGET;
+114626    +          %end;
+114627    +          %if &EM_IMPORT_TEST^=  %then %do;
+114628    +              create table _tmp_test2 as
+114629    +             select b.*, targetcode from _tmp_test b left join codemap c on b.%EM_TARGET=c.%EM_TARGET;
+114630    +          %end;
+114631    +       quit;
+114632    +
+114633    +
+114634    +       %let traindata=_tmp_train2;
+114635    +       %if &EM_IMPORT_VALIDATE^=  %then
+114636    +          %let valdata=_tmp_validate2;
+114637    +       %else %let valdata=;
+114638    +
+114639    +       %if &EM_IMPORT_TEST^=  %then
+114640    +           %let testdata=_tmp_test2;
+114641    +       %else %let testdata=;
+114642    +
+114643    +       data &EM_USER_CODEMAP;
+114644    +          set codemap;
+114645    +       run;
+114646    +   %end;
+114647    +
+114648    +   %if &EM_PROPERTY_SELMETHOD^=NONE %then %do;
+114649    +       %em_dmglmselect(indata=&traindata,
+114650    +             valdata=&valdata,
+114651    +             testdata=&testdata,
+114652    +             invarset=&EM_DATA_VARIABLESET,
+114653    +             cv=&EM_PROPERTY_CV,
+114654    +             fold=&EM_PROPERTY_FOLD,
+114655    +             outdata=&EM_USER_COEFOUT,
+114656    +             outest =,
+114657    +             selmethod =&EM_PROPERTY_SELMETHOD,
+114658    +             stopcrit = &EM_PROPERTY_STOPCRIT,
+114659    +             maxsteps = &EM_PROPERTY_MAXSTEPS,
+114660    +             choosecrit = &EM_PROPERTY_CHOOSECRIT,
+114661    +             intercept = &EM_PROPERTY_INTERCEPT,
+114662    +             details = &EM_PROPERTY_DETAILS);
+114663    +   %end;
+114664    +   %else %do;
+114665    +       %em_dmnoselect(indata=&traindata,
+114666    +             valdata=&valdata,
+114667    +             testdata=&testdata,
+114668    +             outdata=&EM_USER_COEFOUT,
+114669    +             outest =,
+114670    +             selmethod =&EM_PROPERTY_SELMETHOD,
+114671    +             intercept = &EM_PROPERTY_INTERCEPT,
+114672    +             details = &EM_PROPERTY_DETAILS);
+114673    +             %let syslogistic = 0;
+114674    +   %end;
+114675    +
+114676    +   %if &sysrc > 4 or &syslogistic. > 0 %then %do;
+114677    +       %let EMEXCEPTIONSTRING = exception.server.EMTOOL.GENERICRUNTIMEEXCEPTION;
+114678    +       %goto doend;
+114679    +   %end;
+114680    +
+114681    +
+114682    +   %em_lars_scorecode(File=&EM_FILE_EMFLOWSCORECODE, ParaEstDs=&EM_USER_SELOUT, DecMeta=&EM_DEC_DECMETA, ColumnsMeta=&EM_IMPORT_DATA_CMETA, Residual=Y, indata=_tmp_train2);
+114683    +   %em_lars_scorecode(File=&EM_FILE_EMPUBLISHSCORECODE, ParaEstDs=&EM_USER_SELOUT, DecMeta=&EM_DEC_DECMETA, ColumnsMeta=&EM_IMPORT_DATA_CMETA, Residual=N, indata=_tmp_train2);
+114684    +
+114685    +   /*---- Decision score code and fit statistics ------------------------------------------------*/
+114686    +   %EM_MODEL(TARGET=&_targetVar, DECSCORECODE=Y, CLASSIFICATION=Y, RESIDUALS=Y, FITSTATISTICS=Y, PREDICTED=Y);
+114687    +
+114688    +   %if &SYSERR > 0 %then %do;
+114689    +       %let EMEXCEPTIONSTRING = exception.server.EMTOOL.GENERICRUNTIMEEXCEPTION;
+114690    +       %goto ENDLINE;
+114691    +   %end;
+114692    +
+114693    +   %ENDLINE:
+114694    +   %doend:
+114695    +%Mend Train;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(MAIN):   filename temp;
+NOTE: Fileref TEMP has been deassigned.
+MPRINT(TRAIN):   ;
+MPRINT(TRAIN):   ;
+MPRINT(TRAIN):   ;
+MPRINT(TRAIN):   ;
+MPRINT(TRAIN):   ;
+MPRINT(TRAIN):   ;
+MPRINT(TRAIN):   ;
+MPRINT(TRAIN):   ;
+MPRINT(EM_PRENORMALIZECLASSVARS):   data _cmetatmp(keep=INDEXVAR NAME LEVEL TYPE LABEL FORMAT INFORMAT) ;
+MPRINT(EM_PRENORMALIZECLASSVARS):   length INDEXVAR $32;
+MPRINT(EM_PRENORMALIZECLASSVARS):   retain _index 0;
+MPRINT(EM_PRENORMALIZECLASSVARS):   set EMWS1.LARS_VariableSet(where=((ROLE='INPUT' and USE in('Y', 'D')) or ROLE='REJECTED' and USE='Y'));
+MPRINT(EM_PRENORMALIZECLASSVARS):   if strip(LEVEL) eq 'INTERVAL' then delete;
+MPRINT(EM_PRENORMALIZECLASSVARS):   else do;
+MPRINT(EM_PRENORMALIZECLASSVARS):   _index+1;
+MPRINT(EM_PRENORMALIZECLASSVARS):   INDEXVAR='_INDEXVAR'||strip(put(_index, Best12.));
+MPRINT(EM_PRENORMALIZECLASSVARS):   end;
+MPRINT(EM_PRENORMALIZECLASSVARS):   run;
+
+NOTE: There were 19 observations read from the data set EMWS1.LARS_VARIABLESET.
+      WHERE ((ROLE='INPUT') and USE in ('D', 'Y')) or ((ROLE='REJECTED') and (USE='Y'));
+NOTE: The data set WORK._CMETATMP has 16 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(TRAIN):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   data _tmp_train/view=_tmp_train;
+MPRINT(EM_NORMALIZECLASSVARS):   length _normedvar32 $32.;
+MPRINT(EM_NORMALIZECLASSVARS):   set EMWS1.Impt_TRAIN( rename = ( Contract = _INDEXVAR1 Dependents = _INDEXVAR2 DeviceProtection = _INDEXVAR3 InternetService = _INDEXVAR4 MultipleLines = _INDEXVAR5 OnlineBackup = _INDEXVAR6 OnlineSecurity = _INDEXVAR7 
+PaperlessBilling = _INDEXVAR8 Partner = _INDEXVAR9 PaymentMethod = _INDEXVAR10 PhoneService = _INDEXVAR11 SeniorCitizen = _INDEXVAR12 StreamingMovies = _INDEXVAR13 StreamingTV = _INDEXVAR14 TechSupport = _INDEXVAR15 gender = _INDEXVAR16 ));
+MPRINT(EM_NORMALIZECLASSVARS):   drop _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR1, $14.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   Contract = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR1;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR2, $3.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   Dependents = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR2;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR3, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   DeviceProtection = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR3;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR4, $11.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   InternetService = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR4;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR5, $16.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   MultipleLines = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR5;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR6, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   OnlineBackup = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR6;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR7, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   OnlineSecurity = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR7;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR8, $3.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   PaperlessBilling = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR8;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR9, $3.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   Partner = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR9;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR10, $25.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   PaymentMethod = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR10;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR11, $3.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   PhoneService = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR11;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR12, BEST12.0);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   SeniorCitizen = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR12;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR13, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   StreamingMovies = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR13;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR14, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   StreamingTV = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR14;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR15, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   TechSupport = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR15;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR16, $6.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   gender = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR16;
+MPRINT(EM_NORMALIZECLASSVARS):   run;
+
+NOTE: DATA STEP view saved on file WORK._TMP_TRAIN.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_TRAIN.VIEW used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.12 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.16 seconds
+      cpu time            0.15 seconds
+      
+
+MPRINT(TRAIN):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   data _tmp_validate/view=_tmp_validate;
+MPRINT(EM_NORMALIZECLASSVARS):   length _normedvar32 $32.;
+MPRINT(EM_NORMALIZECLASSVARS):   set EMWS1.Impt_VALIDATE( rename = ( Contract = _INDEXVAR1 Dependents = _INDEXVAR2 DeviceProtection = _INDEXVAR3 InternetService = _INDEXVAR4 MultipleLines = _INDEXVAR5 OnlineBackup = _INDEXVAR6 OnlineSecurity = _INDEXVAR7 
+PaperlessBilling = _INDEXVAR8 Partner = _INDEXVAR9 PaymentMethod = _INDEXVAR10 PhoneService = _INDEXVAR11 SeniorCitizen = _INDEXVAR12 StreamingMovies = _INDEXVAR13 StreamingTV = _INDEXVAR14 TechSupport = _INDEXVAR15 gender = _INDEXVAR16 ));
+MPRINT(EM_NORMALIZECLASSVARS):   drop _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR1, $14.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   Contract = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR1;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR2, $3.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   Dependents = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR2;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR3, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   DeviceProtection = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR3;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR4, $11.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   InternetService = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR4;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR5, $16.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   MultipleLines = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR5;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR6, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   OnlineBackup = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR6;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR7, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   OnlineSecurity = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR7;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR8, $3.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   PaperlessBilling = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR8;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR9, $3.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   Partner = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR9;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR10, $25.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   PaymentMethod = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR10;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR11, $3.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   PhoneService = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR11;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR12, BEST12.0);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   SeniorCitizen = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR12;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR13, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   StreamingMovies = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR13;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR14, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   StreamingTV = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR14;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR15, $19.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   TechSupport = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR15;
+MPRINT(EM_NORMALIZECLASSVARS):   _normedvar32 = put(_INDEXVAR16, $6.);
+MPRINT(DMNORMIP):   call dmnorm(_normedvar32,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_NORMALIZECLASSVARS):  ;
+MPRINT(EM_NORMALIZECLASSVARS):   gender = _normedvar32;
+MPRINT(EM_NORMALIZECLASSVARS):   drop _INDEXVAR16;
+MPRINT(EM_NORMALIZECLASSVARS):   run;
+
+NOTE: DATA STEP view saved on file WORK._TMP_VALIDATE.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_VALIDATE.VIEW used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.10 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.15 seconds
+      
+
+MPRINT(TRAIN):  ;
+MPRINT(TRAIN):   data _null_;
+MPRINT(TRAIN):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(TRAIN):   where _TYPE_='TARGET';
+MPRINT(TRAIN):   if eof then do;
+MPRINT(TRAIN):   call symput('lars_target_event', "'"!!tranwrd(event, "'", "''")!!"'");
+MPRINT(TRAIN):   call symput('lars_target_level', level);
+MPRINT(TRAIN):   call symput('lars_target_type', type);
+MPRINT(TRAIN):   call symput('lars_target_format', format);
+MPRINT(TRAIN):   end;
+MPRINT(TRAIN):   run;
+
+NOTE: There were 1 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='TARGET';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(TRAIN):   data _null_;
+MPRINT(TRAIN):   set EMWS1.LARS_Churn_DM;
+MPRINT(TRAIN):   run;
+
+NOTE: There were 13 observations read from the data set EMWS1.LARS_CHURN_DM.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(TRAIN):   proc sql;
+MPRINT(TRAIN):   create table a as select distinct
+MPRINT(EM_TARGET):   Churn
+MPRINT(TRAIN):   from _tmp_train;
+NOTE: There were 4929 observations read from the data set EMWS1.PART_TRAIN.
+NOTE: View WORK._TMP_TRAIN.VIEW used (Total process time):
+      real time           0.24 seconds
+      cpu time            0.21 seconds
+      
+NOTE: There were 4929 observations read from the data set EMWS1.IMPT_TRAIN.
+NOTE: Table WORK.A created, with 2 rows and 1 columns.
+
+MPRINT(TRAIN):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.49 seconds
+      cpu time            0.29 seconds
+      
+
+MPRINT(TRAIN):   data codemap;
+MPRINT(TRAIN):   set a;
+MPRINT(TRAIN):   if upcase(strip(put(
+MPRINT(EM_TARGET):  Churn
+MPRINT(TRAIN):  ,$3. )))='YES                             ' then targetcode=1;
+MPRINT(TRAIN):   else targetcode=0;
+MPRINT(TRAIN):   run;
+
+NOTE: There were 2 observations read from the data set WORK.A.
+NOTE: The data set WORK.CODEMAP has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(TRAIN):   proc sql;
+MPRINT(TRAIN):   create table _tmp_train2 as select b.*, targetcode from _tmp_train b left join codemap c on
+MPRINT(EM_TARGET):   b.Churn
+MPRINT(TRAIN):  =
+MPRINT(EM_TARGET):  c.Churn
+MPRINT(TRAIN):  ;
+NOTE: There were 4929 observations read from the data set EMWS1.PART_TRAIN.
+NOTE: View WORK._TMP_TRAIN.VIEW used (Total process time):
+      real time           0.39 seconds
+      cpu time            0.37 seconds
+      
+NOTE: There were 4929 observations read from the data set EMWS1.IMPT_TRAIN.
+NOTE: Table WORK._TMP_TRAIN2 created, with 4929 rows and 24 columns.
+
+MPRINT(TRAIN):   create table _tmp_validate2 as select b.*, targetcode from _tmp_validate b left join codemap c on
+MPRINT(EM_TARGET):   b.Churn
+MPRINT(TRAIN):  =
+MPRINT(EM_TARGET):  c.Churn
+MPRINT(TRAIN):  ;
+NOTE: There were 2114 observations read from the data set EMWS1.PART_VALIDATE.
+NOTE: View WORK._TMP_VALIDATE.VIEW used (Total process time):
+      real time           0.26 seconds
+      cpu time            0.26 seconds
+      
+NOTE: There were 2114 observations read from the data set EMWS1.IMPT_VALIDATE.
+NOTE: Table WORK._TMP_VALIDATE2 created, with 2114 rows and 24 columns.
+
+MPRINT(TRAIN):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.74 seconds
+      cpu time            0.71 seconds
+      
+
+MPRINT(TRAIN):   data EMWS1.LARS_CODEMAP;
+MPRINT(TRAIN):   set codemap;
+MPRINT(TRAIN):   run;
+
+NOTE: There were 2 observations read from the data set WORK.CODEMAP.
+NOTE: The data set EMWS1.LARS_CODEMAP has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   data _null_;
+MPRINT(EM_DMGLMSELECT):   call symput('workpath',strip(pathname('work')));
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   ods listing GPATH="C:\Users\student\AppData\Local\Temp\SAS Temporary Files\_TD28332_G10-5CG42033X6_\Prc2";
+MPRINT(EM_DMGLMSELECT):   ods html file="f.html" path="C:\Users\student\AppData\Local\Temp\SAS Temporary Files\_TD28332_G10-5CG42033X6_\Prc2"(url=none) gpath="C:\Users\student\AppData\Local\Temp\SAS Temporary Files\_TD28332_G10-5CG42033X6_\Prc2"(url=none);
+NOTE: Writing HTML Body file: f.html
+MPRINT(EM_DMGLMSELECT):   ods graphics on;
+MPRINT(EM_DMGLMSELECT):   ods trace off;
+MPRINT(EM_DMGLMSELECT):   proc stdize data=_tmp_train2 out=stdata method=std pstat;
+MPRINT(EM_DMGLMSELECT):   var
+MPRINT(EM_INTERVAL_INPUT):   IMP_TotalCharges MonthlyCharges tenure
+MPRINT(EM_DMGLMSELECT):  ;
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: There were 4929 observations read from the data set WORK._TMP_TRAIN2.
+NOTE: The data set WORK.STDATA has 4929 observations and 24 variables.
+NOTE: The PROCEDURE STDIZE printed page 62.
+NOTE: PROCEDURE STDIZE used (Total process time):
+      real time           1.20 seconds
+      cpu time            0.12 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   proc glmselect data = _tmp_train2 valdata=_tmp_validate2 plots=coefficientpanel namelen=128 seed=12345;
+
+MPRINT(EM_DMGLMSELECT):   class
+MPRINT(EM_NOMINAL_INPUT):   Contract Dependents DeviceProtection InternetService MultipleLines OnlineBackup OnlineSecurity PaperlessBilling Partner PaymentMethod PhoneService StreamingMovies StreamingTV TechSupport gender
+MPRINT(EM_BINARY_INPUT):   SeniorCitizen
+MPRINT(EM_DMGLMSELECT):  /missing param=ref;
+MPRINT(EM_DMGLMSELECT):   model targetcode =
+MPRINT(EM_NOMINAL_INPUT):   Contract Dependents DeviceProtection InternetService MultipleLines OnlineBackup OnlineSecurity PaperlessBilling Partner PaymentMethod PhoneService StreamingMovies StreamingTV TechSupport gender
+MPRINT(EM_BINARY_INPUT):   SeniorCitizen
+MPRINT(EM_INTERVAL_INPUT):   IMP_TotalCharges MonthlyCharges tenure
+MPRINT(EM_DMGLMSELECT):   / SELECTION = LASSO ( stop = 200 choose = SBC) details=Summary ;
+
+MPRINT(EM_DMGLMSELECT):   score data= _tmp_validate2 out=pred_data;
+
+MPRINT(EM_DMGLMSELECT):   ods output coefficientpanel=_tmp_out;
+MPRINT(EM_DMGLMSELECT):   ods output Glmselect.SelectedModel.ParameterEstimates=_sel_out;
+MPRINT(EM_DMGLMSELECT):   ods output FitStatistics=fitstat;
+MPRINT(EM_DMGLMSELECT):   ods output SelectionSummary=fitstats;
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: All classification variables are split with LAR, LASSO and ELASTICNET selection.
+NOTE: Effect labels on plots have been truncated at 20 characters.
+NOTE: Parameter labels on plots have been truncated at 32 characters.
+NOTE: Data label collision avoidance has been disabled because the threshold has been reached. You can set LABELMAX=600 in the ODS GRAPHICS statement to restore collision avoidance.
+NOTE: Data label collision avoidance has been disabled because the threshold has been reached. You can set LABELMAX=600 in the ODS GRAPHICS statement to restore collision avoidance.
+NOTE: The data set WORK.FITSTATS has 24 observations and 21 variables.
+NOTE: The data set WORK.FITSTAT has 9 observations and 3 variables.
+NOTE: The data set WORK._SEL_OUT has 18 observations and 18 variables.
+NOTE: The data set WORK._TMP_OUT has 552 observations and 8 variables.
+NOTE: There were 4929 observations read from the data set WORK._TMP_TRAIN2.
+NOTE: The data set WORK.PRED_DATA has 2114 observations and 25 variables.
+NOTE: The PROCEDURE GLMSELECT printed pages 63-65.
+NOTE: PROCEDURE GLMSELECT used (Total process time):
+      real time           1:29.35
+      cpu time            5.40 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   ods graphics off;
+MPRINT(EM_DMGLMSELECT):   ods html close;
+MPRINT(EM_DMGLMSELECT):   proc logistic data = pred_data out = pout;
+MPRINT(EM_DMGLMSELECT):   model targetcode = p_targetcode / link = glogit;
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: PROC LOGISTIC is fitting the generalized logit model. The logits modeled contrast each response level against the reference level (targetcode=1). Use the response variable option REF= if you want to change the reference level.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 2114 observations read from the data set WORK.PRED_DATA.
+NOTE: The data set WORK.POUT has 1 observations and 8 variables.
+NOTE: The PROCEDURE LOGISTIC printed page 66.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.10 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   data COEF_OUT;
+MPRINT(EM_DMGLMSELECT):   set _tmp_out;
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: There were 552 observations read from the data set WORK._TMP_OUT.
+NOTE: The data set WORK.COEF_OUT has 552 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   proc sql;
+MPRINT(EM_DMGLMSELECT):   create table _coefout_ as select StandardizedEst, STEP, Parameter from COEF_OUT;
+NOTE: Table WORK._COEFOUT_ created, with 552 rows and 3 columns.
+
+NOTE: PROC SQL statements are executed immediately; The RUN statement has no effect.
+MPRINT(EM_DMGLMSELECT):   run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   data EMWS1.LARS_COEFOUT;
+MPRINT(EM_DMGLMSELECT):   set _coefout_;
+MPRINT(EM_DMGLMSELECT):   label StandardizedEst = "Standardized Estimate";
+MPRINT(EM_DMGLMSELECT):   label Step = "Step";
+MPRINT(EM_DMGLMSELECT):   label Parameter = "Parameter";
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: There were 552 observations read from the data set WORK._COEFOUT_.
+NOTE: The data set EMWS1.LARS_COEFOUT has 552 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   data _sel_out;
+MPRINT(EM_DMGLMSELECT):   set _sel_out;
+MPRINT(EM_DMGLMSELECT):   length var1 $128;
+MPRINT(EM_DMGLMSELECT):   length var2 $128;
+MPRINT(EM_DMGLMSELECT):   if parameter='Intercept' then var1='_INTERCEPT_';
+MPRINT(EM_DMGLMSELECT):   else var1=parameter;
+MPRINT(EM_DMGLMSELECT):   var2=var1;
+MPRINT(EM_DMGLMSELECT):   drop parameter;
+MPRINT(EM_DMGLMSELECT):   drop effect;
+MPRINT(EM_DMGLMSELECT):   rename var1=parameter;
+MPRINT(EM_DMGLMSELECT):   rename var2=effect;
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: There were 18 observations read from the data set WORK._SEL_OUT.
+NOTE: The data set WORK._SEL_OUT has 18 observations and 18 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   proc sql;
+MPRINT(EM_DMGLMSELECT):   delete * from fitstats where step=.;
+NOTE: No rows were deleted from WORK.FITSTATS.
+
+NOTE: PROC SQL statements are executed immediately; The RUN statement has no effect.
+MPRINT(EM_DMGLMSELECT):   run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   data EMWS1.LARS_STATOUT;
+MPRINT(EM_DMGLMSELECT):   set fitstats;
+MPRINT(EM_DMGLMSELECT):   drop StepLabel;
+MPRINT(EM_DMGLMSELECT):   drop EffectEntered;
+MPRINT(EM_DMGLMSELECT):   drop nEffectsIn;
+MPRINT(EM_DMGLMSELECT):   drop nParmsIn;
+MPRINT(EM_DMGLMSELECT):   drop OptAdjRSq;
+MPRINT(EM_DMGLMSELECT):   drop OptAIC;
+MPRINT(EM_DMGLMSELECT):   drop OptAICC;
+MPRINT(EM_DMGLMSELECT):   drop OptBIC;
+MPRINT(EM_DMGLMSELECT):   drop OptCp;
+MPRINT(EM_DMGLMSELECT):   drop OptSBC;
+MPRINT(EM_DMGLMSELECT):   drop FValue;
+MPRINT(EM_DMGLMSELECT):   drop ProbF;
+MPRINT(EM_DMGLMSELECT):   drop EffectRemoved;
+MPRINT(EM_DMGLMSELECT):   drop OptValidationASE;
+MPRINT(EM_DMGLMSELECT):   drop Control;
+MPRINT(EM_DMGLMSELECT):   label AIC= "AIC";
+MPRINT(EM_DMGLMSELECT):   label AICC= "AICC";
+MPRINT(EM_DMGLMSELECT):   label ASE = "ASE";
+MPRINT(EM_DMGLMSELECT):   label BIC= "BIC";
+MPRINT(EM_DMGLMSELECT):   label Cp= "Cp";
+MPRINT(EM_DMGLMSELECT):   label RSquare= "Model R-square";
+MPRINT(EM_DMGLMSELECT):   label AdjRSq = "Adjusted R-square";
+MPRINT(EM_DMGLMSELECT):   label SBC= "SBC";
+MPRINT(EM_DMGLMSELECT):   label Step= "Step";
+MPRINT(EM_DMGLMSELECT):   label ValidationASE= "Validation ASE";
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: Variable BIC is uninitialized.
+NOTE: Variable Cp is uninitialized.
+WARNING: The variable OptBIC in the DROP, KEEP, or RENAME list has never been referenced.
+WARNING: The variable OptCp in the DROP, KEEP, or RENAME list has never been referenced.
+NOTE: There were 24 observations read from the data set WORK.FITSTATS.
+NOTE: The data set EMWS1.LARS_STATOUT has 24 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.04 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   data statname;
+MPRINT(EM_DMGLMSELECT):   choosestat="SBC";
+MPRINT(EM_DMGLMSELECT):   stopstat="200";
+MPRINT(EM_DMGLMSELECT):   isvaldata=1;
+MPRINT(EM_DMGLMSELECT):   istestdata=0;
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: The data set WORK.STATNAME has 1 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   data EMWS1.LARS_STATNAMES;
+MPRINT(EM_DMGLMSELECT):   set statname;
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: There were 1 observations read from the data set WORK.STATNAME.
+NOTE: The data set EMWS1.LARS_STATNAMES has 1 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   proc sql;
+MPRINT(EM_DMGLMSELECT):   create table statemp as select min(SBC) as SBC from fitstats;
+NOTE: Table WORK.STATEMP created, with 1 rows and 1 columns.
+
+MPRINT(EM_DMGLMSELECT):   create table _sel_stat as select STEP from fitstats where SBC in select SBC from statemp;
+NOTE: Table WORK._SEL_STAT created, with 1 rows and 1 columns.
+
+MPRINT(EM_DMGLMSELECT):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   data EMWS1.LARS_SELSTATOUT;
+MPRINT(EM_DMGLMSELECT):   set _sel_stat;
+MPRINT(EM_DMGLMSELECT):   run;
+
+NOTE: There were 1 observations read from the data set WORK._SEL_STAT.
+NOTE: The data set EMWS1.LARS_SELSTATOUT has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_DMGLMSELECT):   ;
+MPRINT(TRAIN):  ;
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(EM_LARS_SCORECODE):   where _TYPE_='TARGET';
+MPRINT(EM_LARS_SCORECODE):   if eof then do;
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_qevent', "'"!!tranwrd(trim(event), "'", "''")!!"'");
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_event', trim(event));
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_format', format);
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_type', type);
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_name', variable);
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 1 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='TARGET';
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.LARS_Churn_DM (where = (_type_ = "DECPRIOR"));
+MPRINT(EM_LARS_SCORECODE):   call symputx ("useprior", upcase (use));
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 1 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _type_='DECPRIOR';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.LARS_Churn_DD ;
+MPRINT(EM_LARS_SCORECODE):   if _n_ = 1 then do;
+MPRINT(EM_LARS_SCORECODE):   if "N" = "Y" & decprior > 0 then call symputx ("imputingvalue", decprior );
+MPRINT(EM_LARS_SCORECODE):   else call symputx ("imputingvalue", dataprior);
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DD.
+NOTE: DATA statement used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _cmeta_;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.Impt_CMeta_TRAIN;
+MPRINT(EM_LARS_SCORECODE):   NAME = upcase(strip(NAME));
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 22 observations read from the data set EMWS1.IMPT_CMETA_TRAIN.
+NOTE: The data set WORK._CMETA_ has 22 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc contents data=_sel_out out = selcvar noprint ;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: The data set WORK.SELCVAR has 18 observations and 41 variables.
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data selcvar;
+MPRINT(EM_LARS_SCORECODE):   set selcvar;
+MPRINT(EM_LARS_SCORECODE):   where upcase(name) ^in('EFFECT' 'DF' 'ESTIMATE' 'STANDARDIZEDEST' 'PARAMETER' 'STDERR' 'TVALUE' 'PROBT');
+MPRINT(EM_LARS_SCORECODE):   keep name;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 13 observations read from the data set WORK.SELCVAR.
+      WHERE UPCASE(name) not in ('DF', 'EFFECT', 'ESTIMATE', 'PARAMETER', 'PROBT', 'STANDARDIZEDEST', 'STDERR', 'TVALUE');
+NOTE: The data set WORK.SELCVAR has 13 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _sel_out;
+MPRINT(EM_LARS_SCORECODE):   length ClassLevel $128;
+MPRINT(EM_LARS_SCORECODE):   length Variable $128;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: Variable ClassLevel is uninitialized.
+NOTE: Variable Variable is uninitialized.
+NOTE: There were 18 observations read from the data set WORK._SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(Contract, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="Contract" where EFFECT=strip("Contract")||'_'||strip(clevel);
+NOTE: 2 rows were updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(Dependents, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="Dependents" where EFFECT=strip("Dependents")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(DeviceProtection, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="DeviceProtection" where EFFECT=strip("DeviceProtection")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(InternetService, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="InternetService" where EFFECT=strip("InternetService")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(MultipleLines, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="MultipleLines" where EFFECT=strip("MultipleLines")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(OnlineBackup, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="OnlineBackup" where EFFECT=strip("OnlineBackup")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(OnlineSecurity, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="OnlineSecurity" where EFFECT=strip("OnlineSecurity")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.04 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(PaperlessBilling, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="PaperlessBilling" where EFFECT=strip("PaperlessBilling")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(PaymentMethod, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="PaymentMethod" where EFFECT=strip("PaymentMethod")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.04 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(SeniorCitizen, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="SeniorCitizen" where EFFECT=strip("SeniorCitizen")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(StreamingMovies, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="StreamingMovies" where EFFECT=strip("StreamingMovies")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(StreamingTV, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="StreamingTV" where EFFECT=strip("StreamingTV")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(TechSupport, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="TechSupport" where EFFECT=strip("TechSupport")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _selparam_;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   if variable='' then variable=effect;
+MPRINT(EM_LARS_SCORECODE):   variable = upcase(strip(variable));
+MPRINT(EM_LARS_SCORECODE):   NAME = upcase(strip(EFFECT));
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._SELPARAM_ has 18 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   create table _score_paramest_ as select _selparam_.NAME, ESTIMATE, STANDARDIZEDEST, CLASSLEVEL, VARIABLE, TYPE, LEVEL, FORMAT from _selparam_ full join _cmeta_ on _selparam_.VARIABLE = _cmeta_.NAME;
+NOTE: Table WORK._SCORE_PARAMEST_ created, with 24 rows and 8 columns.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   create table _rejparam_out as select NAME from _cmeta_ where (upcase(ROLE)='INPUT' or upcase(ROLE)='REJECTED') and name not in select variable from _selparam_;
+NOTE: Table WORK._REJPARAM_OUT created, with 3 rows and 1 columns.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _score_parads_;
+MPRINT(EM_LARS_SCORECODE):   set _score_paramest_;
+MPRINT(EM_LARS_SCORECODE):   if NAME eq ' ' then delete;
+MPRINT(EM_LARS_SCORECODE):   else if NAME eq '_INTERCEPT_' then do;
+MPRINT(EM_LARS_SCORECODE):   TYPE = 'N';
+MPRINT(EM_LARS_SCORECODE):   LEVEL='INTERVAL';
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 24 observations read from the data set WORK._SCORE_PARAMEST_.
+NOTE: The data set WORK._SCORE_PARADS_ has 18 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   create table _selparam_out as select Name as Effect, Variable, ClassLevel, StandardizedEst,Estimate from _score_parads_ order by abs(StandardizedEst) desc;
+NOTE: The query as specified involves ordering by an item that doesn't appear in its SELECT clause.
+NOTE: Table WORK._SELPARAM_OUT created, with 18 rows and 5 columns.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.06 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data EMWS1.LARS_SELOUT;
+MPRINT(EM_LARS_SCORECODE):   set _selparam_out;
+MPRINT(EM_LARS_SCORECODE):   label Effect = "Effect";
+MPRINT(EM_LARS_SCORECODE):   label Variable = "Variable";
+MPRINT(EM_LARS_SCORECODE):   label ClassLevel = "Class Level";
+MPRINT(EM_LARS_SCORECODE):   label StandardizedEst = "Standardized Estimate";
+MPRINT(EM_LARS_SCORECODE):   label Estimate = "Estimate";
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._SELPARAM_OUT.
+NOTE: The data set EMWS1.LARS_SELOUT has 18 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.06 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data EMWS1.LARS_REJOUT;
+MPRINT(EM_LARS_SCORECODE):   set _rejparam_out;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 3 observations read from the data set WORK._REJPARAM_OUT.
+NOTE: The data set EMWS1.LARS_REJOUT has 3 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc contents data = pout noprint out = _auxpout (keep = name);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: The data set WORK._AUXPOUT has 8 observations and 1 variables.
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set _auxpout;
+MPRINT(EM_LARS_SCORECODE):   if substr (UPCASE(name), 1, 6) = "INTERC" then call symputx ("intercept", name);
+MPRINT(EM_LARS_SCORECODE):   else if substr (UPCASE(name), 1, 6) = "P_TARG" then call symputx ("p_targetcode", name);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 8 observations read from the data set WORK._AUXPOUT.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc datasets nolist;
+MPRINT(EM_LARS_SCORECODE):   delete _auxpout;
+MPRINT(EM_LARS_SCORECODE):   quit;
+
+NOTE: Deleting WORK._AUXPOUT (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set pout;
+MPRINT(EM_LARS_SCORECODE):   call symput('beta0', strip(put(Intercept_0, best12.)));
+MPRINT(EM_LARS_SCORECODE):   call symput('beta1', strip(put(p_targetcode_0, best12.)));
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 1 observations read from the data set WORK.POUT.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   filename _File_ "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas";
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   FILE _File_;
+MPRINT(EM_LARS_SCORECODE):   length oldvname $64;
+MPRINT(EM_LARS_SCORECODE):   length vname $64;
+MPRINT(EM_LARS_SCORECODE):   length vclevel $64;
+MPRINT(EM_LARS_SCORECODE):   length vlevel $200;
+MPRINT(EM_LARS_SCORECODE):   length qvlevel $200;
+MPRINT(EM_LARS_SCORECODE):   length vformat $20;
+MPRINT(EM_LARS_SCORECODE):   put ' ';
+MPRINT(EM_LARS_SCORECODE):   put '/*-------------------------------------------------*/';
+MPRINT(EM_LARS_SCORECODE):   put '/*' "LARs Score Code" '*/';
+MPRINT(EM_LARS_SCORECODE):   put '/*-------------------------------------------------*/';
+MPRINT(EM_LARS_SCORECODE):   put ' ';
+MPRINT(EM_LARS_SCORECODE):   put 'length _warn_ $ 4;';
+MPRINT(EM_LARS_SCORECODE):   put 'label _warn_ = "Warnings";';
+MPRINT(EM_LARS_SCORECODE):   put 'length _lars_uname $32;';
+MPRINT(EM_LARS_SCORECODE):   put 'DROP _lars_uname _P;';
+MPRINT(EM_LARS_SCORECODE):   dsid=open("work._score_parads_");
+MPRINT(EM_LARS_SCORECODE):   put '_P = 0 ;';
+MPRINT(EM_LARS_SCORECODE):   if dsid then do;
+MPRINT(EM_LARS_SCORECODE):   j = 1;
+MPRINT(EM_LARS_SCORECODE):   oldvname ='';
+MPRINT(EM_LARS_SCORECODE):   do while(not fetch(dsid));
+MPRINT(EM_LARS_SCORECODE):   vname = upcase(trim(left(getvarc(dsid,5))));
+MPRINT(EM_LARS_SCORECODE):   vclevel = upcase(trim(left(getvarc(dsid,4))));
+MPRINT(EM_LARS_SCORECODE):   vcoef = getvarn(dsid, 2);
+MPRINT(EM_LARS_SCORECODE):   signflag =(vcoef > 0);
+MPRINT(EM_LARS_SCORECODE):   vcoef =abs(vcoef);
+MPRINT(EM_LARS_SCORECODE):   vtype = upcase(trim(left(getvarc(dsid, 6))));
+MPRINT(EM_LARS_SCORECODE):   vlevel = upcase(trim(left(getvarc(dsid, 7))));
+MPRINT(EM_LARS_SCORECODE):   vformat = upcase(trim(left(getvarc(dsid, 8))));
+MPRINT(EM_LARS_SCORECODE):   if vlevel ='INTERVAL' then do;
+MPRINT(EM_LARS_SCORECODE):   if vname = '_INTERCEPT_' then do;
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put "if " vname " = . then do; " ;
+MPRINT(EM_LARS_SCORECODE):   string="substr(_warn_,1,1) = 'M';";
+MPRINT(EM_LARS_SCORECODE):   put string;
+MPRINT(EM_LARS_SCORECODE):   put "  _P = 0.2651653479;";
+MPRINT(EM_LARS_SCORECODE):   put "  goto foundmisLARS;";
+MPRINT(EM_LARS_SCORECODE):   put "end;";
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ' * ' vname ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ' * ' vname ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   qvlevel = quote(strip(vclevel));
+MPRINT(EM_LARS_SCORECODE):   if oldvname ne vname then do;
+MPRINT(EM_LARS_SCORECODE):   if vtype = 'N' then do;
+MPRINT(EM_LARS_SCORECODE):   if vformat eq ' ' then put '_lars_uname = put(' vname ', Best12.);';
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put '_lars_uname = put(' vname ',' vformat ');';
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   put '%DMNORMIP( _lars_uname );';
+MPRINT(EM_LARS_SCORECODE):   put "if _lars_uname = ' ' then do; ";
+MPRINT(EM_LARS_SCORECODE):   string="substr(_warn_,1,1) = 'M';";
+MPRINT(EM_LARS_SCORECODE):   put string;
+MPRINT(EM_LARS_SCORECODE):   put "  _p = 0.2651653479;";
+MPRINT(EM_LARS_SCORECODE):   put "  goto foundmisLARS;";
+MPRINT(EM_LARS_SCORECODE):   put "end;";
+MPRINT(EM_LARS_SCORECODE):   put 'if _lars_uname = ' qvlevel ' then ';
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   if vformat eq ' ' then put '_lars_uname = put(' vname ', $32.);';
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put '_lars_uname = put(' vname ',' vformat ');';
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   put "if _lars_uname = ' ' then do; ";
+MPRINT(EM_LARS_SCORECODE):   string="substr(_warn_,1,1) = 'M';";
+MPRINT(EM_LARS_SCORECODE):   put string;
+MPRINT(EM_LARS_SCORECODE):   put "  _p = 0.2651653479;";
+MPRINT(EM_LARS_SCORECODE):   put "  goto foundmisLARS;";
+MPRINT(EM_LARS_SCORECODE):   put "end;";
+MPRINT(EM_LARS_SCORECODE):   put '%DMNORMIP( _lars_uname );';
+MPRINT(EM_LARS_SCORECODE):   put 'if _lars_uname = ' qvlevel ' then ';
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put 'else if _lars_uname =' qvlevel ' then ';
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   oldvname = vname;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   j = j + 1;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   dsid=close(dsid);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: The file _FILE_ is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=0,
+      Last Modified=30Nov2026:18:10:06,
+      Create Time=30Nov2026:18:10:06
+
+NOTE: 148 records were written to the file _FILE_.
+      The minimum record length was 1.
+      The maximum record length was 53.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   length string $200;
+MPRINT(EM_LARS_SCORECODE):   file _FILE_ mod;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(EM_LARS_SCORECODE):   where _TYPE_='PREDICTED';
+MPRINT(EM_LARS_SCORECODE):   if _N_=1 then do;
+MPRINT(EM_LARS_SCORECODE):   put "if ((3.2366189607)+ (-6.759796586)*_P) > 15 then _P = 0; ";
+MPRINT(EM_LARS_SCORECODE):   put "else";
+MPRINT(EM_LARS_SCORECODE):   put "_P = 1/(1+exp((3.2366189607)+(-6.759796586)*_P)) ;";
+MPRINT(EM_LARS_SCORECODE):   put " foundmisLARS : ;" ;
+MPRINT(EM_LARS_SCORECODE):   put ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   if level eq 'YES' then do;
+MPRINT(EM_LARS_SCORECODE):   put Variable "= _P;";
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put Variable "= 1 - _P;";
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_qnevent', "'"!!tranwrd(trim(level), "'", "''")!!"'");
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   string = "label "!!strip(variable)!!" = '"!!tranwrd(trim(label), "'", "''")!!"';";
+MPRINT(EM_LARS_SCORECODE):   put string;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: The file _FILE_ is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=3861,
+      Last Modified=30Nov2026:18:10:06,
+      Create Time=30Nov2026:18:10:06
+
+NOTE: 9 records were written to the file _FILE_.
+      The minimum record length was 0.
+      The maximum record length was 57.
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='PREDICTED';
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   filename _File_;
+NOTE: Fileref _FILE_ has been deassigned.
+MPRINT(TRAIN):  ;
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(EM_LARS_SCORECODE):   where _TYPE_='TARGET';
+MPRINT(EM_LARS_SCORECODE):   if eof then do;
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_qevent', "'"!!tranwrd(trim(event), "'", "''")!!"'");
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_event', trim(event));
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_format', format);
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_type', type);
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_name', variable);
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 1 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='TARGET';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.LARS_Churn_DM (where = (_type_ = "DECPRIOR"));
+MPRINT(EM_LARS_SCORECODE):   call symputx ("useprior", upcase (use));
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 1 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _type_='DECPRIOR';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.LARS_Churn_DD ;
+MPRINT(EM_LARS_SCORECODE):   if _n_ = 1 then do;
+MPRINT(EM_LARS_SCORECODE):   if "N" = "Y" & decprior > 0 then call symputx ("imputingvalue", decprior );
+MPRINT(EM_LARS_SCORECODE):   else call symputx ("imputingvalue", dataprior);
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DD.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _cmeta_;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.Impt_CMeta_TRAIN;
+MPRINT(EM_LARS_SCORECODE):   NAME = upcase(strip(NAME));
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 22 observations read from the data set EMWS1.IMPT_CMETA_TRAIN.
+NOTE: The data set WORK._CMETA_ has 22 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc contents data=_sel_out out = selcvar noprint ;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: The data set WORK.SELCVAR has 18 observations and 41 variables.
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data selcvar;
+MPRINT(EM_LARS_SCORECODE):   set selcvar;
+MPRINT(EM_LARS_SCORECODE):   where upcase(name) ^in('EFFECT' 'DF' 'ESTIMATE' 'STANDARDIZEDEST' 'PARAMETER' 'STDERR' 'TVALUE' 'PROBT');
+MPRINT(EM_LARS_SCORECODE):   keep name;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 13 observations read from the data set WORK.SELCVAR.
+      WHERE UPCASE(name) not in ('DF', 'EFFECT', 'ESTIMATE', 'PARAMETER', 'PROBT', 'STANDARDIZEDEST', 'STDERR', 'TVALUE');
+NOTE: The data set WORK.SELCVAR has 13 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _sel_out;
+MPRINT(EM_LARS_SCORECODE):   length ClassLevel $128;
+MPRINT(EM_LARS_SCORECODE):   length Variable $128;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: Variable ClassLevel is uninitialized.
+NOTE: Variable Variable is uninitialized.
+NOTE: There were 18 observations read from the data set WORK._SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(Contract, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="Contract" where EFFECT=strip("Contract")||'_'||strip(clevel);
+NOTE: 2 rows were updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(Dependents, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="Dependents" where EFFECT=strip("Dependents")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(DeviceProtection, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="DeviceProtection" where EFFECT=strip("DeviceProtection")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(InternetService, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="InternetService" where EFFECT=strip("InternetService")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.04 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(MultipleLines, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="MultipleLines" where EFFECT=strip("MultipleLines")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.04 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(OnlineBackup, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="OnlineBackup" where EFFECT=strip("OnlineBackup")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(OnlineSecurity, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="OnlineSecurity" where EFFECT=strip("OnlineSecurity")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(PaperlessBilling, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="PaperlessBilling" where EFFECT=strip("PaperlessBilling")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(PaymentMethod, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="PaymentMethod" where EFFECT=strip("PaymentMethod")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(SeniorCitizen, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="SeniorCitizen" where EFFECT=strip("SeniorCitizen")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(StreamingMovies, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="StreamingMovies" where EFFECT=strip("StreamingMovies")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(StreamingTV, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="StreamingTV" where EFFECT=strip("StreamingTV")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   length clevel $128;
+MPRINT(EM_LARS_SCORECODE):   clevel=put(TechSupport, $32.);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._TMP_SEL_OUT has 18 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   update _tmp_sel_out set ClassLevel=strip(clevel), Variable="TechSupport" where EFFECT=strip("TechSupport")||'_'||strip(clevel);
+NOTE: 1 row was updated in WORK._TMP_SEL_OUT.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _selparam_;
+MPRINT(EM_LARS_SCORECODE):   set _tmp_sel_out;
+MPRINT(EM_LARS_SCORECODE):   if variable='' then variable=effect;
+MPRINT(EM_LARS_SCORECODE):   variable = upcase(strip(variable));
+MPRINT(EM_LARS_SCORECODE):   NAME = upcase(strip(EFFECT));
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._TMP_SEL_OUT.
+NOTE: The data set WORK._SELPARAM_ has 18 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   create table _score_paramest_ as select _selparam_.NAME, ESTIMATE, STANDARDIZEDEST, CLASSLEVEL, VARIABLE, TYPE, LEVEL, FORMAT from _selparam_ full join _cmeta_ on _selparam_.VARIABLE = _cmeta_.NAME;
+NOTE: Table WORK._SCORE_PARAMEST_ created, with 24 rows and 8 columns.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.04 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   create table _rejparam_out as select NAME from _cmeta_ where (upcase(ROLE)='INPUT' or upcase(ROLE)='REJECTED') and name not in select variable from _selparam_;
+NOTE: Table WORK._REJPARAM_OUT created, with 3 rows and 1 columns.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _score_parads_;
+MPRINT(EM_LARS_SCORECODE):   set _score_paramest_;
+MPRINT(EM_LARS_SCORECODE):   if NAME eq ' ' then delete;
+MPRINT(EM_LARS_SCORECODE):   else if NAME eq '_INTERCEPT_' then do;
+MPRINT(EM_LARS_SCORECODE):   TYPE = 'N';
+MPRINT(EM_LARS_SCORECODE):   LEVEL='INTERVAL';
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 24 observations read from the data set WORK._SCORE_PARAMEST_.
+NOTE: The data set WORK._SCORE_PARADS_ has 18 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc sql;
+MPRINT(EM_LARS_SCORECODE):   create table _selparam_out as select Name as Effect, Variable, ClassLevel, StandardizedEst,Estimate from _score_parads_ order by abs(StandardizedEst) desc;
+NOTE: The query as specified involves ordering by an item that doesn't appear in its SELECT clause.
+NOTE: Table WORK._SELPARAM_OUT created, with 18 rows and 5 columns.
+
+MPRINT(EM_LARS_SCORECODE):   quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.06 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data EMWS1.LARS_SELOUT;
+MPRINT(EM_LARS_SCORECODE):   set _selparam_out;
+MPRINT(EM_LARS_SCORECODE):   label Effect = "Effect";
+MPRINT(EM_LARS_SCORECODE):   label Variable = "Variable";
+MPRINT(EM_LARS_SCORECODE):   label ClassLevel = "Class Level";
+MPRINT(EM_LARS_SCORECODE):   label StandardizedEst = "Standardized Estimate";
+MPRINT(EM_LARS_SCORECODE):   label Estimate = "Estimate";
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 18 observations read from the data set WORK._SELPARAM_OUT.
+NOTE: The data set EMWS1.LARS_SELOUT has 18 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data EMWS1.LARS_REJOUT;
+MPRINT(EM_LARS_SCORECODE):   set _rejparam_out;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 3 observations read from the data set WORK._REJPARAM_OUT.
+NOTE: The data set EMWS1.LARS_REJOUT has 3 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc contents data = pout noprint out = _auxpout (keep = name);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: The data set WORK._AUXPOUT has 8 observations and 1 variables.
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set _auxpout;
+MPRINT(EM_LARS_SCORECODE):   if substr (UPCASE(name), 1, 6) = "INTERC" then call symputx ("intercept", name);
+MPRINT(EM_LARS_SCORECODE):   else if substr (UPCASE(name), 1, 6) = "P_TARG" then call symputx ("p_targetcode", name);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 8 observations read from the data set WORK._AUXPOUT.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   proc datasets nolist;
+MPRINT(EM_LARS_SCORECODE):   delete _auxpout;
+MPRINT(EM_LARS_SCORECODE):   quit;
+
+NOTE: Deleting WORK._AUXPOUT (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   set pout;
+MPRINT(EM_LARS_SCORECODE):   call symput('beta0', strip(put(Intercept_0, best12.)));
+MPRINT(EM_LARS_SCORECODE):   call symput('beta1', strip(put(p_targetcode_0, best12.)));
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: There were 1 observations read from the data set WORK.POUT.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   filename _File_ "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMPUBLISHSCORE.sas";
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   FILE _File_;
+MPRINT(EM_LARS_SCORECODE):   length oldvname $64;
+MPRINT(EM_LARS_SCORECODE):   length vname $64;
+MPRINT(EM_LARS_SCORECODE):   length vclevel $64;
+MPRINT(EM_LARS_SCORECODE):   length vlevel $200;
+MPRINT(EM_LARS_SCORECODE):   length qvlevel $200;
+MPRINT(EM_LARS_SCORECODE):   length vformat $20;
+MPRINT(EM_LARS_SCORECODE):   put ' ';
+MPRINT(EM_LARS_SCORECODE):   put '/*-------------------------------------------------*/';
+MPRINT(EM_LARS_SCORECODE):   put '/*' "LARs Score Code" '*/';
+MPRINT(EM_LARS_SCORECODE):   put '/*-------------------------------------------------*/';
+MPRINT(EM_LARS_SCORECODE):   put ' ';
+MPRINT(EM_LARS_SCORECODE):   put 'length _warn_ $ 4;';
+MPRINT(EM_LARS_SCORECODE):   put 'label _warn_ = "Warnings";';
+MPRINT(EM_LARS_SCORECODE):   put 'length _lars_uname $32;';
+MPRINT(EM_LARS_SCORECODE):   put 'DROP _lars_uname _P;';
+MPRINT(EM_LARS_SCORECODE):   dsid=open("work._score_parads_");
+MPRINT(EM_LARS_SCORECODE):   put '_P = 0 ;';
+MPRINT(EM_LARS_SCORECODE):   if dsid then do;
+MPRINT(EM_LARS_SCORECODE):   j = 1;
+MPRINT(EM_LARS_SCORECODE):   oldvname ='';
+MPRINT(EM_LARS_SCORECODE):   do while(not fetch(dsid));
+MPRINT(EM_LARS_SCORECODE):   vname = upcase(trim(left(getvarc(dsid,5))));
+MPRINT(EM_LARS_SCORECODE):   vclevel = upcase(trim(left(getvarc(dsid,4))));
+MPRINT(EM_LARS_SCORECODE):   vcoef = getvarn(dsid, 2);
+MPRINT(EM_LARS_SCORECODE):   signflag =(vcoef > 0);
+MPRINT(EM_LARS_SCORECODE):   vcoef =abs(vcoef);
+MPRINT(EM_LARS_SCORECODE):   vtype = upcase(trim(left(getvarc(dsid, 6))));
+MPRINT(EM_LARS_SCORECODE):   vlevel = upcase(trim(left(getvarc(dsid, 7))));
+MPRINT(EM_LARS_SCORECODE):   vformat = upcase(trim(left(getvarc(dsid, 8))));
+MPRINT(EM_LARS_SCORECODE):   if vlevel ='INTERVAL' then do;
+MPRINT(EM_LARS_SCORECODE):   if vname = '_INTERCEPT_' then do;
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put "if " vname " = . then do; " ;
+MPRINT(EM_LARS_SCORECODE):   string="substr(_warn_,1,1) = 'M';";
+MPRINT(EM_LARS_SCORECODE):   put string;
+MPRINT(EM_LARS_SCORECODE):   put "  _P = 0.2651653479;";
+MPRINT(EM_LARS_SCORECODE):   put "  goto foundmisLARS;";
+MPRINT(EM_LARS_SCORECODE):   put "end;";
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ' * ' vname ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ' * ' vname ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   qvlevel = quote(strip(vclevel));
+MPRINT(EM_LARS_SCORECODE):   if oldvname ne vname then do;
+MPRINT(EM_LARS_SCORECODE):   if vtype = 'N' then do;
+MPRINT(EM_LARS_SCORECODE):   if vformat eq ' ' then put '_lars_uname = put(' vname ', Best12.);';
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put '_lars_uname = put(' vname ',' vformat ');';
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   put '%DMNORMIP( _lars_uname );';
+MPRINT(EM_LARS_SCORECODE):   put "if _lars_uname = ' ' then do; ";
+MPRINT(EM_LARS_SCORECODE):   string="substr(_warn_,1,1) = 'M';";
+MPRINT(EM_LARS_SCORECODE):   put string;
+MPRINT(EM_LARS_SCORECODE):   put "  _p = 0.2651653479;";
+MPRINT(EM_LARS_SCORECODE):   put "  goto foundmisLARS;";
+MPRINT(EM_LARS_SCORECODE):   put "end;";
+MPRINT(EM_LARS_SCORECODE):   put 'if _lars_uname = ' qvlevel ' then ';
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   if vformat eq ' ' then put '_lars_uname = put(' vname ', $32.);';
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put '_lars_uname = put(' vname ',' vformat ');';
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   put "if _lars_uname = ' ' then do; ";
+MPRINT(EM_LARS_SCORECODE):   string="substr(_warn_,1,1) = 'M';";
+MPRINT(EM_LARS_SCORECODE):   put string;
+MPRINT(EM_LARS_SCORECODE):   put "  _p = 0.2651653479;";
+MPRINT(EM_LARS_SCORECODE):   put "  goto foundmisLARS;";
+MPRINT(EM_LARS_SCORECODE):   put "end;";
+MPRINT(EM_LARS_SCORECODE):   put '%DMNORMIP( _lars_uname );';
+MPRINT(EM_LARS_SCORECODE):   put 'if _lars_uname = ' qvlevel ' then ';
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put 'else if _lars_uname =' qvlevel ' then ';
+MPRINT(EM_LARS_SCORECODE):   if signflag = 1 then put '_P = _P + ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   else put '_P = _P - ' vcoef ';' ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   oldvname = vname;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   j = j + 1;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   dsid=close(dsid);
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: The file _FILE_ is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMPUBLISHSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=0,
+      Last Modified=30Nov2026:18:10:09,
+      Create Time=30Nov2026:18:10:09
+
+NOTE: 148 records were written to the file _FILE_.
+      The minimum record length was 1.
+      The maximum record length was 53.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+
+MPRINT(EM_LARS_SCORECODE):   data _null_;
+MPRINT(EM_LARS_SCORECODE):   length string $200;
+MPRINT(EM_LARS_SCORECODE):   file _FILE_ mod;
+MPRINT(EM_LARS_SCORECODE):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(EM_LARS_SCORECODE):   where _TYPE_='PREDICTED';
+MPRINT(EM_LARS_SCORECODE):   if _N_=1 then do;
+MPRINT(EM_LARS_SCORECODE):   put "if ((3.2366189607)+ (-6.759796586)*_P) > 15 then _P = 0; ";
+MPRINT(EM_LARS_SCORECODE):   put "else";
+MPRINT(EM_LARS_SCORECODE):   put "_P = 1/(1+exp((3.2366189607)+(-6.759796586)*_P)) ;";
+MPRINT(EM_LARS_SCORECODE):   put " foundmisLARS : ;" ;
+MPRINT(EM_LARS_SCORECODE):   put ;
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   if level eq 'YES' then do;
+MPRINT(EM_LARS_SCORECODE):   put Variable "= _P;";
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   else do;
+MPRINT(EM_LARS_SCORECODE):   put Variable "= 1 - _P;";
+MPRINT(EM_LARS_SCORECODE):   call symput('lars_target_qnevent', "'"!!tranwrd(trim(level), "'", "''")!!"'");
+MPRINT(EM_LARS_SCORECODE):   end;
+MPRINT(EM_LARS_SCORECODE):   string = "label "!!strip(variable)!!" = '"!!tranwrd(trim(label), "'", "''")!!"';";
+MPRINT(EM_LARS_SCORECODE):   put string;
+MPRINT(EM_LARS_SCORECODE):   run;
+
+NOTE: The file _FILE_ is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMPUBLISHSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=3861,
+      Last Modified=30Nov2026:18:10:09,
+      Create Time=30Nov2026:18:10:09
+
+NOTE: 9 records were written to the file _FILE_.
+      The minimum record length was 0.
+      The maximum record length was 57.
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='PREDICTED';
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_LARS_SCORECODE):   filename _File_;
+NOTE: Fileref _FILE_ has been deassigned.
+MPRINT(TRAIN):  ;
+MPRINT(EM_MODEL):   data WORK.EM_USER_MODEL;
+MPRINT(EM_MODEL):   length DATA $65 TARGET $32 PREDICTED ASSESS DECSCORECODE ADJUSTPOST FITSTATISTICS CLASSIFICATION RESIDUALS $1;
+MPRINT(EM_MODEL):   data = "";
+MPRINT(EM_MODEL):   target = "Churn";
+MPRINT(EM_MODEL):   predicted = "Y";
+MPRINT(EM_MODEL):   assess = "Y";
+MPRINT(EM_MODEL):   decscorecode = "Y";
+MPRINT(EM_MODEL):   fitstatistics = "Y";
+MPRINT(EM_MODEL):   classification = "Y";
+MPRINT(EM_MODEL):   residuals = "Y";
+MPRINT(EM_MODEL):   adjustpost = "D";
+MPRINT(EM_MODEL):   run;
+
+NOTE: The data set WORK.EM_USER_MODEL has 1 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(TRAIN):  ;
+MPRINT(MAIN):  ;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * End TRAIN: LARS;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+114696     *------------------------------------------------------------*;
+114697     * End TRAIN: LARS;
+114698     *------------------------------------------------------------*;
+114699     
+
+114700     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+114701     * Close any missing semi colons;
+MPRINT(EM_DIAGRAM):   * Close any missing semi colons;
+114702     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+114703     ;
+MPRINT(EM_DIAGRAM):   ;
+114704     ;
+MPRINT(EM_DIAGRAM):   ;
+114705     ;
+MPRINT(EM_DIAGRAM):   ;
+114706     ;
+MPRINT(EM_DIAGRAM):   ;
+114707     quit;
+MPRINT(EM_DIAGRAM):   quit;
+114708     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+114709     * Close any unbalanced quotes;
+MPRINT(EM_DIAGRAM):   * Close any unbalanced quotes;
+114710     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+114711     /*; *"; *'; */
+114712     ;
+MPRINT(EM_DIAGRAM):   ;
+114713     run;
+MPRINT(EM_DIAGRAM):   run;
+114714     quit;
+MPRINT(EM_DIAGRAM):   quit;
+114715     /* Reset EM Options */
+114716     options formchar="|----|+|---+=|-/\<>*";
+MPRINT(EM_DIAGRAM):   options formchar="|----|+|---+=|-/\<>*";
+114717     options nocenter ls=256 ps=10000;
+MPRINT(EM_DIAGRAM):   options nocenter ls=256 ps=10000;
+114718     goptions reset=all device=GIF NODISPLAY;
+MPRINT(EM_DIAGRAM):   goptions reset=all device=GIF NODISPLAY;
+MPRINT(EM_DIAGRAM):    proc printto;
+MPRINT(EM_DIAGRAM):   run;

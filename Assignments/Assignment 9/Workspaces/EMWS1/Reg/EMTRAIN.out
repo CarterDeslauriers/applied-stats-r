@@ -1,0 +1,217 @@
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+Variable Summary
+
+          Measurement    Frequency
+ Role        Level         Count
+
+INPUT      BINARY             1   
+INPUT      INTERVAL           3   
+INPUT      NOMINAL           15   
+TARGET     BINARY             1   
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+Model Events
+
+                                  Number
+                   Measurement      of
+Target    Event       Level       Levels      Order       Label
+
+Churn      YES       BINARY          2      Descending         
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+Predicted and decision variables
+
+Type         Variable      Label
+
+TARGET       Churn                             
+PREDICTED    P_ChurnYes    Predicted: Churn=Yes
+RESIDUAL     R_ChurnYes    Residual: Churn=Yes 
+PREDICTED    P_ChurnNo     Predicted: Churn=No 
+RESIDUAL     R_ChurnNo     Residual: Churn=No  
+FROM         F_Churn       From: Churn         
+INTO         I_Churn       Into: Churn         
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+
+The DMREG Procedure
+
+                Model Information
+
+Training Data Set              WORK.EM_DMREG.VIEW
+DMDB Catalog                   WORK.REG_DMDB     
+Target Variable                Churn             
+Target Measurement Level       Ordinal           
+Number of Target Categories    2                 
+Error                          MBernoulli        
+Link Function                  Logit             
+Number of Model Parameters     31                
+Number of Observations         4929              
+
+
+         Target Profile
+ 
+ Ordered                   Total
+   Value     Churn     Frequency
+
+       1     Yes            1307
+       2     No             3622
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+
+The DMREG Procedure
+
+Newton-Raphson Ridge Optimization
+
+Without Parameter Scaling
+
+Parameter Estimates              24
+
+                                             Optimization Start
+
+Active Constraints                                  0  Objective Function                       2850.8875935
+Max Abs Gradient Element                 699.91742747                                                       
+
+
+                                                                                                        Ratio
+                                                                                                      Between
+                                                                                                       Actual
+                                                                 Objective     Max Abs                    and
+                     Function         Active        Objective     Function    Gradient              Predicted
+Iter     Restarts       Calls    Constraints         Function       Change     Element     Ridge       Change
+
+   1            0           2              0             2154        696.5       228.4         0        1.009
+   2            0           3              0             2074      80.6591     37.7093         0        1.187
+   3            0           4              0             2058      15.2401      8.9082         0        1.169
+   4            0           5              0             2057       1.4044      0.9973         0        1.065
+   5            0           6              0             2057       0.0149      0.0120         0        1.008
+   6            0           7              0             2057     1.935E-6    1.621E-6         0        1.000
+
+                                            Optimization Results
+
+Iterations                                          6  Function Calls                                      9
+Hessian Calls                                       7  Active Constraints                                  0
+Objective Function                        2057.054832  Max Abs Gradient Element                 1.6208785E-6
+Ridge                                               0  Actual Over Pred Change                  1.0000889679
+
+Convergence criterion (GCONV=1E-6) satisfied.                                                     
+
+
+     Likelihood Ratio Test for Global Null Hypothesis: BETA=0
+ 
+     -2 Log Likelihood          Likelihood
+  Intercept     Intercept &          Ratio
+       Only      Covariates     Chi-Square       DF     Pr > ChiSq
+
+   5701.775        4114.110      1587.6655       23         <.0001
+
+
+             Type 3 Analysis of Effects
+ 
+                                  Wald
+Effect                DF    Chi-Square    Pr > ChiSq
+
+Contract               2       43.7699        <.0001
+Dependents             1        2.7431        0.0977
+DeviceProtection       2        5.8631        0.0533
+IMP_TotalCharges       1       10.2056        0.0014
+InternetService        1        0.9880        0.3202
+MonthlyCharges         1        0.0418        0.8380
+MultipleLines          2       16.1757        0.0003
+OnlineBackup           1        0.1271        0.7214
+OnlineSecurity         1        3.6521        0.0560
+PaperlessBilling       1       12.3890        0.0004
+Partner                1        1.4987        0.2209
+PaymentMethod          3       20.8881        0.0001
+PhoneService           0        0.0000         .    
+SeniorCitizen          1        3.6691        0.0554
+StreamingMovies        1        0.4004        0.5269
+StreamingTV            1        0.4536        0.5006
+TechSupport            1        1.8857        0.1697
+gender                 1        0.0397        0.8420
+tenure                 1       60.7018        <.0001
+
+
+                                            Analysis of Maximum Likelihood Estimates
+ 
+                                                                Standard          Wald                  Standardized
+Parameter                                     DF    Estimate       Error    Chi-Square    Pr > ChiSq        Estimate    Exp(Est)
+
+Intercept                                      1     -0.4215      2.0384          0.04        0.8362                       0.656
+Contract         Month-to-month                1      0.6093      0.0923         43.58        <.0001                       1.839
+Contract         One year                      1      0.0727      0.0926          0.62        0.4324                       1.075
+Dependents       No                            1      0.0892      0.0538          2.74        0.0977                       1.093
+DeviceProtection No                            1      0.9713      1.1153          0.76        0.3838                       2.641
+DeviceProtection No internet service           1     -1.8762      2.4191          0.60        0.4380                       0.153
+IMP_TotalCharges                               1    0.000263    0.000082         10.21        0.0014          0.3278       1.000
+InternetService  DSL                           1     -0.9534      0.9591          0.99        0.3202                       0.385
+InternetService  Fiber optic                   0           0           .           .           .                   .        .   
+MonthlyCharges                                 1    -0.00779      0.0381          0.04        0.8380         -0.1295       0.992
+MultipleLines    No                            1     -0.2484      0.2013          1.52        0.2172                       0.780
+MultipleLines    No phone service              1      0.1638      0.5805          0.08        0.7778                       1.178
+OnlineBackup     No                            1      0.0376      0.1056          0.13        0.7214                       1.038
+OnlineBackup     No internet service           0           0           .           .           .                   .        .   
+OnlineSecurity   No                            1      0.2050      0.1073          3.65        0.0560                       1.228
+OnlineSecurity   No internet service           0           0           .           .           .                   .        .   
+PaperlessBilling No                            1     -0.1565      0.0445         12.39        0.0004                       0.855
+Partner          No                            1     -0.0571      0.0466          1.50        0.2209                       0.945
+PaymentMethod    Bank transfer (automatic)     1     -0.0359      0.0795          0.20        0.6510                       0.965
+PaymentMethod    Credit card (automatic)       1     -0.0990      0.0812          1.49        0.2227                       0.906
+PaymentMethod    Electronic check              1      0.2795      0.0620         20.36        <.0001                       1.323
+PhoneService     No                            0           0           .           .           .                   .        .   
+SeniorCitizen    0                             1     -0.0960      0.0501          3.67        0.0554                       0.908
+StreamingMovies  No                            1     -0.1239      0.1959          0.40        0.5269                       0.883
+StreamingMovies  No internet service           0           0           .           .           .                   .        .   
+StreamingTV      No                            1     -0.1325      0.1967          0.45        0.5006                       0.876
+StreamingTV      No internet service           0           0           .           .           .                   .        .   
+TechSupport      No                            1      0.1483      0.1080          1.89        0.1697                       1.160
+TechSupport      No internet service           0           0           .           .           .                   .        .   
+gender           Female                        1    -0.00770      0.0387          0.04        0.8420                       0.992
+tenure                                         1     -0.0565     0.00726         60.70        <.0001         -0.7642       0.945
+
+
+                               Odds Ratio Estimates
+                                         
+                                                                              Point
+Effect                                                                     Estimate
+
+Contract         Month-to-month vs Two year                                   3.638
+Contract         One year vs Two year                                         2.127
+Dependents       No vs Yes                                                    1.195
+DeviceProtection No vs Yes                                                    1.069
+DeviceProtection No internet service vs Yes                                   0.062
+IMP_TotalCharges                                                              1.000
+InternetService  DSL vs No                                                    0.149
+InternetService  Fiber optic vs No                                             .   
+MonthlyCharges                                                                0.992
+MultipleLines    No vs Yes                                                    0.717
+MultipleLines    No phone service vs Yes                                      1.082
+OnlineBackup     No vs Yes                                                    1.078
+OnlineBackup     No internet service vs Yes                                    .   
+OnlineSecurity   No vs Yes                                                    1.507
+OnlineSecurity   No internet service vs Yes                                    .   
+PaperlessBilling No vs Yes                                                    0.731
+Partner          No vs Yes                                                    0.892
+PaymentMethod    Bank transfer (automatic) vs Mailed check                    1.115
+PaymentMethod    Credit card (automatic) vs Mailed check                      1.047
+PaymentMethod    Electronic check vs Mailed check                             1.528
+PhoneService     No vs Yes                                                     .   
+SeniorCitizen    0 vs 1                                                       0.825
+StreamingMovies  No vs Yes                                                    0.780
+StreamingMovies  No internet service vs Yes                                    .   
+StreamingTV      No vs Yes                                                    0.767
+StreamingTV      No internet service vs Yes                                    .   
+TechSupport      No vs Yes                                                    1.345
+TechSupport      No internet service vs Yes                                    .   
+gender           Female vs Male                                               0.985
+tenure                                                                        0.945

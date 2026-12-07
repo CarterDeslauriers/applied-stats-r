@@ -1,0 +1,1236 @@
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:06:14" );
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Training Log";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+*------------------------------------------------------------*
+* Training Log
+Date:                November 30, 2026
+Time:                18:06:14
+*------------------------------------------------------------*
+MPRINT(EM_DIAGRAM):    filename O3HQP7E1 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMTRAIN.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):   proc printto print=O3HQP7E1 new;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _LOG "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMLOG.log" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:06:14" );
+MPRINT(EM_DIAGRAM):   file _LOG;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "User:                student";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "Site:                70082322";
+MPRINT(EM_DIAGRAM):   put "Platform:            X64_10PRO";
+MPRINT(EM_DIAGRAM):   put "Maintenance Release: 9.04.01M7P080520";
+MPRINT(EM_DIAGRAM):   put "EM Version:          15.2";
+MPRINT(EM_DIAGRAM):   put "* ";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _LOGIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMTRAIN.log" encoding="UTF-8" NOBOM;
+MPRINT(EM_COPYFILE):   data _null_;
+MPRINT(EM_COPYFILE):   length line $20000;
+MPRINT(EM_COPYFILE):   file _LOG MOD lrecl=20000;
+MPRINT(EM_COPYFILE):   fid=fopen("_LOGIN",'i',20000,'v');
+MPRINT(EM_COPYFILE):   if fid > 0 then do;
+MPRINT(EM_COPYFILE):   do while(^fread(fid));
+MPRINT(EM_COPYFILE):   rlen = frlen(fid);
+MPRINT(EM_COPYFILE):   rc= fget(fid,line,20000);
+MPRINT(EM_COPYFILE):   start = length(line)-length(left(line))+1;
+MPRINT(EM_COPYFILE):   line=strip(line);
+MPRINT(EM_COPYFILE):   put @start line;
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   if fid > 0 then rc=fclose(fid);
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   run;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _LOGIN;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   file _LOG mod;
+MPRINT(EM_DIAGRAM):   put _page_;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   filename _LOGIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMSCORE.log" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   file _LOG mod;
+MPRINT(EM_DIAGRAM):   put _page_;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _LOGIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMREPORT.log" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _LOGIN;
+MPRINT(EM_DIAGRAM):    filename _LOG;
+MPRINT(EM_DIAGRAM):    filename _OUT "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMOUTPUT.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:06:14" );
+MPRINT(EM_DIAGRAM):   file _OUT;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "User:                student";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Training Output";
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _OUTIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMTRAIN.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):   ;
+MPRINT(EM_COPYFILE):   data _null_;
+MPRINT(EM_COPYFILE):   length line $20000;
+MPRINT(EM_COPYFILE):   file _OUT MOD lrecl=20000;
+MPRINT(EM_COPYFILE):   fid=fopen("_OUTIN",'i',20000,'v');
+MPRINT(EM_COPYFILE):   if fid > 0 then do;
+MPRINT(EM_COPYFILE):   do while(^fread(fid));
+MPRINT(EM_COPYFILE):   rlen = frlen(fid);
+MPRINT(EM_COPYFILE):   rc= fget(fid,line,20000);
+MPRINT(EM_COPYFILE):   start = length(line)-length(left(line))+1;
+MPRINT(EM_COPYFILE):   line=strip(line);
+MPRINT(EM_COPYFILE):   put @start line;
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   if fid > 0 then rc=fclose(fid);
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   run;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _OUTIN;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   file _OUT mod;
+MPRINT(EM_DIAGRAM):   put _page_;
+MPRINT(EM_DIAGRAM):   put // "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Score Output";
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _OUTIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMSCORE.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _OUTIN;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   file _OUT mod;
+MPRINT(EM_DIAGRAM):   put _page_;
+MPRINT(EM_DIAGRAM):   put // "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Report Output";
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    filename _OUTIN "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMREPORT.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   filename _OUTIN;
+MPRINT(EM_DIAGRAM):    filename _OUT;
+MPRINT(EM_DIAGRAM):    filename _emtool_ 'C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMRUNSTATUS.xml' encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):    filename _emtool_ 'C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMRUNSTATUS.xml' encoding="UTF-8" NOBOM;
+42363      proc freq data=EMWS1.HPNNA2_VariableSet noprint;
+MPRINT(EM_DIAGRAM):    proc freq data=EMWS1.HPNNA2_VariableSet noprint;
+42364      table ROLE*LEVEL/out=WORK.HPNNA2META;
+MPRINT(EM_DIAGRAM):   table ROLE*LEVEL/out=WORK.HPNNA2META;
+42365      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 22 observations read from the data set EMWS1.HPNNA2_VARIABLESET.
+NOTE: The data set WORK.HPNNA2META has 6 observations and 4 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.21 seconds
+      cpu time            0.06 seconds
+      
+
+42366      proc print data=WORK.HPNNA2META label noobs;
+MPRINT(EM_DIAGRAM):   proc print data=WORK.HPNNA2META label noobs;
+42367      var ROLE LEVEL COUNT;
+MPRINT(EM_DIAGRAM):   var ROLE LEVEL COUNT;
+42368      label ROLE = "%sysfunc(sasmsg(sashelp.dmine, meta_role_vlabel, NOQUOTE))" LEVEL = "%sysfunc(sasmsg(sashelp.dmine, meta_level_vlabel, NOQUOTE))" COUNT = "%sysfunc(sasmsg(sashelp.dmine, rpt_count_vlabel, NOQUOTE))";
+MPRINT(EM_DIAGRAM):   label ROLE = "Role" LEVEL = "Measurement Level" COUNT = "Frequency Count";
+42369      title9 ' ';
+MPRINT(EM_DIAGRAM):   title9 ' ';
+42370      title10 "%sysfunc(sasmsg(sashelp.dmine, rpt_varSummary_title  , NOQUOTE))";
+MPRINT(EM_DIAGRAM):   title10 "Variable Summary";
+MPRINT(EM_DIAGRAM):   run;
+42371      run;
+
+NOTE: There were 6 observations read from the data set WORK.HPNNA2META.
+NOTE: The PROCEDURE PRINT printed page 10.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.03 seconds
+      
+
+42372      title10;
+MPRINT(EM_DIAGRAM):   title10;
+42373      %let EMNORLEN = %DMNORLEN;
+MPRINT(EM_DIAGRAM):   
+EMWS1.Impt_TRAIN EMWS1.Impt_TRAIN 
+EMWS1.Impt_TRAIN EMWS1.Impt_TRAIN EMWS1 Impt_TRAIN 
+EMWS1.Impt_TRAIN EMWS1.Impt_TRAIN 
+EMWS1.Impt_TRAIN EMWS1.Impt_TRAIN EMWS1 Impt_TRAIN 
+MPRINT(EM_DIAGRAM):    proc dmdb data=EMWS1.Impt_TRAIN classout=WORK._DMDBCLASSTARGET(keep=NAME NRAW CRAW LEVEL FREQUENCY NMISSPERCENT);
+MPRINT(EM_DIAGRAM):   class Churn(DESC) ;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   set WORK._DMDBCLASSTARGET;
+MPRINT(EM_DIAGRAM):   where ^(NRAW eq . and CRAW eq '') and NAME="Churn";
+MPRINT(EM_DIAGRAM):   if _N_=1 then call symput('_newevent', strip(LEVEL));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   proc sort data=WORK._DMDBCLASSTARGET out=_TEMPCLASS(keep=LEVEL FREQUENCY NMISSPERCENT rename=(LEVEL=Churn));
+MPRINT(EM_DIAGRAM):   by LEVEL;
+MPRINT(EM_DIAGRAM):   where ^(NRAW eq . and CRAW eq '') and NAME="Churn";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _TEMPCLASS;
+MPRINT(EM_DIAGRAM):   set _TEMPCLASS;
+MPRINT(EM_DIAGRAM):   NMISSPERCENT= NMISSPERCENT/100;
+MPRINT(EM_DIAGRAM):   run;
+>>>>>>>>>>>>>> TARGET(   USE='D' 
+                         REPORT='N' 
+                         NAME='Churn' 
+                         ROLE='TARGET' 
+                         LEVEL='BINARY' 
+                         ORDER='' 
+                         CREATOR='' 
+                         FORMATTYPE='CATEGORY' 
+                         FAMILY='' 
+                         LOWERLIMIT=. 
+                         UPPERLIMIT=. 
+                         DISTRIBUTION='' 
+                         COMMENT='' 
+                         PRICE=. 
+                         TYPE='C' 
+                         LABEL='' 
+                         FORMAT='$3.' 
+                         INFORMAT='$3.' 
+                         INDEX='N' 
+                         INDEXTYPE='NONE' 
+                         LENGTH=3 
+                      )[19559] 
+MPRINT(EM_DIAGRAM):   
+MPRINT(HPDM_GRIDSETOPTIONS):   data _null_;
+MPRINT(HPDM_GRIDSETOPTIONS):   length optionString string $2000;
+MPRINT(HPDM_GRIDSETOPTIONS):   optionString = reverse(getoption('SET'));
+MPRINT(HPDM_GRIDSETOPTIONS):   index = index(optionString, reverse('GRIDHOST'));
+MPRINT(HPDM_GRIDSETOPTIONS):   if index then do;
+MPRINT(HPDM_GRIDSETOPTIONS):   string = reverse(substr(optionString, 1, index-4));
+MPRINT(HPDM_GRIDSETOPTIONS):   host = '"'!!strip(tranwrd(scan(string, 1, ']'), '"', ''))!!'"';
+MPRINT(HPDM_GRIDSETOPTIONS):   call symput('_HPDMGRIDHOST', strip(host));
+MPRINT(HPDM_GRIDSETOPTIONS):   end;
+MPRINT(HPDM_GRIDSETOPTIONS):   index = index(optionString, reverse('GRIDINSTALLLOC'));
+MPRINT(HPDM_GRIDSETOPTIONS):   if index then do;
+MPRINT(HPDM_GRIDSETOPTIONS):   string = reverse(substr(optionString, 1, index-4));
+MPRINT(HPDM_GRIDSETOPTIONS):   install = '"'!!strip(tranwrd(scan(string, 1, ']'), '"', ''))!!'"';
+MPRINT(HPDM_GRIDSETOPTIONS):   call symput('_HPDMGRIDINSTALLLOC', strip(install));
+MPRINT(HPDM_GRIDSETOPTIONS):   end;
+MPRINT(HPDM_GRIDSETOPTIONS):   index = index(optionString, reverse('GRIDDATASERVER'));
+MPRINT(HPDM_GRIDSETOPTIONS):   if index then do;
+MPRINT(HPDM_GRIDSETOPTIONS):   string = reverse(substr(optionString, 1, index-4));
+MPRINT(HPDM_GRIDSETOPTIONS):   server = '"'!!strip(tranwrd(scan(string, 1, ']'), '"', ''))!!'"';
+MPRINT(HPDM_GRIDSETOPTIONS):   call symput('_HPDMGRIDDATASERVER', strip(server));
+MPRINT(HPDM_GRIDSETOPTIONS):   end;
+MPRINT(HPDM_GRIDSETOPTIONS):   run;
+MPRINT(HPDM_ISGRID):  ;
+MPRINT(HPDM_PERFORMANCE):  ;
+PERFORMANCE  DETAILS
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   * EM: DMDBClass Macro ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   * EM: DMDBVar Macro ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * EM: Create DMDB;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   proc dmdb batch data=EMWS1.Impt_TRAIN dmdbcat=WORK.EM_DMDB maxlevel = 513 ;
+MPRINT(EM_DIAGRAM):   class
+MPRINT(DMDBCLASS):   Churn(DESC)
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   target Churn ;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):   *--- end code ---*;
+WORK.EM_DMDB WORK.EM_DMDB 
+WORK.EM_DMDB WORK.EM_DMDB WORK EM_DMDB 
+MPRINT(EM_DIAGRAM):    proc datasets lib=EMWS1 nolist;
+MPRINT(EM_DIAGRAM):   modify HPNNA2_Churn_DD(type=PROFIT label= Churn);
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * HPNNA2: Determine decision variables for Churn;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   data WORK.HPNNA2_SCORE;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_TRAIN;
+MPRINT(EM_DIAGRAM):   keep Churn;
+MPRINT(EM_DIAGRAM):   keep 'P_ChurnYes'n;
+MPRINT(EM_DIAGRAM):   'P_ChurnYes'n = 0.5;
+MPRINT(EM_DIAGRAM):   keep 'P_ChurnNo'n;
+MPRINT(EM_DIAGRAM):   'P_ChurnNo'n = 0.5;
+MPRINT(EM_DIAGRAM):   if _N_=1 then do;
+MPRINT(EM_DIAGRAM):   output;
+MPRINT(EM_DIAGRAM):   stop;
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    data EMWS1.HPNNA2_Churn_DM;
+MPRINT(EM_DIAGRAM):   set EMWS1.HPNNA2_Churn_DM;
+MPRINT(EM_DIAGRAM):   where _TYPE_ ^in('FREQ', 'BESTPROFIT', 'COMPUTEDPROFIT', 'EXPECTEDPROFIT', 'BESTLOSS', 'COMPUTEDLOSS', 'EXPECTEDLOSS', 'ROI', 'INVESTMENTCOST', 'MODELDECISION');
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    proc datasets lib=work nolist;
+MPRINT(EM_DIAGRAM):   modify Churn(type=PROFIT label= Churn);
+MPRINT(EM_DIAGRAM):   label DECISION1= 'YES';
+MPRINT(EM_DIAGRAM):   label DECISION2= 'NO';
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):    data EMWS1.HPNNA2_Churn_DM;
+MPRINT(EM_DIAGRAM):   set EMWS1.HPNNA2_Churn_DM end=eof;
+MPRINT(EM_DIAGRAM):   output;
+MPRINT(EM_DIAGRAM):   if eof then do;
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   run;
+42458      data WORK.HPNNA2_EVENT(KEEP=VARIABLE LABEL LEVEL EVENT NUMLEVELS ORDER);
+MPRINT(EM_DIAGRAM):    data WORK.HPNNA2_EVENT(KEEP=VARIABLE LABEL LEVEL EVENT NUMLEVELS ORDER);
+42459      length ORDER $20;
+MPRINT(EM_DIAGRAM):   length ORDER $20;
+42460      label VARIABLE = "%sysfunc(sasmsg(sashelp.dmine, rpt_target_vlabel,  NOQUOTE))" EVENT = "%sysfunc(sasmsg(sashelp.dmine, assmt_event_vlabel, NOQUOTE))" NUMLEVELS = "%sysfunc(sasmsg(sashelp.dmine, rpt_numcat_vlabel, NOQUOTE))" LEVEL =
+42461         "%sysfunc(sasmsg(sashelp.dmine, meta_level_vlabel, NOQUOTE))" ORDER = "%sysfunc(sasmsg(sashelp.dmine, meta_order_vlabel, NOQUOTE))" LABEL = "%sysfunc(sasmsg(sashelp.dmine, meta_label_vlabel, NOQUOTE))";
+MPRINT(EM_DIAGRAM):   label VARIABLE = "Target" EVENT = "Event" NUMLEVELS = "Number of Levels" LEVEL = "Measurement Level" ORDER = "Order" LABEL = "Label";
+42462      set EMWS1.HPNNA2_CHURN_DM( where=(_TYPE_="TARGET"));
+MPRINT(EM_DIAGRAM):   set EMWS1.HPNNA2_CHURN_DM( where=(_TYPE_="TARGET"));
+42463      NumLevels=2;
+MPRINT(EM_DIAGRAM):   NumLevels=2;
+42464      select(upcase(ORDER));
+MPRINT(EM_DIAGRAM):   select(upcase(ORDER));
+42465      when('DESC') ORDER = 'Descending';
+MPRINT(EM_DIAGRAM):   when('DESC') ORDER = 'Descending';
+42466      when('ASC') ORDER = 'Ascending';
+MPRINT(EM_DIAGRAM):   when('ASC') ORDER = 'Ascending';
+42467      when('FMTDESC') ORDER = 'Formatted Descending';
+MPRINT(EM_DIAGRAM):   when('FMTDESC') ORDER = 'Formatted Descending';
+42468      when('FMTASC') ORDER = 'Formatted Ascending';
+MPRINT(EM_DIAGRAM):   when('FMTASC') ORDER = 'Formatted Ascending';
+42469      otherwise ORDER = 'Descending';
+MPRINT(EM_DIAGRAM):   otherwise ORDER = 'Descending';
+42470      end;
+MPRINT(EM_DIAGRAM):   end;
+42471      output;
+MPRINT(EM_DIAGRAM):   output;
+42472      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 1 observations read from the data set EMWS1.HPNNA2_CHURN_DM.
+      WHERE _TYPE_='TARGET';
+NOTE: The data set WORK.HPNNA2_EVENT has 1 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.04 seconds
+      
+
+42473      title9 ' ';
+MPRINT(EM_DIAGRAM):   title9 ' ';
+42474      proc print data=WORK.HPNNA2_EVENT noobs label;
+MPRINT(EM_DIAGRAM):   proc print data=WORK.HPNNA2_EVENT noobs label;
+42475      var VARIABLE EVENT LEVEL NUMLEVELS ORDER LABEL;
+MPRINT(EM_DIAGRAM):   var VARIABLE EVENT LEVEL NUMLEVELS ORDER LABEL;
+42476      title9 ' ';
+MPRINT(EM_DIAGRAM):   title9 ' ';
+42477      title10 "%sysfunc(sasmsg(sashelp.dmine, rpt_modelEvent_title  , NOQUOTE))";
+MPRINT(EM_DIAGRAM):   title10 "Model Events";
+MPRINT(EM_DIAGRAM):   run;
+42478      run;
+
+NOTE: There were 1 observations read from the data set WORK.HPNNA2_EVENT.
+NOTE: The PROCEDURE PRINT printed page 11.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.00 seconds
+      
+
+42479      title10;
+MPRINT(EM_DIAGRAM):   title10;
+"No decisions defined for target "Churn"." 
+42480      proc print data = EMWS1.HPNNA2_Churn_DM noobs label;
+MPRINT(EM_DIAGRAM):    proc print data = EMWS1.HPNNA2_Churn_DM noobs label;
+42481      var _type_ variable label;
+MPRINT(EM_DIAGRAM):   var _type_ variable label;
+42482      where _type_ ^in('MATRIX', 'DECISION', 'TRAINPRIOR', 'DATAPRIOR', 'DECPRIOR');
+MPRINT(EM_DIAGRAM):   where _type_ ^in('MATRIX', 'DECISION', 'TRAINPRIOR', 'DATAPRIOR', 'DECPRIOR');
+42483      label _TYPE_ = "%sysfunc(sasmsg(sashelp.dmine, rpt_type_vlabel,     NOQUOTE))" VARIABLE = "%sysfunc(sasmsg(sashelp.dmine, rpt_variable_vlabel, NOQUOTE))" LABEL = "%sysfunc(sasmsg(sashelp.dmine, meta_label_vlabel, NOQUOTE))";
+MPRINT(EM_DIAGRAM):   label _TYPE_ = "Type" VARIABLE = "Variable" LABEL = "Label";
+42484      title9 ' ';
+MPRINT(EM_DIAGRAM):   title9 ' ';
+42485      title10 "%sysfunc(sasmsg(sashelp.dmine, rpt_predDecVars_title  , NOQUOTE))";
+MPRINT(EM_DIAGRAM):   title10 "Predicted and decision variables";
+MPRINT(EM_DIAGRAM):   run;
+42486      run;
+
+NOTE: There were 7 observations read from the data set EMWS1.HPNNA2_CHURN_DM.
+      WHERE _type_ not in ('DATAPRIOR', 'DECISION', 'DECPRIOR', 'MATRIX', 'TRAINPRIOR');
+NOTE: The PROCEDURE PRINT printed page 12.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+42487      title10;
+MPRINT(EM_DIAGRAM):   title10;
+42488      %let EMEXCEPTIONSTRING=;
+MPRINT(EM_DIAGRAM):     proc datasets lib=work nolist;
+MPRINT(EM_DIAGRAM):   modify Churn(type=PROFIT label= Churn);
+MPRINT(EM_DIAGRAM):   label DECISION1= "YES";
+MPRINT(EM_DIAGRAM):   label DECISION2= "NO";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * HPNNA2: Generation of macros and macro variables;
+MPRINT(EM_DIAGRAM):   * To see the code generated, set the EM_DEBUG macro variable to SOURCE or _ALL_;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * HPNNA2: EM Macro Variables and Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   * System Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   length string $2000;
+MPRINT(EM_DIAGRAM):   string = 'Assignment 9';
+MPRINT(EM_DIAGRAM):   call symput('EM_PROJECTNAME', trim(string));
+MPRINT(EM_DIAGRAM):   string = 'Assignment 9 Diagram';
+MPRINT(EM_DIAGRAM):   call symput('EM_WSNAME', trim(string));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   * Properties Macro Variables ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------* ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Files Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Import Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Export Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Decision Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   filename temp catalog 'sashelp.emutil.em_decdata.source';
+MPRINT(EM_DIAGRAM):   filename temp;
+MPRINT(EM_DECDATA):   proc display cat=sashelp.emutil.makedecdata.scl;
+MPRINT(EM_DECDATA):   run;
+MPRINT(EM_DECDATA):   *------------------------------------------------------------*;
+MPRINT(EM_DECDATA):   * HPNNA2: Create decision matrix;
+MPRINT(EM_DECDATA):   *------------------------------------------------------------*;
+MPRINT(EM_DECDATA):   data WORK.Churn(label="Churn");
+MPRINT(EM_DECDATA):   length Churn $ 32 COUNT 8 DATAPRIOR 8 TRAINPRIOR 8 DECPRIOR 8 DECISION1 8 DECISION2 8 ;
+MPRINT(EM_DECDATA):   label COUNT= "Level Counts" DATAPRIOR= "Data Proportions" TRAINPRIOR= "Training Proportions" DECPRIOR= "Decision Priors" DECISION1= "YES" DECISION2= "NO" ;
+MPRINT(EM_DECDATA):   Churn="YES";
+MPRINT(EM_DECDATA):   COUNT=1307;
+MPRINT(EM_DECDATA):   DATAPRIOR=0.26516534794075;
+MPRINT(EM_DECDATA):   TRAINPRIOR=0.26516534794075;
+MPRINT(EM_DECDATA):   DECPRIOR=.;
+MPRINT(EM_DECDATA):   DECISION1=1;
+MPRINT(EM_DECDATA):   DECISION2=0;
+MPRINT(EM_DECDATA):   output;
+MPRINT(EM_DECDATA):   Churn="NO";
+MPRINT(EM_DECDATA):   COUNT=3622;
+MPRINT(EM_DECDATA):   DATAPRIOR=0.73483465205924;
+MPRINT(EM_DECDATA):   TRAINPRIOR=0.73483465205924;
+MPRINT(EM_DECDATA):   DECPRIOR=.;
+MPRINT(EM_DECDATA):   DECISION1=0;
+MPRINT(EM_DECDATA):   DECISION2=1;
+MPRINT(EM_DECDATA):   output;
+MPRINT(EM_DECDATA):   ;
+MPRINT(EM_DECDATA):   run;
+MPRINT(EM_DECDATA):   proc datasets lib=work nolist;
+MPRINT(EM_DECDATA):   modify Churn(type=PROFIT label= Churn);
+MPRINT(EM_DECDATA):   label DECISION1= 'YES';
+MPRINT(EM_DECDATA):   label DECISION2= 'NO';
+MPRINT(EM_DECDATA):   run;
+MPRINT(EM_DECDATA):   quit;
+MPRINT(EM_DECDATA):   
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   proc datasets lib=work nolist;
+MPRINT(EM_DIAGRAM):   modify Churn(type=PROFIT label= Churn);
+MPRINT(EM_DIAGRAM):   label DECISION1= "YES";
+MPRINT(EM_DIAGRAM):   label DECISION2= "NO";
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   quit;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Statement Macro Variables;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * General Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Target Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Input Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Rejected Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * Misc Variable Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * End Create EM Macro Variables and Macros;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   data EM_TARGETDECINFO;
+MPRINT(EM_DIAGRAM):   length TARGET $32 DECDATA DECMETA $43;
+MPRINT(EM_DIAGRAM):   TARGET="Churn";
+MPRINT(EM_DIAGRAM):   DECDATA="EMWS1.HPNNA2_Churn_DD";
+MPRINT(EM_DIAGRAM):   DECMETA="EMWS1.HPNNA2_Churn_DM";
+MPRINT(EM_DIAGRAM):   output;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data EM_TARGETDECINFO;
+MPRINT(EM_DIAGRAM):   length TARGET $32 DECDATA DECMETA $43;
+MPRINT(EM_DIAGRAM):   TARGET="Churn";
+MPRINT(EM_DIAGRAM):   DECDATA="EMWS1.HPNNA2_Churn_DD";
+MPRINT(EM_DIAGRAM):   DECMETA="EMWS1.HPNNA2_Churn_DM";
+MPRINT(EM_DIAGRAM):   output;
+MPRINT(EM_DIAGRAM):   run;
+42935      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+42936      * HPNNA2: Generation of macros and macro variables;
+MPRINT(EM_DIAGRAM):   * HPNNA2: Generation of macros and macro variables;
+42937      * To see the code generated, set the EM_DEBUG macro variable to SOURCE or _ALL_;
+MPRINT(EM_DIAGRAM):   * To see the code generated, set the EM_DEBUG macro variable to SOURCE or _ALL_;
+42938      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+
+42939      %let EMEXCEPTIONSTRING=;
+42940      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+42941      * TRAIN: HPNNA2;
+MPRINT(EM_DIAGRAM):   * TRAIN: HPNNA2;
+42942      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+42943      %let EM_ACTION = TRAIN;
+42944      %let syscc = 0;
+42945      %macro main;
+42946      
+42947         %if %upcase(&EM_ACTION) = CREATE %then %do;
+42948             filename temp catalog 'sashelp.hpdm.hpdmneural_create.source';
+42949             %include temp;
+42950             filename temp;
+42951             %hpdm_Neural_create;
+42952         %end;
+42953         %else
+42954         %if %upcase(&EM_ACTION) = TRAIN %then %do;
+42955             filename temp catalog 'sashelp.hpdm.hpdmneural_train.source';
+42956             %include temp;
+42957             filename temp;
+42958             %hpdm_Neural_train;
+42959         %end;
+42960         %else
+42961         %if %upcase(&EM_ACTION) = REPORT %then %do;
+42962             filename temp catalog 'sashelp.hpdm.hpdmneural_report.source';
+42963             %include temp;
+42964             filename temp;
+42965             %hpdm_Neural_report;
+42966         %end;
+42967         %else
+42968            %if %upcase(&EM_ACTION) = OPENTABLE  %then %do;
+42969                 filename temp catalog 'sashelp.hpdm.hpdmneural_actions.source';
+42970                 %include temp;
+42971                 filename temp;
+42972                 %hpdm_Neural_OpenTable;
+42973         %end;
+42974         %else
+42975         %if %upcase(&EM_ACTION) = CLOSETABLE  %then %do;
+42976                filename temp catalog 'sashelp.hpdm.hpdmneural_actions.source';
+42977                 %include temp;
+42978                 filename temp;
+42979                 %hpdm_Neural_CloseTable ;
+42980         %end;
+42981      
+42982      %mend main;
+42983      
+42984      %main;
+MPRINT(EM_DIAGRAM):    
+MPRINT(MAIN):   filename temp catalog 'sashelp.hpdm.hpdmneural_train.source';
+NOTE: %INCLUDE (level 1) file TEMP is file SASHELP.HPDM.HPDMNEURAL_TRAIN.SOURCE.
+42985     +%Macro hpdm_Neural_Train;
+42987     +   /* retrieve data to model based on presence of grid processing */
+42988     +   %em_getname(key=HPDS2SCORE, type=FILE, extension=sas);
+42989     +   %hpdm_dataprep(data=, out=, metadata=, code=, ROLE=TRAIN, where=,
+42990     +        outDS2Code=&em_user_HPDS2SCORE, append=N, host=, nodes=, nthreads=, details=);
+42992     +   /* check for the existence of EM_HPDM_TRAIN table */
+42993     +   %if &EM_HPDM_TRAIN eq  %then %do;
+42994     +       %let EMEXCEPTIONSTRING = exception.server.IMPORT.NOTRAIN,1;
+42995     +       %put &em_codebar;
+42996     +       %let errormsg = %sysfunc(sasmsg(sashelp.dmine, error_nodeTrainRawData_note, NOQUOTE));
+42997     +       %put &errormsg;
+42998     +       %put &em_codebar;
+42999     +       %goto doendm;
+43000     +   %end;
+43001     +   %else
+43002     +       %let EMEXCEPTIONSTRING =;
+43004     +   %if ^%sysfunc(exist(&EM_HPDM_TRAIN)) AND ^%sysfunc(exist(&EM_HPDM_TRAIN, VIEW)) %then %do;
+43005     +       %let EMEXCEPTIONSTRING = exception.server.IMPORT.NOTRAIN,1;
+43006     +       %put &em_codebar;
+43007     +       %let errormsg = %sysfunc(sasmsg(sashelp.dmine, error_nodeTrainRawData_note, NOQUOTE));
+43008     +       %put &errormsg;
+43009     +       %put &em_codebar;
+43010     +       %goto doendm;
+43011     +   %end;
+43012     +   %else
+43013     +       %let EMEXCEPTIONSTRING =;
+43015     +   /* Check for the existence of at least one target variable*/
+43016     +   %if  &EM_NUM_TARGET < 1 %then %do;
+43017     +        %let EMEXCEPTIONSTRING = exception.server.USE1TARGET;
+43018     +        %put &em_codebar;
+43019     +        %let errormsg = %sysfunc(sasmsg(sashelp.dmine, metadata.use01target_err, NOQUOTE));
+43020     +        %put &errormsg;
+43021     +        %put &em_codebar;
+43022     +        %goto doendm;
+43023     +   %end;
+43024     +   %else
+43025     +       %let EMEXCEPTIONSTRING =;
+43027     +   /* if only 1 target and target level is ORDINAL, throw run time exception -- proc hpneural does not support ordinal target */
+43028     +   %if ((&EM_NUM_TARGET eq 1) and (&EM_NUM_ORDINAL_TARGET eq 1)) %then %do;
+43029     +        %let EMEXCEPTIONSTRING = exception.server.METADATA.INVALIDORDINALTARGET;
+43030     +        %put &em_codebar;
+43031     +        %let errormsg = %sysfunc(sasmsg(sashelp.dmine,ORDINALTARGETPRESENT_NOTE, NOQUOTE));
+43032     +        %put &errormsg;
+43033     +        %put &em_codebar;
+43034     +        %goto doendm;
+43035     +   %end;
+43036     +   %else
+43037     +       %let EMEXCEPTIONSTRING =;
+43039     +   /* Check for the existence of one input variable*/
+43040     +   %if  (&EM_NUM_INTERVAL_INPUT < 1) and (&EM_NUM_BINARY_INPUT < 1) and (&EM_NUM_NOMINAL_INPUT < 1)
+43041     +         and (&EM_NUM_ORDINAL_INPUT < 1) and (&EM_NUM_INTERVAL_REJECTED < 1) and (&EM_NUM_BINARY_REJECTED < 1)
+43042     +         and (&EM_NUM_NOMINAL_REJECTED < 1) and (&EM_NUM_ORDINAL_REJECTED < 1) %then %do;
+43043     +        %let EMEXCEPTIONSTRING = exception.server.USEATLEAST1INPUTREJECT;
+43044     +        %put &em_codebar;
+43045     +        %let errormsg = %sysfunc(sasmsg(sashelp.dmine, error_noInput_note, NOQUOTE));
+43046     +        %put &errormsg;
+43047     +        %put &em_codebar;
+43048     +        %goto doendm;
+43049     +   %end;
+43050     +   %else
+43051     +       %let EMEXCEPTIONSTRING =;
+43053     +   /* data sets */
+43054     +   %EM_GETNAME(KEY=OUTMODEL, type=DATA);
+43055     +   %EM_GETNAME(key=SCOREDOUT, type=DATA);
+43056     +   %EM_GETNAME(key=HPOUTFIT, type=DATA);
+43057     +   %EM_GETNAME(key=TRAINHIST, type=DATA);
+43058     +   %EM_GETNAME(key=ITERHIST, type=DATA);
+43059     +   %EM_GETNAME(key=HIDDENOPTIONS, type=DATA);
+43061     +   /* load hpneural macros */
+43062     +   filename temp catalog 'sashelp.hpdm.hpdmneural_macros.source';
+43063     +   %include temp;
+43064     +   filename temp;
+43066     +    /* run HPNeural model */
+43067     +    %let out=;
+43068     +    %let traindata = &EM_HPDM_TRAIN;
+43069     +    %if "&em_hpdm_train" ne "&em_import_data" %then %do;
+43070     +       %let out = &em_hpdm_train_score;
+43071     +    %end;
+43072     +    %else %do;
+43073     +      /* check if a training and validate table are passed in as 2 seperate tables; if so, */
+43074     +      /* create one table containing the _partind_ variable to be used for modelling       */
+43075     +      %if (%sysfunc(exist(&em_import_data)) or %sysfunc(exist(&em_import_data, VIEW))) and
+43076     +          ("&EM_IMPORT_VALIDATE" ne "") and (%sysfunc(exist(&EM_IMPORT_VALIDATE)) or %sysfunc(exist(&EM_IMPORT_VALIDATE, VIEW))) %then %do;
+43077     +          %let traindata = work.&EM_NODEID._traindata;
+43078     +          data &traindata  / view=&traindata;
+43079     +             set &em_import_data(in=_a) &em_import_validate(in=_b);
+43080     +             if _a then _PartInd_ = 1;
+43081     +             else _PartInd_=0;
+43082     +          run;
+43083     +      %end;
+43084     +   %end;
+43086     +   %em_checkmacro(name=EM_PROPERTY_ARCHITECTURE, value=LAYER1, global=Y);
+43087     +   %em_checkmacro(name=EM_PROPERTY_HIDDEN,   value=3, global=Y);
+43088     +   %em_checkmacro(name=EM_PROPERTY_InputStd, value=RANGE, global=Y);
+43089     +   %em_checkmacro(name=EM_PROPERTY_HIDDENLAYERS, value=3, global=Y);
+43090     +   %em_checkmacro(name=EM_PROPERTY_DIRECTCONN, value=N, global=Y);
+43091     +   %em_checkmacro(name=EM_PROPERTY_TargetActivation, value=IDENTITY, global=Y);
+43092     +   %em_checkmacro(name=EM_PROPERTY_TargetError, value=NORMAL, global=Y);
+43093     +   %em_checkmacro(name=EM_PROPERTY_TargetStd, value=RANGE, global=Y);
+43095     +   %em_checkmacro(name=EM_PROPERTY_NUMTRIES, value=2, global=Y);
+43096     +   %em_checkmacro(name=EM_PROPERTY_MAXITER,  value=300, global=Y);
+43097     +   %em_checkmacro(name=EM_PROPERTY_OPTMETHOD, value=LBFGS, global=Y);
+43098     +   %em_checkmacro(name=EM_PROPERTY_USEVALID,  value=N, global=Y);
+43099     +   %em_checkmacro(name=EM_PROPERTY_USEINVERSE, value=N, global=Y);
+43100     +   %em_checkmacro(name=EM_PROPERTY_MISSASLVL, value=N, global=Y);
+43102     +   %if &EM_NUM_INTERVAL_TARGET %then %do;
+43103     +      %if "&EM_PROPERTY_TargetActivation" eq "EXP" and "&EM_PROPERTY_TargetError" eq "NORMAL" %then %do;
+43104     +        %let EMEXCEPTIONSTRING = exception.server.hpneural.targetacterror;
+43105     +        %put &em_codebar;
+43106     +        %let errormsg = %sysfunc(sasmsg(sashelp.dmine, hpneural_targetacterror_err, NOQUOTE));
+43107     +        %put &errormsg;
+43108     +        %put &em_codebar;
+43109     +        %goto doendm;
+43110     +      %end;
+43111     +      %else %if "&EM_PROPERTY_TargetActivation" ne "EXP" and "&EM_PROPERTY_TargetError" ne "NORMAL" %then %do;
+43112     +        %let EMEXCEPTIONSTRING = exception.server.hpneural.targetacterror;
+43113     +        %put &em_codebar;
+43114     +        %let errormsg = %sysfunc(sasmsg(sashelp.dmine, hpneural_targetacterror_err, NOQUOTE));
+43115     +        %put &errormsg;
+43116     +        %put &em_codebar;
+43117     +        %goto doendm;
+43118     +      %end;
+43119     +      %else %if ("&EM_PROPERTY_TargetStd" eq "ZSCORE" or "&EM_PROPERTY_TargetStd" eq "NONE") and "&EM_PROPERTY_TargetActivation" ne "IDENTITY" %then %do;
+43120     +        %let EMEXCEPTIONSTRING = exception.server.hpneural.targetstdact;
+43121     +        %put &em_codebar;
+43122     +        %let errormsg = %sysfunc(sasmsg(sashelp.dmine, hpneural_targetstdact_err, NOQUOTE));
+43123     +        %put &errormsg;
+43124     +        %put &em_codebar;
+43125     +        %goto doendm;
+43126     +      %end;
+43128     +      %else %let EMEXCEPTIONSTRING =;
+43129     +   %end;
+43130     +   %else %let EMEXCEPTIONSTRING =;
+43133     +    filename flowref "&EM_FILE_EMFLOWSCORECODE";
+43134     +    %HPDM_HPNeural(indata=&traindata,
+43135     +           IntTarget=%EM_INTERVAL_TARGET,
+43136     +           NomTarget=%EM_NOMINAL_TARGET %EM_BINARY_TARGET,
+43137     +           FreqVar = %EM_FREQ,
+43138     +           outmodel=&EM_USER_OUTMODEL,
+43139     +           inputstd=&EM_PROPERTY_InputStd,
+43140     +           architecture=&EM_PROPERTY_ARCHITECTURE,
+43141     +           hidden=&EM_PROPERTY_HIDDEN,
+43142     +           hiddenlayers=&EM_PROPERTY_HIDDENLAYERS,
+43143     +           directconn=&EM_PROPERTY_DIRECTCONN,
+43144     +           hoptsds=&EM_USER_HIDDENOPTIONS,
+43145     +           targetact=&EM_PROPERTY_TargetActivation,
+43146     +           targeterror=&EM_PROPERTY_TargetError,
+43147     +           targetstd=&EM_PROPERTY_TargetStd,
+43148     +           numtries=&EM_PROPERTY_NUMTRIES,
+43149     +           maxiter=&EM_PROPERTY_MAXITER,
+43150     +           optmethod=&EM_PROPERTY_OPTMETHOD,
+43151     +           usevalid=&EM_PROPERTY_USEVALID,
+43152     +           useinverse=&EM_PROPERTY_USEINVERSE,
+43153     +           missaslvl=&EM_PROPERTY_MISSASLVL,
+43154     +           %if &out ne "" %then %do;
+43155     +             out=&out,
+43156     +           %end;
+43157     +           hpoutfit=&EM_USER_HPOUTFIT,
+43158     +           trainhist=&EM_USER_TRAINHIST,
+43159     +           iterhist=&EM_USER_ITERHIST,
+43160     +           fileref=flowref
+43161     +           );
+43163     +    %if &syserr >4 %then %do;
+43164     +       %let EMEXCEPTIONSTRING = exception.server.EMTOOL.GENERICRUNTIMEEXCEPTION;
+43165     +       %goto doendm;
+43166     +    %end;
+43168     +    /* delete temporary traindata is training and validate are both passed into the node */
+43169     +    %if "&traindata" ne "&em_hpdm_train" %then %do;
+43170     +      proc datasets lib=work nolist;
+43171     +        delete &EM_NODEID._traindata /mt=view;
+43172     +      run;
+43173     +    %end;
+43175     +    /* create publish scoring code from flow score code */
+43176     +    filename pubref  "&EM_FILE_EMPUBLISHSCORECODE";
+43177     +    %em_copyfile(infref=flowref, outfref=pubref, append=N);
+43179     +    %if "&out" ne "" %then %do;
+43180     +        %if "&EM_NUM_TARGET" = "1" %then %do;
+43182     +           /* retrieve name of prevdar created by hpneural */
+43183     +           data _null_;
+43184     +             set &EM_DEC_DECMETA(where=(_type_="TARGET"));
+43185     +             call symput('targetEvent', event);
+43186     +             call symput('targetLvl', level);
+43187     +           run;
+43188     +           %if &targetLvl ne INTERVAL %then %do;
+43189     +             %let newtargetEvent = %nrbquote(%sysfunc(tranwrd(&targetEvent, %str(%"),"")));
+43190     +             data _null_;
+43191     +               set &EM_DEC_DECMETA(where=(Level="&newtargetEvent" and _type_="PREDICTED"));
+43192     +               call symput('predVar', strip(Variable));
+43193     +             run;
+43194     +           %end;
+43195     +           %else %do;
+43196     +             data _null_;
+43197     +               set &EM_DEC_DECMETA(where=(_type_="PREDICTED"));
+43198     +               call symput('predVar', strip(Variable));
+43199     +             run;
+43200     +           %end;
+43201     +           %hpdm_node_assess(data=&out, DECMETA=&EM_DEC_DECMETA, predVar=&predvar);
+43202     +        %end;
+43203     +        %else %do;
+43204     +           %let _hpdmDecmeta =;
+43205     +           %let hpdmTarget= ;
+43206     +           data _hpneuralTarget;
+43207     +              set &em_data_variableset;
+43208     +              where ROLE='TARGET' and USE in('D','Y') and LEVEL^='ORDINAL';
+43209     +              keep NAME;
+43210     +           run;
+43211     +           proc sort data=_hpneuralTarget;
+43212     +              by NAME;
+43213     +           run;
+43214     +           proc sort data=EM_TARGETDECINFO;
+43215     +              by TARGET;
+43216     +           run;
+43217     +           %let hpdmDecmeta =;
+43218     +           data _hpNeuralTarget;
+43219     +              merge _hpNeuralTarget(in=_a) EM_TARGETDECINFO(rename=(TARGET=NAME));
+43220     +              by NAME;
+43221     +              if _a then do;
+43222     +                 call symput('_hpdmDecmeta', strip(symget('_hpdmDecMeta'))!!' '!!trim(DECMETA));
+43223     +              end;
+43224     +           run;
+43225     +           proc delete data=_hpNeuralTarget;run;
+43227     +           %do ik= 1 %to %eval(&EM_NUM_TARGET - &EM_NUM_ORDINAL_TARGET);
+43228     +               %let decmeta = %scan(&_hpdmDecmeta, &ik, %str( ));
+43230     +               /* retrieve name of prevdar created by hpneural */
+43231     +               data _null_;
+43232     +                 set &decmeta(where=(_type_="TARGET"));
+43233     +                 call symput('targetEvent', event);
+43234     +                 call symput('target_name', variable);
+43235     +                 call symput('targetLvl', level);
+43236     +               run;
+43237     +               %if &TargetLvl ne INTERVAL %then %do;
+43238     +                 %let newtargetEvent = %nrbquote(%sysfunc(tranwrd(&targetEvent, %str(%"),"")));
+43239     +                 data _null_;
+43240     +                   set &decmeta(where=(Level="&newtargetEvent" and _type_="PREDICTED"));
+43241     +                   call symput('predVar', strip(Variable));
+43242     +                 run;
+43243     +               %end;
+43244     +               %else %do;
+43245     +                 data _null_;
+43246     +                   set &decmeta(where=(_type_="PREDICTED"));
+43247     +                   call symput('predVar', strip(Variable));
+43248     +                 run;
+43249     +               %end;
+43250     +               %hpdm_node_assess(data=&out, DECMETA=&decmeta, predvar=&predVar, targetIndex=&ik);
+43251     +           %end;
+43252     +         %end;
+43253     +         proc delete data=&out;run;
+43254     +    %end;
+43256     +    %if &sysrc >4 %then %do;
+43257     +      %goto doendem;
+43258     +    %end;
+43260     +    /* create decmeta to pass into assessment macro, em_model to generate scoring code and fit stats; */
+43261     +    %if "&EM_NUM_TARGET" = "1" %then %do;
+43262     +      %em_model(DATA=, TARGET=&EM_DEC_TARGET, DECSCORECODE=Y, CLASSIFICATION=Y, FITSTATISTICS=Y, RESIDUALS=Y);
+43263     +    %end;
+43264     +    %else %do;
+43265     +      %do i= 1 %to &em_num_binary_target;
+43266     +         %let tarname = %scan(%EM_BINARY_TARGET, &i);
+43267     +         %em_model(DATA=, TARGET=&tarname, DECSCORECODE=Y, CLASSIFICATION=Y, FITSTATISTICS=Y, RESIDUALS=Y);
+43268     +      %end;
+43269     +      %do i= 1 %to &em_num_nominal_target;
+43270     +         %let tarname = %scan(%EM_NOMINAL_TARGET, &i);
+43271     +         %em_model(DATA=, TARGET=&tarname, DECSCORECODE=Y, CLASSIFICATION=Y, FITSTATISTICS=Y, RESIDUALS=Y);
+43272     +      %end;
+43273     +      %do i= 1 %to &em_num_interval_target;
+43274     +         %let tarname = %scan(%EM_INTERVAL_TARGET, &i);
+43275     +         %em_model(DATA=, TARGET=&tarname, DECSCORECODE=Y, CLASSIFICATION=Y, FITSTATISTICS=Y, RESIDUALS=Y);
+43276     +      %end;
+43277     +    %end;
+43279     +    filename pubref;
+43280     +    filename flowref;
+43282     +    %doendm:
+43284     +%Mend hpdm_Neural_Train;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(MAIN):   filename temp;
+NOTE: Fileref TEMP has been deassigned.
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_DATAPREP):   options validvarname=ANY;
+MPRINT(HPDM_DATAPREP):   filename _hpflow catalog 'sashelp.emutil.em_pathscorecode.source';
+NOTE: %INCLUDE (level 1) file _HPFLOW is file SASHELP.EMUTIL.EM_PATHSCORECODE.SOURCE.
+43286     +%macro EM_PATHSCORECODE(NODEID=, STARTNODEID=, FLOW=, PUBLISH=, HPDM=, OUTPATH=);
+43287     +   proc display c=sashelp.emcore.pathscorecode.scl;
+43288     +   run;
+43289     +%mend EM_PATHSCORECODE;
+43290     +
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(HPDM_DATAPREP):   filename _hpflow;
+NOTE: Fileref _HPFLOW has been deassigned.
+Note: No data preparation was done because the table for this role is unavailable.
+Note: No data preparation was done because the table for this role does not exist.
+MPRINT(HPDM_DATAPREP):   options validvarname=V7;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):   filename temp catalog 'sashelp.hpdm.hpdmneural_macros.source';
+NOTE: %INCLUDE (level 1) file TEMP is file SASHELP.HPDM.HPDMNEURAL_MACROS.SOURCE.
+43291     +%macro HPDM_HPNEURAL(indata=,
+43292     +                   IntTarget=,
+43293     +                   NomTarget=,
+43294     +                   freqvar=,
+43295     +                   outmodel=,
+43296     +                   inputstd=,
+43297     +                   architecture=,
+43298     +                   hidden=,
+43299     +                   hiddenlayers=,
+43300     +                   directconn=,
+43301     +                   hoptsds=,
+43302     +                   targetact=,
+43303     +                   targeterror=,
+43304     +                   targetstd=,
+43305     +                   numtries=,
+43306     +                   maxiter=,
+43307     +                   optmethod=,
+43308     +                   usevalid=,
+43309     +                   useinverse=,
+43310     +                   missaslvl=,
+43311     +                   out=,
+43312     +                   hpoutfit=,
+43313     +                   trainhist=,
+43314     +                   iterhist=,
+43315     +                   fileref=
+43316     +                   );
+43318     +    /* run the HPNeural procedure */
+43320     +   %if "&architecture" eq "USERDEFINED" and %sysfunc(exist(&hoptsds)) %then %do;
+43321     +      proc sort data=&hoptsds;
+43322     +         by layer;
+43323     +      run;
+43324     +   %end;
+43326     +    proc hpneural data=&indata;
+43328     +    %if %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED ne  %then %do;
+43329     +      input %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED/ level=int std=&inputstd;
+43330     +    %end;
+43332     +    %if %EM_BINARY_INPUT %EM_NOMINAL_INPUT %EM_ORDINAL_INPUT %EM_BINARY_REJECTED %EM_NOMINAL_REJECTED %EM_ORDINAL_REJECTED ne  %then %do;
+43333     +      input %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/ level = nom
+43334     +      %if &missAsLvl eq Y %then %do;
+43335     +        missing=map
+43336     +      %end;
+43337     +      ;
+43338     +    %end;
+43340     +    /* Partition variable */
+43341     +    %if ("&hpdm_partitionVar" ne "") %then %do;
+43342     +        partition rolevar=&hpdm_partitionVar(train=1);
+43343     +    %end;
+43344     +    %else %if "&indata" ne "&em_hpdm_train" %then %do;
+43345     +       partition rolevar=_partInd_(train=1);
+43346     +    %end;
+43348     +    /* ID Variables */
+43349     +    %if ("&hpdm_partitionVar" ne "") %then %do;
+43350     +        id &hpdm_partitionVar %em_key &IntTarget &NomTarget;
+43351     +    %end;
+43352     +    %else
+43353     +    %if &EM_NUM_KEY  %then %do;
+43354     +       ID %EM_KEY  &IntTarget &NomTarget;
+43355     +    %end;
+43356     +    %else %do;
+43357     +       ID  &IntTarget &NomTarget;
+43358     +    %end;
+43360     +    /* Freq Statement */
+43361     +    %if ((&useInverse eq Y) AND (&NomTarget ne )) %then %do;
+43362     +      freq _inverse_priors_;
+43363     +    %end;
+43364     +    %else %do;
+43365     +      %if "%EM_FREQ" ne "" %then %do;
+43366     +        freq %EM_FREQ;
+43367     +      %end;
+43368     +    %end;
+43370     +    /* Target Statements - Multiple targets are supported with level of either INT or NOM */
+43371     +    %if &IntTarget ne %then %do;
+43372     +       target &IntTarget / level=INT act=&targetact error=&targeterror std=&targetstd;
+43373     +    %end;
+43374     +    %if &NomTarget ne %then %do;
+43376     +       %let dsid = %sysfunc(open(&EM_DATA_VARIABLESET(where=(role="TARGET" and USE in("Y","D") and level in("NOMINAL","BINARY")))));
+43377     +       %let tnamenum = %sysfunc(VARNUM(&dsid, NAME));
+43378     +       %let onamenum = %sysfunc(VARNUM(&dsid, ORDER));
+43379     +       %let obs = %sysfunc(fetch(&dsid));
+43381     +       %do %while(&obs=0);
+43382     +         %let tname = %sysfunc(getvarc(&dsid, &tnamenum));
+43383     +         %let oname = %sysfunc(getvarc(&dsid, &onamenum));
+43384     +         %if %length(&oname)=0 %then %let oname=DESC;
+43386     +         target &tname / level=NOM order=&oname ;
+43387     +         %let obs = %sysfunc(fetch(&dsid));
+43388     +       %end;
+43389     +       %let rc = %sysfunc(close(&dsid));
+43390     +    %end;
+43392     +    %let hiddennote = 0;
+43393     +    %if "&architecture" ne "USERDEFINED" %then %do;
+43394     +       /* Architecture Statement - pre-13.1 options */
+43395     +       %if "&architecture" eq "LOGISTIC" %then %do;
+43396     +         architecture &architecture;
+43397     +       %end;
+43398     +       %else %do;
+43399     +          architecture MLP %if %index(&architecture,SKIP) %then DIRECT;;
+43400     +          /* Hidden Statement*/
+43402     +          %if &hidden ne %then %do;
+43403     +            /* hidden must be at least 2 for 2-layer architectures */
+43404     +            %if %index(&architecture,2) %then %do;
+43405     +               %if &hidden=1 %then %do;
+43406     +                  hidden 1;
+43407     +                  hidden 1;
+43408     +                  %let hiddennote=1;
+43409     +               %end;
+43410     +               %else %do;
+43411     +                  hidden %sysevalf(&hidden / 2, ceil);
+43412     +                  hidden %sysevalf(&hidden / 2, floor);
+43413     +               %end;
+43414     +            %end;
+43415     +            %else %do;
+43416     +               hidden &hidden;
+43417     +            %end;
+43418     +          %end;
+43419     +       %end;
+43420     +    %end;
+43421     +    %else %do; /* user-defined */
+43422     +       architecture MLP %if "&directconn"="Y" %then DIRECT;;
+43423     +       %let hds=0;
+43424     +       %do h=1 %to &hiddenlayers;
+43425     +         %if &h=1 %then %do;
+43426     +            %let hlobs=0;
+43427     +            %if "&hoptsds" ne "" %then %do;
+43428     +               %if %sysfunc(exist(&hoptsds)) %then %do;
+43429     +                  %let hds=%sysfunc(open(&hoptsds));
+43430     +                  %let hlobs=%sysfunc(attrn(&hds,nobs));
+43431     +                  %let neuronnum = %sysfunc(VARNUM(&hds, NEURONS));
+43432     +                  %let actnum = %sysfunc(VARNUM(&hds, ACTFUNC));
+43433     +               %end;
+43434     +            %end;
+43435     +         %end;
+43436     +         %if &hlobs ge &h %then %do;
+43437     +            %let obs = %sysfunc(fetchobs(&hds,&h));
+43438     +            %let neurons = %sysfunc(getvarn(&hds, &neuronnum));
+43439     +            %let hactf   = %sysfunc(getvarc(&hds, &actnum));
+43440     +         %end;
+43441     +         %else %do;
+43442     +            /* not a row in HIDDENOPTIONS table for this layer, use defaults */
+43443     +            %let neurons = 3;
+43444     +            %let hactf = TANH;
+43445     +         %end;
+43446     +         hidden &neurons / act=&hactf;
+43447     +      %end;
+43448     +      %if &hds %then %let hds = %sysfunc(close(&hds));
+43449     +   %end;
+43451     +    /* Train Statement */
+43452     +    %if &outmodel ne %then %do;
+43453     +      train outmodel=&outmodel numtries=&numtries maxiter=&maxiter /* opt=&optmethod */
+43454     +      %if &useValid eq N and ("&hpdm_partitionVar" eq "") and ("&indata" eq "&em_hpdm_train") %then %do;
+43455     +         valid=_none_
+43456     +      %end;
+43457     +      ;
+43458     +    %end;
+43460     +    /* code statement */
+43461     +    code file=&fileref;
+43463     +    /* output statement */
+43464     +    ods output Training=&trainhist Iteration=&iterhist;
+43466     +    /* Score Statement */
+43467     +    %if "&out" ne "" %then %do;
+43468     +        score out=&out;
+43469     +    %end;
+43471     +    /* Performance Statements */
+43472     +    &hpdm_performance;
+43474     +    run;
+43475     +    quit;
+43477     +    %if &hiddennote %then %do;
+43478     +       %put &EM_CODEBAR;
+43479     +       %put %sysfunc(sasmsg(sashelp.dmine, hpneural_hidden_note, NOQUOTE));
+43480     +       %put &EM_CODEBAR;
+43481     +   %end;
+43482     +%mend HPDM_HPNEURAL;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(HPDM_NEURAL_TRAIN):   filename temp;
+NOTE: Fileref TEMP has been deassigned.
+MPRINT(HPDM_NEURAL_TRAIN):   data work.HPNNA2_traindata / view=work.HPNNA2_traindata;
+MPRINT(HPDM_NEURAL_TRAIN):   set EMWS1.Impt_TRAIN(in=_a) EMWS1.Impt_VALIDATE(in=_b);
+MPRINT(HPDM_NEURAL_TRAIN):   if _a then _PartInd_ = 1;
+MPRINT(HPDM_NEURAL_TRAIN):   else _PartInd_=0;
+MPRINT(HPDM_NEURAL_TRAIN):   run;
+
+NOTE: DATA STEP view saved on file WORK.HPNNA2_TRAINDATA.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_VALIDATE.VIEW used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+NOTE: View EMWS1.IMPT_TRAIN.VIEW used (Total process time):
+      real time           0.19 seconds
+      cpu time            0.15 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.23 seconds
+      cpu time            0.20 seconds
+      
+
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):   filename flowref "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMFLOWSCORE.sas";
+MPRINT(HPDM_HPNEURAL):   proc hpneural data=work.HPNNA2_traindata;
+MPRINT(HPDM_HPNEURAL):   input
+MPRINT(EM_INTERVAL_INPUT):   IMP_TotalCharges MonthlyCharges tenure
+MPRINT(HPDM_HPNEURAL):  / level=int std=RANGE;
+MPRINT(HPDM_HPNEURAL):   input
+MPRINT(EM_BINARY_INPUT):   SeniorCitizen
+MPRINT(EM_NOMINAL_INPUT):   Contract Dependents DeviceProtection InternetService MultipleLines OnlineBackup OnlineSecurity PaperlessBilling Partner PaymentMethod PhoneService StreamingMovies StreamingTV TechSupport gender
+MPRINT(HPDM_HPNEURAL):  / level = nom ;
+MPRINT(HPDM_HPNEURAL):   partition rolevar=_partInd_(train=1);
+MPRINT(HPDM_HPNEURAL):   ID Churn;
+MPRINT(HPDM_HPNEURAL):   target Churn / level=NOM order=DESC ;
+MPRINT(HPDM_HPNEURAL):   architecture MLP;
+MPRINT(HPDM_HPNEURAL):   hidden 3 / act=TANH;
+MPRINT(HPDM_HPNEURAL):   hidden 3 / act=TANH;
+MPRINT(HPDM_HPNEURAL):   hidden 3 / act=TANH;
+MPRINT(HPDM_HPNEURAL):   hidden 3 / act=TANH;
+MPRINT(HPDM_HPNEURAL):   hidden 3 / act=TANH;
+MPRINT(HPDM_HPNEURAL):   train outmodel=EMWS1.HPNNA2_OUTMODEL numtries=2 maxiter=300 ;
+MPRINT(HPDM_HPNEURAL):   code file=flowref;
+MPRINT(HPDM_HPNEURAL):   ods output Training=EMWS1.HPNNA2_TRAINHIST Iteration=EMWS1.HPNNA2_ITERHIST;
+MPRINT(HPDM_HPNEURAL):   PERFORMANCE DETAILS;
+MPRINT(HPDM_HPNEURAL):   run;
+
+NOTE: The HPNEURAL procedure is executing in single-machine mode.
+NOTE: Reading data...
+NOTE: 7043 usable observations in input data set.
+NOTE: Training...
+NOTE: Try 1 complete after 149 iterations. Reason for stopping: Validation error=0.406181
+NOTE: Try 2 complete after 247 iterations. Reason for stopping: Validation error=0.430627
+NOTE: Scoring...
+NOTE: Misclassification Error for target Churn: 18.83%; Maximum Error: 51.07% for level YES
+NOTE: Writing Model File...
+NOTE: Writing Code File...
+NOTE: There were 2114 observations read from the data set EMWS1.PART_VALIDATE.
+NOTE: There were 4929 observations read from the data set EMWS1.PART_TRAIN.
+NOTE: View WORK.HPNNA2_TRAINDATA.VIEW used (Total process time):
+      real time           4.38 seconds
+      cpu time            8.75 seconds
+      
+NOTE: There were 4929 observations read from the data set EMWS1.IMPT_TRAIN.
+NOTE: There were 2114 observations read from the data set EMWS1.IMPT_VALIDATE.
+NOTE: The data set EMWS1.HPNNA2_ITERHIST has 150 observations and 4 variables.
+NOTE: The data set EMWS1.HPNNA2_TRAINHIST has 2 observations and 6 variables.
+NOTE: There were 7043 observations read from the data set WORK.HPNNA2_TRAINDATA.
+NOTE: The data set EMWS1.HPNNA2_OUTMODEL has 65 observations and 30 variables.
+NOTE: The PROCEDURE HPNEURAL printed page 13.
+NOTE: PROCEDURE HPNEURAL used (Total process time):
+      real time           4.46 seconds
+      cpu time            8.82 seconds
+      
+
+MPRINT(HPDM_HPNEURAL):   quit;
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):   proc datasets lib=work nolist;
+MPRINT(HPDM_NEURAL_TRAIN):   delete HPNNA2_traindata /mt=view;
+MPRINT(HPDM_NEURAL_TRAIN):   run;
+
+NOTE: Deleting WORK.HPNNA2_TRAINDATA (memtype=VIEW).
+MPRINT(HPDM_NEURAL_TRAIN):   filename pubref "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMPUBLISHSCORE.sas";
+
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_COPYFILE):   data _null_;
+MPRINT(EM_COPYFILE):   length line $20000;
+MPRINT(EM_COPYFILE):   file pubref lrecl=20000;
+MPRINT(EM_COPYFILE):   fid=fopen("flowref",'i',20000,'v');
+MPRINT(EM_COPYFILE):   if fid > 0 then do;
+MPRINT(EM_COPYFILE):   do while(^fread(fid));
+MPRINT(EM_COPYFILE):   rlen = frlen(fid);
+MPRINT(EM_COPYFILE):   rc= fget(fid,line,20000);
+MPRINT(EM_COPYFILE):   start = length(line)-length(left(line))+1;
+MPRINT(EM_COPYFILE):   line=strip(line);
+MPRINT(EM_COPYFILE):   put @start line;
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   if fid > 0 then rc=fclose(fid);
+MPRINT(EM_COPYFILE):   end;
+MPRINT(EM_COPYFILE):   run;
+
+NOTE: The file PUBREF is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA2\EMPUBLISHSCORE.sas,
+      RECFM=V,LRECL=20000,File Size (bytes)=0,
+      Last Modified=30Nov2026:18:06:26,
+      Create Time=30Nov2026:18:02:37
+
+NOTE: 685 records were written to the file PUBREF.
+      The minimum record length was 1.
+      The maximum record length was 80.
+NOTE: DATA statement used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(EM_MODEL):   data WORK.EM_USER_MODEL;
+MPRINT(EM_MODEL):   length DATA $65 TARGET $32 PREDICTED ASSESS DECSCORECODE ADJUSTPOST FITSTATISTICS CLASSIFICATION RESIDUALS $1;
+MPRINT(EM_MODEL):   data = "";
+MPRINT(EM_MODEL):   target = "Churn";
+MPRINT(EM_MODEL):   predicted = "Y";
+MPRINT(EM_MODEL):   assess = "Y";
+MPRINT(EM_MODEL):   decscorecode = "Y";
+MPRINT(EM_MODEL):   fitstatistics = "Y";
+MPRINT(EM_MODEL):   classification = "Y";
+MPRINT(EM_MODEL):   residuals = "Y";
+MPRINT(EM_MODEL):   adjustpost = "D";
+MPRINT(EM_MODEL):   run;
+
+NOTE: The data set WORK.EM_USER_MODEL has 1 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+MPRINT(HPDM_NEURAL_TRAIN):  ;
+MPRINT(HPDM_NEURAL_TRAIN):   filename pubref;
+NOTE: Fileref PUBREF has been deassigned.
+MPRINT(HPDM_NEURAL_TRAIN):   filename flowref;
+NOTE: Fileref FLOWREF has been deassigned.
+MPRINT(MAIN):  ;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * End TRAIN: HPNNA2;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+43484      
+43485      *------------------------------------------------------------*;
+43486      * End TRAIN: HPNNA2;
+43487      *------------------------------------------------------------*;
+
+43488      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+43489      * Close any missing semi colons;
+MPRINT(EM_DIAGRAM):   * Close any missing semi colons;
+43490      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+43491      ;
+MPRINT(EM_DIAGRAM):   ;
+43492      ;
+MPRINT(EM_DIAGRAM):   ;
+43493      ;
+MPRINT(EM_DIAGRAM):   ;
+43494      ;
+MPRINT(EM_DIAGRAM):   ;
+43495      quit;
+MPRINT(EM_DIAGRAM):   quit;
+43496      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+43497      * Close any unbalanced quotes;
+MPRINT(EM_DIAGRAM):   * Close any unbalanced quotes;
+43498      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+43499      /*; *"; *'; */
+43500      ;
+MPRINT(EM_DIAGRAM):   ;
+43501      run;
+MPRINT(EM_DIAGRAM):   run;
+43502      quit;
+MPRINT(EM_DIAGRAM):   quit;
+43503      /* Reset EM Options */
+43504      options formchar="|----|+|---+=|-/\<>*";
+MPRINT(EM_DIAGRAM):   options formchar="|----|+|---+=|-/\<>*";
+43505      options nocenter ls=256 ps=10000;
+MPRINT(EM_DIAGRAM):   options nocenter ls=256 ps=10000;
+43506      goptions reset=all device=GIF NODISPLAY;
+MPRINT(EM_DIAGRAM):   goptions reset=all device=GIF NODISPLAY;
+MPRINT(EM_DIAGRAM):    proc printto;
+MPRINT(EM_DIAGRAM):   run;

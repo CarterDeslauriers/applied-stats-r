@@ -1,0 +1,509 @@
+*------------------------------------------------------------*
+User:                student
+Date:                November 30, 2026
+Time:                18:10:33
+*------------------------------------------------------------*
+* Training Output
+*------------------------------------------------------------*
+ 
+ 
+ 
+ 
+Variable Summary
+ 
+          Measurement    Frequency
+Role         Level         Count
+ 
+ID         INTERVAL           1
+ID         NOMINAL            1
+INPUT      BINARY             1
+INPUT      INTERVAL           3
+INPUT      NOMINAL           15
+TARGET     BINARY             1
+ 
+ 
+ 
+ 
+Model Events
+ 
+                                  Number
+                   Measurement      of
+Target    Event       Level       Levels      Order       Label
+ 
+Churn      YES       BINARY          2      Descending
+ 
+ 
+ 
+ 
+Predicted and decision variables
+ 
+Type         Variable      Label
+ 
+TARGET       Churn
+PREDICTED    P_ChurnYes    Predicted: Churn=Yes
+RESIDUAL     R_ChurnYes    Residual: Churn=Yes
+PREDICTED    P_ChurnNo     Predicted: Churn=No
+RESIDUAL     R_ChurnNo     Residual: Churn=No
+FROM         F_Churn       From: Churn
+INTO         I_Churn       Into: Churn
+ 
+ 
+ 
+ 
+ 
+The STDIZE Procedure
+ 
+Location and Scale Measures
+ 
+Location = mean     Scale = standard deviation
+ 
+Name                    Location           Scale           N    Label
+ 
+IMP_TotalCharges     2268.569139     2260.392714        4929    Imputed TotalCharges
+MonthlyCharges         64.728363       30.136105        4929
+tenure                 32.079124       24.517466        4929
+ 
+ 
+ 
+ 
+ 
+The GLMSELECT Procedure
+ 
+Data Set                                  WORK._TMP_TRAIN2
+Validation Data Set                    WORK._TMP_VALIDATE2
+Dependent Variable                              targetcode
+Selection Method                                     LASSO
+Stop at Specified Number of Effects                    200
+Choose Criterion                                       SBC
+Effect Hierarchy Enforced                             None
+ 
+ 
+        Observation Profile for Analysis Data
+ 
+Number of Observations Read                       4929
+Number of Observations Used                       4929
+Number of Observations Used for Training          4929
+ 
+ 
+Observation Profile for Validation Data
+ 
+Number of Observations Read        2114
+Number of Observations Used        2114
+ 
+ 
+                             Class Level Information
+ 
+Class                 Levels    Values
+ 
+Contract                   3    MONTH-TO-MONTH ONE YEAR TWO YEAR
+Dependents                 2    NO YES
+DeviceProtection           3    NO NO INTERNET SERVICE YES
+InternetService            3    DSL FIBER OPTIC NO
+MultipleLines              3    NO NO PHONE SERVICE YES
+OnlineBackup               3    NO NO INTERNET SERVICE YES
+OnlineSecurity             3    NO NO INTERNET SERVICE YES
+PaperlessBilling           2    NO YES
+Partner                    2    NO YES
+PaymentMethod              4    BANK TRANSFER (AUTOMATIC) CREDIT CARD (AUTOMATIC)
+                                ELECTRONIC CHECK MAILED CHECK
+PhoneService               2    NO YES
+StreamingMovies            3    NO NO INTERNET SERVICE YES
+StreamingTV                3    NO NO INTERNET SERVICE YES
+TechSupport                3    NO NO INTERNET SERVICE YES
+gender                     2    FEMALE MALE
+SeniorCitizen              2    0 1
+ 
+ 
+             Dimensions
+ 
+Number of Effects                 20
+Number of Effects after Splits    31
+Number of Parameters              31
+ 
+ 
+ 
+ 
+ 
+The GLMSELECT Procedure
+ 
+                                                             LASSO Selection Summary
+ 
+         Effect                                   Effect                                       Number                                 Validation
+ Step    Entered                                  Removed                                  Effects In           SBC            ASE           ASE
+ 
+    0    Intercept                                                                                  1    -8052.9331         0.1949        0.1952
+-------------------------------------------------------------------------------------------------------------------------------------------------
+    1    Contract_MONTH-TO-MONTH                                                                    2    -8332.9043         0.1838        0.1827
+    2    OnlineSecurity_NO                                                                          3    -8427.8123         0.1800        0.1786
+    3    TechSupport_NO                                                                             4    -8527.5216         0.1761        0.1746
+    4    InternetService_FIBER OPTIC                                                                5    -8554.3995         0.1748        0.1733
+    5    tenure                                                                                     6    -8733.6223         0.1683        0.1666
+    6    PaymentMethod_ELECTRONIC CHECK                                                             7    -9389.7599         0.1470        0.1450
+    7    OnlineBackup_NO                                                                            8    -9397.4521         0.1466        0.1445
+    8    PaperlessBilling_NO                                                                        9    -9448.5822         0.1448        0.1426
+    9    SeniorCitizen_0                                                                           10    -9465.2920         0.1441        0.1417
+   10    MultipleLines_NO                                                                          11    -9466.2194         0.1438        0.1415
+   11    DeviceProtection_NO                                                                       12    -9474.0645         0.1433        0.1410
+   12    IMP_TotalCharges                                                                          13    -9487.6846         0.1427        0.1404
+   13    Contract_ONE YEAR                                                                         14    -9480.4851         0.1426        0.1403
+   14    MonthlyCharges                                                                            15    -9482.8332         0.1423        0.1401
+   15    Dependents_NO                                                                             16    -9493.2764         0.1418        0.1396
+   16    StreamingTV_NO                                                                            17    -9488.0437         0.1417        0.1395
+   17    StreamingMovies_NO                                                                        18    -9516.0551*        0.1406        0.1384
+   18    MultipleLines_NO PHONE SERVICE                                                            19    -9508.6811         0.1406        0.1383
+   19    Partner_NO                                                                                20    -9507.5004         0.1404        0.1382
+   20    PaymentMethod_BANK TRANSFER (AUTOMATIC)                                                   21    -9500.9768         0.1403        0.1382*
+   21    gender_FEMALE                                                                             22    -9492.5797         0.1403        0.1382
+   22    PaymentMethod_CREDIT CARD (AUTOMATIC)                                                     23    -9485.1371         0.1403        0.1383
+   23    InternetService_DSL                                                                       24    -9476.6477         0.1403        0.1383
+ 
+                                                           * Optimal Value of Criterion
+ 
+ 
+Selection stopped because the change of the maximum absolute correction is tiny.
+ 
+ 
+ 
+ 
+ 
+The GLMSELECT Procedure
+Selected Model
+ 
+The selected model, based on SBC, is the model at Step 17.
+ 
+ 
+Effects: Intercept Contract_MONTH-TO-MONTH Contract_ONE YEAR Dependents_NO DeviceProtection_NO InternetService_FIBER OPTIC MultipleLines_NO OnlineBackup_NO OnlineSecurity_NO PaperlessBilling_NO PaymentMethod_ELECTRONIC CHECK StreamingMovies_NO
+         StreamingTV_NO TechSupport_NO SeniorCitizen_0 IMP_TotalCharges MonthlyCharges tenure
+ 
+ 
+                       Analysis of Variance
+ 
+                                  Sum of           Mean
+Source                 DF        Squares         Square    F Value
+ 
+Model                  17      267.30126       15.72360     111.41
+Error                4911      693.12763        0.14114
+Corrected Total      4928      960.42889
+ 
+ 
+Root MSE              0.37568
+Dependent Mean        0.26517
+R-Square               0.2783
+Adj R-Sq               0.2758
+AIC               -4702.10716
+AICC              -4701.95234
+SBC               -9516.05511
+ASE (Train)           0.14062
+ASE (Validate)        0.13838
+ 
+ 
+                Parameter Estimates
+ 
+Parameter                         DF        Estimate
+ 
+Intercept                          1        0.203014
+Contract_MONTH-TO-MONTH            1        0.064071
+Contract_ONE YEAR                  1       -0.021964
+Dependents_NO                      1        0.010401
+DeviceProtection_NO                1        0.014354
+InternetService_FIBER OPTIC        1        0.130563
+MultipleLines_NO                   1       -0.042799
+OnlineBackup_NO                    1        0.020407
+OnlineSecurity_NO                  1        0.071413
+PaperlessBilling_NO                1       -0.036320
+PaymentMethod_ELECTRONIC CHECK     1        0.077903
+StreamingMovies_NO                 1       -0.015627
+StreamingTV_NO                     1       -0.016289
+TechSupport_NO                     1        0.054841
+SeniorCitizen_0                    1       -0.037574
+IMP_TotalCharges                   1    -0.000034510
+MonthlyCharges                     1        0.001426
+tenure                             1       -0.002235
+ 
+ 
+                 Score Information
+ 
+Input Data Set                   WORK._TMP_VALIDATE2
+Output Data Set                       WORK.PRED_DATA
+ 
+Number of Observations Read                     2114
+Number of Observations Scored                   2114
+ 
+ 
+ 
+ 
+ 
+The LOGISTIC Procedure
+ 
+                                      Model Information
+ 
+Data Set                      WORK.PRED_DATA        Score Results for DATA=WORK._TMP_VALIDATE2
+Response Variable             targetcode
+Number of Response Levels     2
+Model                         generalized logit
+Optimization Technique        Newton-Raphson
+ 
+ 
+Number of Observations Read        2114
+Number of Observations Used        2114
+ 
+ 
+           Response Profile
+ 
+ Ordered                        Total
+   Value     targetcode     Frequency
+ 
+       1            0            1552
+       2            1             562
+ 
+Logits modeled use targetcode=1 as the reference category.
+ 
+ 
+                    Model Convergence Status
+ 
+         Convergence criterion (GCONV=1E-8) satisfied.
+ 
+ 
+         Model Fit Statistics
+ 
+                             Intercept
+              Intercept            and
+Criterion          Only     Covariates
+ 
+AIC            2450.367       1777.002
+SC             2456.024       1788.315
+-2 Log L       2448.367       1773.002
+ 
+ 
+        Testing Global Null Hypothesis: BETA=0
+ 
+Test                 Chi-Square       DF     Pr > ChiSq
+ 
+Likelihood Ratio       675.3647        1         <.0001
+Score                  617.0142        1         <.0001
+Wald                   451.5803        1         <.0001
+ 
+ 
+           Type 3 Analysis of Effects
+ 
+                              Wald
+Effect            DF    Chi-Square    Pr > ChiSq
+ 
+p_targetcode       1      451.5803        <.0001
+ 
+ 
+                      Analysis of Maximum Likelihood Estimates
+ 
+                                                Standard          Wald
+Parameter       targetcode    DF    Estimate       Error    Chi-Square    Pr > ChiSq
+ 
+Intercept       0              1      3.2366      0.1342      581.7487        <.0001
+p_targetcode    0              1     -6.7598      0.3181      451.5803        <.0001
+ 
+ 
+                     Odds Ratio Estimates
+ 
+                                 Point          95% Wald
+Effect          targetcode    Estimate      Confidence Limits
+ 
+p_targetcode    0                0.001      <0.001       0.002
+ 
+ 
+Association of Predicted Probabilities and Observed Responses
+ 
+Percent Concordant      84.5    Somers' D    0.689
+Percent Discordant      15.5    Gamma        0.689
+Percent Tied             0.0    Tau-a        0.269
+Pairs                 872224    c            0.845
+
+
+*------------------------------------------------------------*
+* Score Output
+*------------------------------------------------------------*
+
+
+*------------------------------------------------------------*
+* Report Output
+*------------------------------------------------------------*
+ 
+ 
+ 
+ 
+Fit Statistics
+ 
+Target=Churn Target Label=' '
+ 
+   Fit
+Statistics    Statistics Label                     Train    Validation
+ 
+ _ASE_        Average Squared Error                 0.14         0.14
+ _DIV_        Divisor for ASE                    9858.00      4228.00
+ _MAX_        Maximum Absolute Error                0.98         0.97
+ _NOBS_       Sum of Frequencies                 4929.00      2114.00
+ _RASE_       Root Average Squared Error            0.37         0.37
+ _SSE_        Sum of Squared Errors              1358.86       574.44
+ _DISF_       Frequency of Classified Cases      4929.00      2114.00
+ _MISC_       Misclassification Rate                0.20         0.19
+ _WRONG_      Number of Wrong Classifications    1010.00       405.00
+ 
+ 
+ 
+ 
+Classification Table
+ 
+Data Role=TRAIN Target Variable=Churn Target Label=' '
+ 
+                       Target        Outcome     Frequency       Total
+Target    Outcome    Percentage    Percentage      Count      Percentage
+ 
+ NO         NO         83.8869       89.2601        3233        65.5914
+ YES        NO         16.1131       47.5134         621        12.5989
+ NO         YES        36.1860       10.7399         389         7.8921
+ YES        YES        63.8140       52.4866         686        13.9176
+ 
+ 
+Data Role=VALIDATE Target Variable=Churn Target Label=' '
+ 
+                       Target        Outcome     Frequency       Total
+Target    Outcome    Percentage    Percentage      Count      Percentage
+ 
+ NO         NO         84.3619       90.7216        1408        66.6036
+ YES        NO         15.6381       46.4413         261        12.3463
+ NO         YES        32.3596        9.2784         144         6.8117
+ YES        YES        67.6404       53.5587         301        14.2384
+ 
+ 
+ 
+ 
+Event Classification Table
+ 
+Data Role=TRAIN Target=Churn Target Label=' '
+ 
+  False       True        False       True
+Negative    Negative    Positive    Positive
+ 
+   621        3233         389         686
+ 
+ 
+Data Role=VALIDATE Target=Churn Target Label=' '
+ 
+  False       True        False       True
+Negative    Negative    Positive    Positive
+ 
+   261        1408         144         301
+ 
+ 
+ 
+ 
+Assessment Score Rankings
+ 
+Data Role=TRAIN Target Variable=Churn Target Label=' '
+ 
+                                                                                           Mean
+                               Cumulative        %       Cumulative      Number of      Posterior
+Depth       Gain      Lift        Lift       Response    % Response    Observations    Probability
+ 
+   5     202.309    3.02309      3.02309      80.1619      80.1619          247          0.79833
+  10     179.209    2.56015      2.79209      67.8862      74.0365          246          0.71991
+  15     162.967    2.30549      2.62967      61.1336      69.7297          247          0.64627
+  20     148.611    2.05425      2.48611      54.4715      65.9229          246          0.57024
+  25     134.287    1.77110      2.34287      46.9636      62.1249          247          0.48681
+  30     119.797    1.47170      2.19797      39.0244      58.2826          246          0.40690
+  35     108.663    1.41994      2.08663      37.6518      55.3302          247          0.33763
+  40      96.594    1.11911      1.96594      29.6748      52.1298          246          0.28018
+  45      83.378    0.77868      1.83378      20.6478      48.6255          247          0.22782
+  50      73.186    0.81250      1.73186      21.5447      45.9229          246          0.18555
+  55      63.313    0.64387      1.63313      17.0732      43.3051          246          0.14988
+  60      54.011    0.51912      1.54011      13.7652      40.8384          247          0.12341
+  65      45.835    0.47524      1.45835      12.6016      38.6704          246          0.10541
+  70      37.364    0.27483      1.37364       7.2874      36.4242          247          0.08494
+  75      29.958    0.26061      1.29958       6.9106      34.4604          246          0.06850
+  80      22.775    0.15268      1.22775       4.0486      32.5558          247          0.05617
+  85      16.017    0.07665      1.16017       2.0325      30.7637          246          0.04552
+  90      10.154    0.10688      1.10154       2.8340      29.2089          247          0.03667
+  95       4.770    0.07665      1.04770       2.0325      27.7813          246          0.02886
+ 100       0.000    0.09198      1.00000       2.4390      26.5165          246          0.02061
+ 
+ 
+Data Role=VALIDATE Target Variable=Churn Target Label=' '
+ 
+                                                                                           Mean
+                               Cumulative        %       Cumulative      Number of      Posterior
+Depth       Gain      Lift        Lift       Response    % Response    Observations    Probability
+ 
+   5     201.635    3.01635      3.01635      80.1887      80.1887          106          0.80106
+  10     173.246    2.44857      2.73246      65.0943      72.6415          106          0.72710
+  15     168.514    2.59051      2.68514      68.8679      71.3836          106          0.65065
+  20     157.885    2.25694      2.57885      60.0000      68.5579          105          0.56155
+  25     138.920    1.63238      2.38920      43.3962      63.5161          106          0.47757
+  30     126.286    1.63238      2.26286      43.3962      60.1575          106          0.39786
+  35     110.444    1.14638      2.10444      30.4762      55.9459          105          0.32866
+  40      96.082    0.95813      1.96082      25.4717      52.1277          106          0.27213
+  45      84.917    0.95813      1.84917      25.4717      49.1597          106          0.22873
+  50      71.886    0.53737      1.71886      14.2857      45.6954          105          0.18357
+  55      62.689    0.70973      1.62689      18.8679      43.2502          106          0.14274
+  60      56.510    0.88716      1.56510      23.5849      41.6076          106          0.11645
+  65      47.453    0.39035      1.47453      10.3774      39.2000          106          0.09775
+  70      39.025    0.28660      1.39025       7.6190      36.9595          105          0.08003
+  75      30.682    0.14195      1.30682       3.7736      34.7415          106          0.06525
+  80      23.385    0.14195      1.23385       3.7736      32.8014          106          0.05331
+  85      16.803    0.10747      1.16803       2.8571      31.0518          105          0.04398
+  90      10.495    0.03549      1.10495       0.9434      29.3747          106          0.03548
+  95       5.226    0.10646      1.05226       2.8302      27.9741          106          0.02849
+ 100       0.000    0.00000      1.00000       0.0000      26.5847          105          0.02106
+ 
+ 
+ 
+ 
+Assessment Score Distribution
+ 
+Data Role=TRAIN Target Variable=Churn Target Label=' '
+ 
+ Posterior     Number                     Mean
+Probability      of      Number of     Posterior
+   Range       Events    Nonevents    Probability    Percentage
+ 
+ 0.85-0.90        17          1         0.86546         0.3652
+ 0.80-0.85        72         13         0.81933         1.7245
+ 0.75-0.80       121         39         0.77514         3.2461
+ 0.70-0.75       122         54         0.72544         3.5707
+ 0.65-0.70       104         60         0.67657         3.3272
+ 0.60-0.65        96         66         0.62439         3.2867
+ 0.55-0.60        94         74         0.57471         3.4084
+ 0.50-0.55        60         82         0.52435         2.8809
+ 0.45-0.50        75         69         0.47327         2.9215
+ 0.40-0.45        66         99         0.42282         3.3475
+ 0.35-0.40        57        104         0.37410         3.2664
+ 0.30-0.35        77        126         0.32724         4.1185
+ 0.25-0.30        69        170         0.27619         4.8489
+ 0.20-0.25        58        208         0.22328         5.3966
+ 0.15-0.20        64        264         0.17357         6.6545
+ 0.10-0.15        81        485         0.12282        11.4831
+ 0.05-0.10        51        758         0.07156        16.4131
+ 0.00-0.05        23        950         0.03271        19.7403
+ 
+ 
+Data Role=VALIDATE Target Variable=Churn Target Label=' '
+ 
+ Posterior     Number                     Mean
+Probability      of      Number of     Posterior
+   Range       Events    Nonevents    Probability    Percentage
+ 
+ 0.85-0.90        6           1         0.86216         0.3311
+ 0.80-0.85       28          10         0.82404         1.7975
+ 0.75-0.80       62          18         0.77371         3.7843
+ 0.70-0.75       52          18         0.72802         3.3113
+ 0.65-0.70       46          29         0.67564         3.5478
+ 0.60-0.65       38          18         0.62331         2.6490
+ 0.55-0.60       34          28         0.57308         2.9328
+ 0.50-0.55       35          22         0.52234         2.6963
+ 0.45-0.50       27          38         0.47724         3.0747
+ 0.40-0.45       27          44         0.42460         3.3586
+ 0.35-0.40       34          39         0.37289         3.4532
+ 0.30-0.35       23          59         0.32377         3.8789
+ 0.25-0.30       29          84         0.27251         5.3453
+ 0.20-0.25       28          85         0.22595         5.3453
+ 0.15-0.20       24         103         0.17429         6.0076
+ 0.10-0.15       36         181         0.12168        10.2649
+ 0.05-0.10       24         338         0.07272        17.1239
+ 0.00-0.05        9         437         0.03314        21.0974

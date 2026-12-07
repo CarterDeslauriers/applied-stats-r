@@ -1,0 +1,222 @@
+NOTE: PROCEDURE PRINTTO used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+1 
+Traverser: Traverser invoked.  MPCONNECT command is sas. 
+Traverser: Beginning flow traversal 
+*------------------------------------------------------------* 
+* 
+* FIMPORT : Beginning Update 
+* datetime : 30NOV2026:17:53:33 
+* 
+*------------------------------------------------------------* 
+17201      *------------------------------------------------------------*;
+17202      * FIMPORT: Update Variables Set;
+17203      *------------------------------------------------------------*;
+
+17204      proc sort data=EMWS1.FIMPORT_EMCMETADEFAULT out=_SortedVar;
+17205      by name;
+17206      run;
+
+NOTE: There were 21 observations read from the data set EMWS1.FIMPORT_EMCMETADEFAULT.
+NOTE: The data set WORK._SORTEDVAR has 21 observations and 21 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+17207      proc sort data=EMWS1.FIMPORT_VariableSet;
+17208      by name;
+17209      run;
+
+NOTE: There were 21 observations read from the data set EMWS1.FIMPORT_VARIABLESET.
+NOTE: The data set EMWS1.FIMPORT_VARIABLESET has 21 observations and 21 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+17210      data EMWS1.FIMPORT_VariableSet;
+17211      merge _SortedVar(in=_a) EMWS1.FIMPORT_VariableSet(in=_b rename=(ROLE = OLDROLE) keep=NAME ROLE ROLE LEVEL REPORT DROP ORDER);
+17212      by name;
+17213      drop OLDROLE;
+17214      if _b and ^_a then delete;
+17215      run;
+
+NOTE: There were 21 observations read from the data set WORK._SORTEDVAR.
+NOTE: There were 21 observations read from the data set EMWS1.FIMPORT_VARIABLESET.
+NOTE: The data set EMWS1.FIMPORT_VARIABLESET has 21 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+      
+
+17216      * FIMPORT: End of Update Variables Set;
+17217      *------------------------------------------------------------*;
+
+17218      *------------------------------------------------------------*;
+17219      * FIMPORT: Computing metadata for TRAIN data;
+17220      *------------------------------------------------------------*;
+
+17230      %let emexceptionString =;
+17231      %let EMEXCEPTIONSTRING=;
+17232      *------------------------------------------------------------*;
+17233      * UPDATE: FIMPORT;
+17234      *------------------------------------------------------------*;
+17235      %let EM_ACTION = UPDATE;
+17236      %let syscc = 0;
+17237      /* Fimport.source */
+17238      %macro main;
+17239            %if %upcase(&EM_ACTION) = CREATE %then %do;
+17240               filename temp catalog 'sashelp.emsamp.Fimport_create.source';
+17241               %include temp;
+17242               filename temp;
+17243               %create;
+17244            %end;
+17245            %else
+17246            %if %upcase(&EM_ACTION) = TRAIN %then %do;
+17247               filename temp catalog 'sashelp.emsamp.Fimport_train.source';
+17248               %include temp;
+17249               filename temp;
+17250               %train;
+17251            %end;
+17252            %else
+17253            %if %upcase(&EM_ACTION) = UPDATE %then %do;
+17254               filename temp catalog 'sashelp.emsamp.Fimport_update.source';
+17255               %include temp;
+17256               filename temp;
+17257               %update;
+17258            %end;
+17259            %else
+17260            %if %upcase(&EM_ACTION) = PROPERTY %then %do;
+17261               filename temp catalog 'sashelp.emsamp.Fimport_actions.source';
+17262               %include temp;
+17263               filename temp;
+17264               %property;
+17265            %end;
+17266             %else
+17267            %if %upcase(&EM_ACTION) = SCORE %then %do;
+17268               filename temp catalog 'sashelp.emsamp.Fimport_score.source';
+17269               %include temp;
+17270               filename temp;
+17271               %score;
+17272            %end;
+17273            %else
+17274            %if %upcase(&EM_ACTION) = REPORT %then %do;
+17275               filename temp catalog 'sashelp.emsamp.Fimport_report.source';
+17276               %include temp;
+17277               filename temp;
+17278               %report;
+17279            %end;
+17280            %else
+17281            %if %upcase(&EM_ACTION) = OPENVARIABLESET %then %do;
+17282               filename temp catalog 'sashelp.emsamp.Fimport_actions.source';
+17283               %include temp;
+17284               filename temp;
+17285               %openvariableset;
+17286            %end;
+17287            %else
+17288            %if %upcase(&EM_ACTION) = CLOSEVARIABLESET %then %do;
+17289               filename temp catalog 'sashelp.emsamp.Fimport_actions.source';
+17290               %include temp;
+17291               filename temp;
+17292               %closevariableset;
+17293            %end;
+17294      %mend main;
+17295      %main;
+NOTE: %INCLUDE (level 1) file TEMP is file SASHELP.EMSAMP.FIMPORT_UPDATE.SOURCE.
+17296     +%macro update;
+17297     +    %let oldrole = %str();
+17298     +    data _null_;
+17299     +       set &em_data_exportset;
+17300     +       where NODEPORT='TRAIN';
+17301     +       call symput('oldrole', ROLE);
+17302     +    run;
+17303     +    %if &oldrole ne &em_property_role %then %do;
+17304     +        data &em_data_exportset;
+17305     +           set &em_data_exportset;
+17306     +           if NODEPORT='TRAIN' then do;
+17307     +              ROLE="&em_property_role";
+17308     +              NEEDUPDATE='Y';
+17309     +              EXPORT='Y';
+17310     +           end;
+17311     +        run;
+17312     +        filename x "&EM_NODEDIR.&EM_DSEP._updatePath.st";
+17313     +        data _null_;
+17314     +           file x;
+17315     +           put ' ';
+17316     +        run;
+17317     +        filename x;
+17318     +    %end;
+17319     +    %else %do;
+17320     +        data &em_data_exportset;
+17321     +           set &em_data_exportset;
+17322     +           if NODEPORT='TRAIN' then do;
+17323     +              ROLE="&em_property_role";
+17324     +              NEEDUPDATE='Y';
+17325     +              EXPORT='Y';
+17326     +           end;
+17327     +        run;
+17328     +    %end;
+17329     +
+17330     +    %em_getname(key=EMCMETADEFAULT, type=DATA);
+17331     +    %if %sysfunc(exist(&em_user_emcmetadefault)) and ^%sysfunc(exist(&em_lib..&em_nodeid._CMETA_TRAIN)) %then %do;
+17332     +        data &em_lib..&em_nodeid._CMETA_TRAIN;
+17333     +           set &em_user_emcmetadefault;
+17334     +           drop DROP;
+17335     +           where DROP='N';
+17336     +        run;
+17337     +    %end;
+17338     +
+17339     +%mend update;
+17340     +
+17341     +
+17342     +
+17343     +
+NOTE: %INCLUDE (level 1) ending.
+NOTE: Fileref TEMP has been deassigned.
+
+NOTE: There were 1 observations read from the data set EMWS1.FIMPORT_EXPORTSET.
+      WHERE NODEPORT='TRAIN';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 6 observations read from the data set EMWS1.FIMPORT_EXPORTSET.
+NOTE: The data set EMWS1.FIMPORT_EXPORTSET has 6 observations and 18 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+17344      *------------------------------------------------------------*;
+17345      * End UPDATE: FIMPORT;
+17346      *------------------------------------------------------------*;
+
+17347      %em_delMacro;
+
+17349      %let _HPDMGRIDHOST=;
+17350      %let _HPDMGRIDINSTALLLOC=;
+17351      %let _HPDMGRIDDATASERVER=;
+17352      %hpdm_gridSetOPtions;
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+*------------------------------------------------------------* 
+* 
+* FIMPORT : End Update 
+* datetime : 30NOV2026:17:53:34 
+* 
+*------------------------------------------------------------* 
+Traverser: Run Completed 
+17353      proc printto;
+17354      run;
+

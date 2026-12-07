@@ -1,0 +1,16 @@
+if NAME="Churn" then do;
+ROLE="TARGET";
+LEVEL="BINARY";
+ORDER="";
+end;
+if NAME="customerID" then do;
+ROLE="ID";
+LEVEL="NOMINAL";
+ORDER="";
+end;
+if NAME="SeniorCitizen" then do;
+ROLE="INPUT";
+LEVEL="BINARY";
+ORDER="";
+end;
+drop DROP;

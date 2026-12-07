@@ -1,0 +1,293 @@
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+Variable Summary
+
+          Measurement    Frequency
+Role         Level         Count
+
+ID         INTERVAL           1   
+ID         NOMINAL            1   
+INPUT      BINARY             1   
+INPUT      INTERVAL           3   
+INPUT      NOMINAL           15   
+TARGET     BINARY             1   
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+Model Events
+
+                                  Number
+                   Measurement      of
+Target    Event       Level       Levels      Order       Label
+
+Churn      YES       BINARY          2      Descending         
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+Predicted and decision variables
+
+Type         Variable      Label
+
+TARGET       Churn                             
+PREDICTED    P_ChurnYes    Predicted: Churn=Yes
+RESIDUAL     R_ChurnYes    Residual: Churn=Yes 
+PREDICTED    P_ChurnNo     Predicted: Churn=No 
+RESIDUAL     R_ChurnNo     Residual: Churn=No  
+FROM         F_Churn       From: Churn         
+INTO         I_Churn       Into: Churn         
+ 
+                                                                                                                                                                                                                                                                
+ 
+ 
+
+The HPNEURAL Procedure
+
+      Performance Information
+
+Execution Mode       Single-Machine
+Number of Threads    4             
+
+
+               Data Access Information
+ 
+Data                     Engine    Role     Path
+
+WORK.HPNNA2_TRAINDATA    V9        Input    On Client
+
+
+                 Model Information
+
+Data Source                   WORK.HPNNA2_TRAINDATA
+Architecture                  MLP                  
+Number of Input Variables     19                   
+Number of Hidden Layers       5                    
+Number of Hidden Neurons      15                   
+Number of Target Variables    1                    
+Number of Weights             175                  
+Optimization Technique        Limited Memory BFGS  
+
+
+Number of Observations Read            7043
+Number of Observations Used            7043
+Number Used for Training               4929
+Number Used for Validation             2114
+
+
+                          Class Level Information
+ 
+Class               Levels    Values
+
+SeniorCitizen            2    0 1                                          
+Contract                 3    MONTH-TO-MONTH ONE YEAR TWO YEAR             
+Dependents               2    NO YES                                       
+DeviceProtection         3    NO NO INTERNET SERVICE YES                   
+InternetService          3    DSL FIBER OPTIC NO                           
+MultipleLines            3    NO NO PHONE SERVICE YES                      
+OnlineBackup             3    NO NO INTERNET SERVICE YES                   
+OnlineSecurity           3    NO NO INTERNET SERVICE YES                   
+PaperlessBilling         2    NO YES                                       
+Partner                  2    NO YES                                       
+PaymentMethod            4    BANK TRANSFER (AUTOMATIC) CREDIT CARD        
+                              (AUTOMATIC) ELECTRONIC CHECK MAILED CHECK    
+PhoneService             2    NO YES                                       
+StreamingMovies          3    NO NO INTERNET SERVICE YES                   
+StreamingTV              3    NO NO INTERNET SERVICE YES                   
+TechSupport              3    NO NO INTERNET SERVICE YES                   
+gender                   2    FEMALE MALE                                  
+
+
+                                                                                                         Fit Statistics Table
+                                                                Train:          Valid:          Train:          Valid:          Train:          Valid:
+                Train:          Valid:                         Average         Average         Average         Average         Maximum         Maximum      Train: Number      Valid: Number               Train:               Valid:
+             Number of       Number of      L1 Norm of           Error           Error        Absolute        Absolute        Absolute        Absolute           of Wrong           of Wrong    Misclassification    Misclassification
+_NAME_    Observations    Observations         Weights        Function        Function           Error           Error           Error           Error    Classifications    Classifications                 Rate                 Rate
+
+Churn             4929            2114       61.956318        0.411745        0.406181        0.268660        0.264115        0.984161        0.984252                971                398               0.1970               0.1883
+
+
+       Misclassification
+        Table for Churn
+ 
+Class:         YES          NO
+
+   YES         275         287
+   NO          111        1441
+
+
+                                   Training Table
+                                                   Avg
+                          Avg Training      Validation    Reason for
+     Try    Iterations           Error           Error    Stopping            Best?
+
+       1           149        0.409849        0.406181    Validation Error      Y  
+       2           247        0.430391        0.430627    Validation Error         
+
+
+                  Iteration Table
+                                      Avg
+             Avg Training      Validation
+Iteration           Error           Error    Best?
+
+        0        0.761039        0.760866         
+        1        0.584895        0.585417         
+        2        0.578538        0.579207         
+        3        0.578390        0.579084         
+        4        0.578390        0.579085         
+        5        0.578390        0.579085         
+        6        0.578390        0.579085         
+        7        0.578389        0.579085         
+        8        0.578384        0.579084         
+        9        0.500407        0.502034         
+       10        0.500406        0.502037         
+       11        0.499230        0.500250         
+       12        0.498015        0.499168         
+       13        0.497529        0.498983         
+       14        0.496034        0.497667         
+       15        0.490942        0.493241         
+       16        0.480652        0.476184         
+       17        0.474604        0.468941         
+       18        0.467096        0.459398         
+       19        0.463273        0.457741         
+       20        0.462667        0.458071         
+       21        0.462084        0.457384         
+       22        0.461828        0.457047         
+       23        0.461680        0.456954         
+       24        0.461233        0.456463         
+       25        0.458565        0.454751         
+       26        0.457281        0.453715         
+       27        0.449156        0.445881         
+       28        0.445172        0.441424         
+       29        0.443675        0.440672         
+       30        0.443263        0.440256         
+       31        0.442929        0.440071         
+       32        0.442161        0.439713         
+       33        0.440957        0.439287         
+       34        0.439116        0.438188         
+       35        0.438086        0.437460         
+       36        0.437549        0.437428         
+       37        0.435941        0.435496         
+       38        0.432557        0.431556         
+       39        0.432371        0.430982         
+       40        0.430761        0.429877         
+       41        0.430208        0.430131         
+       42        0.430086        0.430459         
+       43        0.429983        0.429932         
+       44        0.429823        0.429724         
+       45        0.429404        0.429078         
+       46        0.428931        0.428097         
+       47        0.428436        0.427542         
+       48        0.428038        0.427154         
+       49        0.427692        0.427191         
+       50        0.427179        0.426988         
+       51        0.426919        0.427244         
+       52        0.426684        0.426788         
+       53        0.425954        0.424798         
+       54        0.425892        0.424254         
+       55        0.425260        0.423667         
+       56        0.423650        0.421537         
+       57        0.421938        0.419356         
+       58        0.420865        0.419574         
+       59        0.420327        0.418433         
+       60        0.419774        0.417975         
+       61        0.419390        0.418162         
+       62        0.418873        0.417843         
+       63        0.417455        0.416088         
+       64        0.417027        0.415580         
+       65        0.416790        0.414828         
+       66        0.416668        0.414969         
+       67        0.416543        0.415020         
+       68        0.416394        0.415066         
+       69        0.416159        0.414982         
+       70        0.415910        0.414648         
+       71        0.415681        0.413902         
+       72        0.415542        0.413001         
+       73        0.415339        0.412767         
+       74        0.415250        0.412430         
+       75        0.415136        0.412044         
+       76        0.414994        0.411677         
+       77        0.414862        0.411322         
+       78        0.414804        0.411180         
+       79        0.414720        0.410949         
+       80        0.414674        0.410900         
+       81        0.414565        0.410534         
+       82        0.414445        0.410327         
+       83        0.414346        0.410086         
+       84        0.414216        0.409599         
+       85        0.414177        0.409539         
+       86        0.414127        0.409514         
+       87        0.414042        0.409326         
+       88        0.413871        0.408783         
+       89        0.413810        0.408850         
+       90        0.413633        0.408336         
+       91        0.413401        0.407701         
+       92        0.413269        0.407623         
+       93        0.413086        0.407783         
+       94        0.413015        0.408002         
+       95        0.412981        0.408223         
+       96        0.412876        0.407827         
+       97        0.412761        0.407678         
+       98        0.412698        0.407656         
+       99        0.412662        0.407788         
+      100        0.412589        0.407828         
+      101        0.412465        0.407642         
+      102        0.412270        0.407301         
+      103        0.412189        0.407049         
+      104        0.412142        0.407032         
+      105        0.412101        0.407025         
+      106        0.411905        0.406835         
+      107        0.411797        0.406828         
+      108        0.411745        0.406181      Y  
+      109        0.411672        0.406385         
+      110        0.411653        0.406279         
+      111        0.411624        0.406269         
+      112        0.411490        0.406503         
+      113        0.411407        0.406758         
+      114        0.411362        0.407093         
+      115        0.411314        0.407036         
+      116        0.411284        0.407158         
+      117        0.411252        0.407058         
+      118        0.411192        0.407144         
+      119        0.411134        0.406915         
+      120        0.411084        0.406948         
+      121        0.411012        0.407017         
+      122        0.410972        0.407174         
+      123        0.410945        0.407102         
+      124        0.410918        0.407337         
+      125        0.410884        0.407293         
+      126        0.410836        0.407330         
+      127        0.410777        0.407438         
+      128        0.410736        0.407475         
+      129        0.410715        0.407445         
+      130        0.410658        0.407418         
+      131        0.410611        0.407312         
+      132        0.410571        0.407654         
+      133        0.410528        0.407516         
+      134        0.410476        0.407645         
+      135        0.410437        0.407725         
+      136        0.410385        0.408022         
+      137        0.410366        0.408121         
+      138        0.410353        0.407905         
+      139        0.410336        0.407881         
+      140        0.410296        0.407898         
+      141        0.410239        0.408029         
+      142        0.410151        0.408500         
+      143        0.410095        0.408655         
+      144        0.410026        0.408387         
+      145        0.409988        0.408525         
+      146        0.409970        0.408610         
+      147        0.409922        0.408447         
+      148        0.409872        0.408437         
+      149        0.409849        0.408351         
+
+
+                    Procedure Task Timing
+ 
+Task                                     Seconds      Percent
+
+Data read and variable levelization         0.06       1.35% 
+Training                                    4.00      98.40% 
+Scoring                                     0.01       0.25% 

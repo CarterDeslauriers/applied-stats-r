@@ -1,0 +1,2921 @@
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:10:11" );
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Score Log";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+*------------------------------------------------------------*
+* Score Log
+Date:                November 30, 2026
+Time:                18:10:11
+*------------------------------------------------------------*
+MPRINT(EM_DIAGRAM):    filename O1AV7YZ5 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMSCORE.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):   proc printto print=O1AV7YZ5 new;
+MPRINT(EM_DIAGRAM):   run;
+114820     %let EMEXCEPTIONSTRING=;
+114821     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+114822     * SCORE: LARS;
+MPRINT(EM_DIAGRAM):   * SCORE: LARS;
+114823     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+114824     %let EM_ACTION = SCORE;
+114825     %let syscc = 0;
+114826     %macro main;
+114827     
+114828        filename temp catalog 'sashelp.emmodl.lars_macros.source';
+114829        %include temp;
+114830        filename temp;
+114831        %SetProperties;
+114832        %if %upcase(&EM_ACTION) = CREATE %then %do;
+114833            filename temp catalog 'sashelp.emmodl.lars_create.source';
+114834            %include temp;
+114835            filename temp;
+114836            %create;
+114837        %end;
+114838        %else
+114839        %if %upcase(&EM_ACTION) = TRAIN %then %do;
+114840            filename temp catalog 'sashelp.emmodl.lars_train.source';
+114841            %include temp;
+114842            filename temp;
+114843            %train;
+114844        %end;
+114845        %else
+114846        %if %upcase(&EM_ACTION) = SCORE %then %do;
+114847            filename temp catalog 'sashelp.emmodl.lars_score.source';
+114848            %include temp;
+114849            filename temp;
+114850            %score;
+114851        %end;
+114852        %else
+114853        %if %upcase(&EM_ACTION) = REPORT %then %do;
+114854            filename temp catalog 'sashelp.emmodl.lars_report.source';
+114855            %include temp;
+114856            filename temp;
+114857            %report;
+114858        %end;
+114859     
+114860     %mend main;
+114861     
+114862     %main;
+MPRINT(EM_DIAGRAM):    
+MPRINT(MAIN):   filename temp catalog 'sashelp.emmodl.lars_macros.source';
+NOTE: %INCLUDE (level 1) file TEMP is file SASHELP.EMMODL.LARS_MACROS.SOURCE.
+114863    +%macro SetProperties;
+114864    +   %em_checkmacro(name=EM_PROPERTY_SELMETHOD,  global=Y, value=LAR);
+114865    +   %em_checkmacro(name=EM_PROPERTY_FOLD,  global=Y, value=5);
+114866    +   %em_checkmacro(name=EM_PROPERTY_SEED,  global=Y, value=12345);
+114867    +   %em_checkmacro(name=EM_PROPERTY_CHOOSECRIT,  global=Y, value=SBC);
+114868    +   %em_checkmacro(name=EM_PROPERTY_STOPCRIT,  global=Y, value=MAXSTEPS);
+114869    +   %em_checkmacro(name=EM_PROPERTY_MAXSTEPS,  global=Y, value=200);
+114870    +   %em_checkmacro(name=EM_PROPERTY_CV,  global=Y, value=None);
+114871    +   %em_checkmacro(name=EM_PROPERTY_EXCLUDEDVARS, global=Y, value=Reject);
+114873    +   %em_checkmacro(name=EM_PROPERTY_CLASSVAR, global=Y, value=Y);
+114875    +   %em_checkmacro(name=EM_PROPERTY_INTERCEPT, global=Y, value=Y);
+114876    +   %em_checkmacro(name=EM_PROPERTY_DETAILS, global=Y, value=Summary);
+114877    +%mend SetProperties;
+114880    +%em_getname(key=pest, type=DATA);
+MPRINT(MAIN):  ;
+114881    +%em_getname(key=est, type=DATA);
+MPRINT(MAIN):  ;
+114884    +%macro em_dmglmselect(indata=,
+114885    +                   valdata=,
+114886    +                   testdata=,
+114887    +                   invarset=,
+114888    +                   cv=None,
+114889    +                   fold=,
+114890    +                   outdata=,
+114891    +                   outest =,
+114892    +                   selmethod =,
+114893    +                   stopcrit =,
+114894    +                   maxsteps=,
+114895    +                   choosecrit=,
+114896    +                   intercept=,
+114897    +                   details=,
+114898    +                   );
+114900    +     %if &stopcrit = MAXSTEPS %then %let stopcrit=&maxsteps;
+114901    +     %if (&valdata eq ) and &stopcrit=Validate %then %let stopcrit = NONE;
+114903    +     %if (&valdata eq ) and &choosecrit=Validate %then %let choosecrit=SBC;
+114905    +     data _null_;
+114906    +         call symput('workpath',strip(pathname('work')));
+114907    +     run;
+114908    +     ods listing GPATH="&WORKPATH";
+114909    +     ods html file="f.html" path="&WORKPATH"(url=none) gpath="&WORKPATH"(url=none);
+114911    +     ods graphics on;
+114912    +     ods trace off;
+114915    +    %if &EM_NUM_INTERVAL_INPUT ne 0 or &EM_NUM_INTERVAL_REJECTED ne 0 %then %do;
+114916    +     proc stdize data=&indata out=stdata method=std pstat;
+114917    +        var %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED;
+114918    +     run;
+114919    +    %end;
+114921    +   %global syslogistic;
+114922    +   %let syslogistic = 0;
+114923    +   %let _status_ = 0;
+114924    +   %if &SELMETHOD = ADALASSO %then %do;
+114925    +        %if &lars_target_level eq BINARY %then %do;
+114927    +            %if &EM_NUM_INTERVAL_INPUT ne 0 or &EM_NUM_INTERVAL_REJECTED ne 0 %then %do;
+114930    +                proc logistic      data =   stdata    descending outest = _est; %put;
+114931    +                    %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+114932    +                    class %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED
+114933    +                       %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/    missing     param=ref;
+114934    +                    %end;      %put;
+114935    +                    model %EM_TARGET =
+114936    +                    %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+114937    +                        %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED
+114938    +                         %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED
+114939    +                    %end;
+114940    +                    %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED   /   firth    maxiter =700                      ;
+114941    +                run;
+114943    +            %end;            /*end of EM_NUM_INTERVAL or EM_NUM_INTERVAL_REJECTED ne 0*/
+114945    +            %else %do;
+114946    +                proc logistic   data = &indata descending outest = _est; %put;
+114947    +                    %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+114948    +                    class %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED
+114949    +                      %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/    missing    param=ref ;
+114950    +                    %end;
+114951    +                    model %EM_TARGET =
+114952    +                    %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+114953    +                        %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED
+114954    +                    %end;
+114955    +                    %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED /     firth maxiter = 700                         ;
+114956    +                run;
+114957    +            %end;
+114958    +                  /* when _est has 0 observations, only way to get that info was from output of contents */
+114959    +            proc contents data = _est noprint out = _est_cont (keep = nobs); run;
+114960    +            data _null_; set _est_cont (obs = 1);
+114961    +                if nobs = 0 then call symputx ("syslogistic", "4"); run;
+114962    +            %if &syslogistic. > 0 %then %goto doend;
+114964    +            data _null_;
+114965    +                set _est             ;
+114966    +                call symputx ("_status_"  , _status_);
+114967    +            run;
+114968    +        %end;/*End of %if &lars_target_level eq BINARY */
+114969    +     %end; /*End of %if &SELMETHOD = ADALASSO*/
+114971    +     proc glmselect data = &indata
+114972    +        %if &valdata^= %then %do;
+114973    +            valdata=&valdata
+114974    +        %end;
+114975    +        %if &testdata^= %then %do;
+114976    +            testdata=&testdata
+114977    +        %end;
+114978    +        plots=coefficientpanel namelen=128 seed=&EM_PROPERTY_SEED;  %put;
+114979    +        %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+114980    +            class %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/missing param=ref;
+114981    +        %end;
+114982    +        model
+114983    +                %if &lars_target_level ne BINARY %then
+114984    +                    %EM_TARGET;
+114985    +                %else targetcode;
+114986    +           =
+114987    +          %if &EM_PROPERTY_CLASSVAR = Y %then %do;
+114988    +             %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT
+114989    +                    %EM_ORDINAL_REJECTED
+114990    +          %end;
+114991    +          %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED / SELECTION =
+114993    +        %if &selmethod = ADALASSO %then %do;
+114994    +           LASSO(adaptive
+114996    +           %if &lars_target_level eq BINARY & &_status_. = 0 %then %do;
+114997    +                      (inest = _est)
+114998    +           %end;
+114999    +        %end;
+115000    +        %else  &SELMETHOD ( ;
+115002    +        stop = &StopCrit choose = &choosecrit.)
+115003    +        %if "&StopCrit"="CV" or "&choosecrit"="CV" %then %do;
+115004    +          cvMethod=&cv(&fold)
+115005    +        %end;
+115006    +        details=&details
+115007    +        %if &intercept = N %then %do;
+115008    +          noint
+115009    +        %end;
+115010    +        ;
+115011    +         %if %EM_FREQ ne  %then %do;
+115012    +         freq %EM_FREQ;
+115013    +         %end;
+115015    +          %if &lars_target_level eq BINARY %then %do;
+115016    +             %put; score data=%if &valdata^= %then &valdata; %else &indata; out=pred_data;   %put;
+115017    +          %end;
+115018    +          ods output coefficientpanel=_tmp_out;
+115019    +          ods output Glmselect.SelectedModel.ParameterEstimates=_sel_out;
+115020    +          ods output FitStatistics=fitstat;
+115021    +          ods output SelectionSummary=fitstats;
+115022    +       run;
+115024    +       ods graphics off;
+115025    +       ods html close;
+115027    +      %if &lars_target_level eq BINARY %then %do;
+115029    +        proc logistic data = pred_data out = pout;
+115030    +           model targetcode = p_targetcode / link = glogit;
+115031    +        run;
+115032    +        %if %index (&em_debug., TEST) %then %do;
+115033    +          proc print data = pout; title9 "pout"; run; title9;
+115034    +        %end;
+115035    +     %end;
+115038    +     %if %sysfunc(exist(_tmp_out)) %then %do;
+115039    +        data COEF_OUT;
+115040    +           set _tmp_out;
+115041    +           %if &intercept = N %then %do;
+115042    +              step=step+1;
+115043    +           %end;
+115044    +        run;
+115045    +        proc sql;
+115046    +           create table _coefout_ as
+115047    +           select StandardizedEst, STEP, Parameter from COEF_OUT;
+115048    +        run;
+115049    +        data &outdata;
+115050    +           set _coefout_;
+115051    +           label StandardizedEst = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_stdest, noquote))";
+115052    +           label Step = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_step, noquote))";
+115053    +           label Parameter = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_param, noquote))";
+115054    +        run;
+115055    +     %end;
+115057    +     data _sel_out;
+115058    +        set _sel_out;
+115059    +        length var1 $128;
+115060    +        length var2 $128;
+115061    +        if parameter='Intercept' then var1='_INTERCEPT_';
+115062    +        else var1=parameter;
+115063    +        var2=var1;
+115064    +        drop parameter;
+115065    +        drop effect;
+115066    +        rename var1=parameter;
+115067    +        rename var2=effect;
+115068    +     run;
+115070    +     %if &choosecrit=Validate %then
+115071    +        %let choosecrit=ValidationASE;
+115072    +     %if &choosecrit=CV %then
+115073    +        %let choosecrit=CVPRESS;
+115075    +     %if &stopcrit=Validate %then
+115076    +        %let stopcrit=ValidationASE;
+115077    +     %if &stopcrit=CV %then
+115078    +        %let stopcrit=CVPRESS;
+115080    +     proc sql;
+115081    +        delete * from fitstats where step=.;
+115082    +     run;
+115084    +     data &EM_USER_STATOUT;
+115085    +        set fitstats;
+115086    +        drop StepLabel;
+115087    +        drop EffectEntered;
+115088    +        drop nEffectsIn;
+115089    +        drop nParmsIn;
+115090    +        drop OptAdjRSq;
+115091    +        drop OptAIC;
+115092    +        drop OptAICC;
+115093    +        drop OptBIC;
+115094    +        drop OptCp;
+115095    +        drop OptSBC;
+115096    +        drop FValue;
+115097    +        drop ProbF;
+115099    +        %if &EM_PROPERTY_SELMETHOD = LASSO %then %do;
+115100    +            drop EffectRemoved;
+115101    +        %end;
+115103    +        %if &valdata^= %then %do;
+115104    +           drop OptValidationASE;
+115105    +        %end;
+115106    +           drop Control;
+115107    +        %if &choosecrit= CVPRESS or &stopcrit= CVPRESS %then %do;
+115108    +           drop OptCVPRESS;
+115109    +        %end;
+115110    +        label AIC=     "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_aic,    noquote))";
+115111    +        label AICC=    "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_aicc,   noquote))";
+115112    +        label ASE =    "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_ase,    noquote))";
+115113    +        label BIC=     "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_bic,    noquote))";
+115114    +        label Cp=      "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_cp,     noquote))";
+115115    +        label RSquare=     "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_rsq,    noquote))";
+115116    +        label AdjRSq = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_adjrsq, noquote))";
+115117    +        label SBC=     "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_sbc,    noquote))";
+115118    +        label Step=    "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_step,   noquote))";
+115119    +        %if &valdata^=
+115120    +        %then %do;
+115121    +           label ValidationASE= "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_valase, noquote))";
+115122    +        %end;
+115123    +        %if &testdata^= %then %do;
+115124    +           label TestASE= "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_testase, noquote))";
+115125    +        %end;
+115126    +        %if &choosecrit=CVPRESS or &stopcrit=CVPRESS %then %do;
+115127    +           label CVPRESS= "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_cvpress, noquote))";
+115128    +        %end;
+115129    +     run;
+115131    +     %let qut_choosecrit=%sysfunc(quote(&choosecrit));
+115132    +     %let qut_stopcrit=%sysfunc(quote(&stopcrit));
+115134    +     %if &valdata= %then %do;
+115135    +        %let isvaldata=0;
+115136    +     %end;
+115137    +     %else %do;
+115138    +        %let isvaldata=1;
+115139    +     %end;
+115140    +     %if &testdata= %then %do;
+115141    +        %let istestdata=0;
+115142    +     %end;
+115143    +     %else %do;
+115144    +        %let istestdata=1;
+115145    +     %end;
+115147    +     data statname;
+115148    +        choosestat=&qut_choosecrit;
+115149    +        stopstat=&qut_stopcrit;
+115150    +        isvaldata=&isvaldata;
+115151    +        istestdata=&istestdata;
+115152    +     run;
+115153    +     data &EM_USER_STATNAMES;
+115154    +        set statname;
+115155    +     run;
+115156    +     proc sql;
+115157    +       create table statemp as select min(&choosecrit) as &choosecrit from fitstats;
+115158    +       create table _sel_stat as select STEP from fitstats where &choosecrit in select &choosecrit from statemp;
+115159    +     quit;
+115160    +     data &EM_USER_SELSTATOUT;
+115161    +        set _sel_stat;
+115162    +     run;
+115165    +     %doend:    ;
+115166    +%mend em_dmglmselect;
+115168    +%macro em_dmnoselect(indata=,
+115169    +                   valdata=,
+115170    +                   testdata=,
+115171    +                   outdata=,
+115172    +                   outest =,
+115173    +                   selmethod=,
+115174    +                   intercept=,
+115175    +                   details=);
+115176    +     data _null_;
+115177    +        call symput('workpath',strip(pathname('work')));
+115178    +     run;
+115179    +     ods listing GPATH="&WORKPATH";
+115180    +     ods html file="f.html" path="&WORKPATH"(url=none) gpath="&WORKPATH"(url=none);
+115182    +     ods graphics on;
+115183    +     ods trace off;
+115184    +     proc glmselect data=&indata
+115185    +        %if &valdata^= %then %do;
+115186    +           valdata=&valdata
+115187    +        %end;
+115188    +        %if &testdata^= %then %do;
+115189    +           testdata=&testdata
+115190    +        %end;
+115191    +        plots=coefficientpanel namelen=40;
+115192    +        %if &EM_PROPERTY_CLASSVAR=Y %then %do;
+115193    +            class %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED/missing;
+115194    +        %end;
+115195    +        model %if &lars_target_level ne BINARY %then %EM_TARGET; %else targetcode;=
+115196    +        %if &EM_PROPERTY_CLASSVAR=Y %then %do;
+115197    +           %EM_NOMINAL_INPUT %EM_NOMINAL_REJECTED %EM_BINARY_INPUT %EM_BINARY_REJECTED %EM_ORDINAL_INPUT %EM_ORDINAL_REJECTED
+115198    +        %end;
+115199    +        %EM_INTERVAL_INPUT %EM_INTERVAL_REJECTED/SELECTION=&SELMETHOD details=&details
+115200    +        %if &intercept=N %then %do;
+115201    +           noint
+115202    +        %end;
+115203    +        ;
+115204    +        %if &lars_target_level eq BINARY %then %do;
+115205    +           score data=%if &valdata^= %then &valdata; %else &indata; out=pred_data;
+115206    +        %end;
+115207    +        ods output coefficientpanel=_tmp_out;
+115208    +        ods output Glmselect.SelectedModel.ParameterEstimates=_sel_out;
+115209    +        ods output SelectionSummary=fitstats;
+115210    +     run;
+115212    +     ods graphics off;
+115213    +     ods html close;
+115215    +   %if &lars_target_level eq BINARY %then %do;
+115216    +        proc logistic data=pred_data out = pout;
+115217    +           model targetcode=p_targetcode/link=glogit;
+115218    +        run;
+115219    +        %if %index (&em_debug., TEST) %then %do;
+115220    +          proc print data = pout; title9 "pout"; run; title9;
+115221    +        %end;
+115222    +     %end;
+115224    +     data &outdata;
+115225    +          set _tmp_out;
+115226    +     run;
+115227    +     data _sel_out;
+115228    +        set _sel_out;
+115229    +        length var1 $128;
+115230    +        length var2 $128;
+115231    +        if parameter='Intercept' then var1='_INTERCEPT_';
+115232    +        else var1=parameter;
+115233    +        var2=var1;
+115234    +        drop parameter;
+115235    +        drop effect;
+115236    +        rename var1=parameter;
+115237    +        rename var2=effect;
+115238    +     run;
+115240    +     data _rej_out;
+115241    +     run;
+115244    +%mend em_dmnoselect;
+115246    +%macro em_lars_scorecode ( File = , ParaEstDs = , DecMeta = , ColumnsMeta = , Residual = , indata =  );
+115249    +   %let lars_target_event=;
+115250    +   %let lars_target_nevent=;
+115251    +   %let lars_target_qevent=;
+115252    +   %let lars_target_qnevent=;
+115253    +   %let lars_target_type=;
+115254    +   %let lars_target_format=;
+115255    +   %let lars_target_name=;
+115257    +   data _null_;
+115258    +      set &em_dec_decmeta end=eof;
+115259    +      where _TYPE_='TARGET';
+115260    +      if eof then do;
+115261    +         call symput('lars_target_qevent', "'"!!tranwrd(trim(event), "'", "''")!!"'");
+115262    +         call symput('lars_target_event', trim(event));
+115263    +         call symput('lars_target_format', format);
+115264    +         call symput('lars_target_type',   type);
+115265    +         call symput('lars_target_name',   variable);
+115266    +      end;
+115267    +   run;
+115271    +                    /* value to impute target in case of missings. For binary, */
+115272    +                    /* 'use' for decprior is i decmeta, but true values in decdata. */
+115273    +   %if &lars_target_level. = INTERVAL %then %do;
+115274    +     proc means data=&EM_IMPORT_DATA;
+115275    +     var %em_target;
+115276    +     output out=target_mean (where=(_STAT_="MEAN"));
+115277    +     run;
+115278    +   %end; /*end of target level eq INTERVAL*/
+115281    +   %if &lars_target_level. = BINARY %then %do;
+115282    +     data _null_;
+115283    +       set &em_dec_decmeta. (where = (_type_ = "DECPRIOR"));
+115284    +       call symputx ("useprior", upcase (use));
+115285    +     run;
+115286    +   %end;
+115287    +   %else %let useprior = ;
+115289    +   data _null_;
+115290    +      %if &lars_target_level eq BINARY %then %do;
+115291    +        set &em_dec_decdata. ;
+115292    +        if _n_ = 1 then do;
+115293    +          if "&useprior." = "Y" & decprior > 0 then call symputx ("imputingvalue", decprior );
+115294    +          else                                      call symputx ("imputingvalue", dataprior);
+115295    +        end;
+115296    +      %end;
+115297    +      %else %do;
+115298    +        set target_mean;
+115299    +          call symputx ("imputingvalue", %em_target );
+115300    +      %end;
+115301    +   run;
+115303    +   data _cmeta_;
+115304    +      set &ColumnsMeta;
+115305    +      NAME = upcase(strip(NAME));
+115306    +   run;
+115308    +   proc contents data=_sel_out out = selcvar  noprint  ;
+115309    +   run;
+115311    +   data selcvar;
+115312    +      set selcvar;
+115313    +      where upcase(name) ^in('EFFECT' 'DF' 'ESTIMATE' 'STANDARDIZEDEST' 'PARAMETER' 'STDERR' 'TVALUE' 'PROBT');
+115314    +      keep name;
+115315    +   run;
+115317    +   data _tmp_sel_out;
+115318    +      set _sel_out;
+115319    +      length ClassLevel $128;
+115320    +      length Variable $128;
+115321    +   run;
+115323    +   %let dsid =%sysfunc(open(selcvar));
+115324    +   %let vn_level =%sysfunc(varnum(&dsid, NAME));
+115325    +   %do %while(^ %sysfunc(fetch(&dsid)));
+115326    +      %let _selvarname= %sysfunc(getvarc(&dsid, &vn_level));
+115327    +      %let _qt_selvarname= %sysfunc(quote(&_selvarname));
+115328    +      data _tmp_sel_out;
+115329    +         set _tmp_sel_out;
+115330    +         length clevel $128;
+115331    +         clevel=put(&_selvarname, $32.);
+115332    +      run;
+115334    +      proc sql;
+115335    +      %if &EM_PROPERTY_SELMETHOD^=NONE %then %do;
+115336    +         update _tmp_sel_out set ClassLevel=strip(clevel), Variable=&_qt_selvarname
+115337    +         where EFFECT=strip(&_qt_selvarname)||'_'||strip(clevel);
+115338    +      %end;
+115339    +      %else %do;
+115340    +         update _tmp_sel_out set ClassLevel=strip(clevel), Variable=&_qt_selvarname
+115341    +         where strip(scan(EFFECT, 1, ' '))=strip(&_qt_selvarname) and strip(substr(EFFECT, length(scan(EFFECT, 1, ' '))+1, length(EFFECT)))=strip(clevel);
+115342    +      %end;
+115343    +      quit;
+115344    +   %end;
+115345    +   %let dsid = %sysfunc(close(&dsid));
+115347    +   data _selparam_;
+115348    +      set _tmp_sel_out;
+115349    +      if variable='' then variable=effect;
+115350    +      variable = upcase(strip(variable));
+115351    +      NAME = upcase(strip(EFFECT));
+115352    +   run;
+115354    +   proc sql;
+115355    +      create table _score_paramest_ as
+115356    +      select _selparam_.NAME, ESTIMATE, STANDARDIZEDEST, CLASSLEVEL, VARIABLE, TYPE, LEVEL, FORMAT
+115357    +      from _selparam_ full join _cmeta_ on _selparam_.VARIABLE = _cmeta_.NAME;
+115358    +   quit;
+115360    +   proc sql;
+115361    +      create table _rejparam_out as
+115362    +      select NAME
+115363    +      from _cmeta_ where (upcase(ROLE)='INPUT' or upcase(ROLE)='REJECTED') and name not in select variable
+115364    +           from _selparam_;
+115365    +   quit;
+115367    +   data _score_parads_;
+115368    +      set _score_paramest_;
+115369    +      if NAME eq ' ' then delete;
+115370    +      else
+115371    +         if NAME eq '_INTERCEPT_' then do;
+115372    +            TYPE = 'N';
+115373    +           LEVEL='INTERVAL';
+115374    +         end;
+115375    +   run;
+115377    +   proc sql;
+115378    +      create table _selparam_out as
+115379    +      select Name as Effect, Variable, ClassLevel,
+115380    +            StandardizedEst,Estimate from _score_parads_ order by abs(StandardizedEst) desc;
+115381    +   quit;
+115383    +   data &EM_USER_SELOUT;
+115384    +      set _selparam_out;
+115385    +      label Effect               = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_effect, noquote))";
+115386    +      label Variable             = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_var,    noquote))";
+115387    +      label ClassLevel           = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_clv,    noquote))";
+115388    +      label StandardizedEst      = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_stdest, noquote))";
+115389    +      label Estimate             = "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_label_est,    noquote))";
+115390    +   run;
+115392    +   data &EM_USER_REJOUT;
+115393    +      set _rejparam_out;
+115394    +   run;
+115396    +   %if &lars_target_level eq BINARY %then %do;
+115397    +       %let beta0 = .;
+115398    +       %let beta1 = .;
+115401    +       proc contents data = pout noprint out = _auxpout (keep = name); run;
+115402    +       data _null_;
+115403    +            set _auxpout;
+115404    +                if substr (UPCASE(name), 1, 6) = "INTERC" then call symputx ("intercept", name);
+115405    +           else if substr (UPCASE(name), 1, 6) = "P_TARG" then call symputx ("p_targetcode", name);
+115406    +       run;
+115407    +       proc datasets nolist; delete _auxpout; quit;
+115409    +       data _null_;
+115410    +          set pout;
+115411    +                                               /* logistic output */
+115412    +          call symput('beta0', strip(put(&intercept., best12.)));
+115413    +          call symput('beta1', strip(put(&p_targetcode., best12.)));
+115414    +       run;
+115416    +   %end;                      /* if lars_target_level */
+115418    +   %let cutoff=0.5;
+115419    +   filename  _File_ "&File";
+115420    +   data _null_;
+115421    +      FILE _File_;
+115422    +      length oldvname $64;
+115423    +      length vname $64;
+115424    +      length vclevel $64;
+115425    +      length vlevel $200;
+115426    +      length qvlevel $200;
+115427    +      length vformat $20;
+115428    +      put ' ';
+115429    +      put '/*-------------------------------------------------*/';
+115430    +      put '/*' "%sysfunc(sasmsg(sashelp.dmine, rpt_lars_score_title_begin, noquote))"  '*/';
+115431    +      put '/*-------------------------------------------------*/';
+115432    +      put ' ';
+115434    +      put 'length _warn_ $ 4;';
+115435    +      put 'label _warn_ = "Warnings";';
+115436    +      put 'length _lars_uname $32;';
+115437    +      put 'DROP _lars_uname _P;';
+115439    +      dsid=open("work._score_parads_");
+115440    +      put '_P = 0 ;';
+115441    +      if dsid then do;
+115442    +         j = 1;
+115443    +         oldvname ='';
+115444    +         do while(not fetch(dsid));
+115446    +            vname     = upcase(trim(left(getvarc(dsid,5))));
+115447    +            vclevel   = upcase(trim(left(getvarc(dsid,4))));
+115448    +            vcoef     = getvarn(dsid, 2);
+115449    +            signflag  =(vcoef > 0);
+115450    +            vcoef     =abs(vcoef);
+115452    +            vtype     = upcase(trim(left(getvarc(dsid, 6))));
+115453    +            vlevel    = upcase(trim(left(getvarc(dsid, 7))));
+115454    +            vformat   = upcase(trim(left(getvarc(dsid, 8))));
+115455    +            if vlevel ='INTERVAL' then do;
+115456    +               if vname = '_INTERCEPT_' then do;
+115457    +                     if signflag = 1 then
+115458    +                      put  '_P = _P + ' vcoef ';' ;
+115459    +                 else put  '_P = _P - ' vcoef ';' ;
+115460    +               end;
+115461    +               else do;
+115462    +                    put "if " vname " = . then do; " ;
+115463    +                      string="substr(_warn_,1,1) = 'M';";
+115464    +                      put string;
+115465    +                    put "  _P = &imputingvalue.;";
+115466    +                    put "  goto foundmis&emloopid;";
+115467    +                    put "end;";
+115468    +                    if signflag = 1 then
+115469    +                    put  '_P = _P + ' vcoef ' * ' vname ';' ;
+115470    +              else  put  '_P = _P - ' vcoef ' * ' vname ';' ;
+115471    +               end;
+115472    +            end;
+115473    +            else do;                                  /* if variable level not interval level */
+115474    +               qvlevel = quote(strip(vclevel));       /* qvlevel has double quotes around it */
+115475    +               if oldvname ne vname then do;
+115476    +                       if vtype = 'N' then do;
+115477    +                            if vformat eq ' ' then
+115478    +                              put '_lars_uname = put(' vname ', Best12.);';
+115479    +                            else do;
+115480    +                              put '_lars_uname = put(' vname ',' vformat ');';
+115481    +                            end;
+115482    +                            put '%DMNORMIP( _lars_uname );';
+115483    +                            put "if _lars_uname = ' ' then do; ";
+115484    +                            string="substr(_warn_,1,1) = 'M';";
+115485    +                            put string;
+115486    +                            put "  _p = &imputingvalue.;";
+115487    +                            put "  goto foundmis&emloopid;";
+115488    +                            put "end;";
+115489    +                            put 'if _lars_uname = ' qvlevel ' then ';
+115490    +                            if signflag = 1 then
+115491    +                            put  '_P = _P + ' vcoef ';' ;
+115492    +                       else put  '_P = _P - ' vcoef ';' ;
+115493    +                        end;                    /* if numeric variable */
+115494    +                        else do;
+115495    +                            if vformat eq ' ' then
+115496    +                              put '_lars_uname = put(' vname ', $32.);';
+115497    +                            else do;
+115498    +                              put '_lars_uname = put(' vname ',' vformat ');';
+115499    +                            end;
+115500    +                            put "if _lars_uname = ' ' then do; ";
+115501    +                              string="substr(_warn_,1,1) = 'M';";
+115502    +                              put string;
+115503    +                            put "  _p = &imputingvalue.;";
+115504    +                            put "  goto foundmis&emloopid;";
+115505    +                            put "end;";
+115506    +                            put '%DMNORMIP( _lars_uname );';
+115507    +                            put 'if _lars_uname = ' qvlevel ' then ';
+115508    +                            if signflag = 1 then
+115509    +                            put  '_P = _P + ' vcoef ';' ;
+115510    +                       else put  '_P = _P - ' vcoef ';' ;
+115511    +                        end;
+115512    +               end;                       /* if oldvname ne vname */
+115513    +               else do;
+115514    +                     put 'else if _lars_uname =' qvlevel ' then ';
+115515    +                     if signflag = 1 then
+115516    +                     put  '_P = _P + ' vcoef ';' ;
+115517    +                else put  '_P = _P - ' vcoef ';' ;
+115518    +               end;
+115519    +               oldvname = vname;
+115520    +            end;                            /* if vlevel ne interval */
+115521    +            j = j + 1;
+115522    +         end;                               /* do while not */
+115524    +      end;                                  /* if dsid */
+115525    +      dsid=close(dsid);
+115526    +   run;
+115528    +   %put;
+115529    +   %if &lars_target_level eq BINARY %then %do;
+115530    +       data _null_;
+115531    +          length string $200;
+115532    +          file _FILE_ mod;
+115533    +          set &EM_DEC_DECMETA end=eof;
+115534    +          where _TYPE_='PREDICTED';
+115535    +          if _N_=1 then do;                          /* beta0 and beta1 come from the logistic */
+115537    +             put "if ((&beta0)+ (&beta1)*_P) > 15 then _P = 0; ";
+115538    +             put "else";
+115540    +             %if %sysevalf(&beta1 ^= 0)  %then %do;
+115541    +               /* put "_P = exp(-(&beta0)-(&beta1)*_P)/(1+exp(-(&beta0)-(&beta1)*_P)) ;";   */
+115542    +                  put "_P = 1/(1+exp((&beta0)+(&beta1)*_P)) ;";
+115543    +             %end;
+115544    +             %else %do;
+115545    +                 _P = exp(-&beta0)/(1+exp(-&beta0));
+115546    +                 string = "_P = "!!_P!!";";
+115547    +                 put string;
+115548    +             %end;
+115549    +               put " foundmis&emloopid : ;" ;
+115550    +               put ;
+115551    +          end;
+115553    +          if level eq &lars_target_qevent then do;
+115554    +             put Variable "= _P;";
+115555    +          end;
+115556    +          else do;
+115557    +             put Variable "= 1 - _P;";
+115558    +             call symput('lars_target_qnevent', "'"!!tranwrd(trim(level), "'", "''")!!"'");
+115559    +          end;
+115560    +          string = "label "!!strip(variable)!!" = '"!!tranwrd(trim(label), "'", "''")!!"';";
+115561    +          put string;
+115563    +       run;
+115564    +   %end;
+115565    +   %else
+115566    +   %if &lars_target_level eq INTERVAL %then %do;
+115567    +       %let lars_predicted_name=;
+115568    +       data _null_;
+115569    +          length string $200;
+115570    +          file _FILE_ mod;
+115571    +          set &EM_DEC_DECMETA end=eof;
+115572    +          where _TYPE_='PREDICTED';
+115573    +          put " foundmis&emloopid : ;" ;
+115574    +          put Variable '= _P;';
+115575    +          string = "label " !! strip(variable)!!" = '"!!tranwrd(trim(label), "'", "''")!!"';";
+115576    +          put string;
+115577    +          call symputx ('lars_predicted_name', variable);
+115578    +       run;
+115579    +  %end;
+115580    +  filename _File_;
+115581    +%mend em_lars_scorecode;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(MAIN):   filename temp;
+NOTE: Fileref TEMP has been deassigned.
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(SETPROPERTIES):  ;
+MPRINT(MAIN):  ;
+MPRINT(MAIN):   filename temp catalog 'sashelp.emmodl.lars_score.source';
+NOTE: %INCLUDE (level 1) file TEMP is file SASHELP.EMMODL.LARS_SCORE.SOURCE.
+115582    +%Macro score;
+115583    +   /* check the varsel flag then skip or do */
+115584    +   %EM_GETNAME(KEY=REJOUT, TYPE=DATA);
+115585    +
+115586    +   *--- Build Code to Modify Metadata ---*;
+115587    +   filename _lrsfref "&EM_FILE_CDELTA_TRAIN";
+115588    +   %let rc = %sysfunc(fdelete(_lrsfref));
+115589    +
+115590    +   %if &EM_PROPERTY_SELMETHOD ne NONE and &EM_PROPERTY_EXCLUDEDVARS ne None and %sysfunc(exist(&em_user_rejout)) %then %do;
+115591    +       /* modify columns meta */
+115592    +       data _null_;
+115593    +          file _lrsfref;
+115594    +          length string $80;
+115595    +          set &em_user_rejout end=eof;
+115596    +          string = "if upcase(trim(NAME)) =  '"!!upcase(trim(NAME))!!"' then";
+115597    +          %if &EM_PROPERTY_EXCLUDEDVARS eq Hide %then %do;
+115598    +              put string "delete;";
+115599    +          %end;
+115600    +          %else %do;
+115601    +              put string "ROLE='REJECTED';";
+115602    +          %end;
+115603    +          if ^eof then put "else ";
+115604    +       run;
+115605    +   %end;
+115606    +
+115607    +   filename _lrsfref;
+115608    +
+115609    +   proc delete data=&em_user_rejout;
+115610    +   run;
+115611    +
+115612    +   %doends:
+115613    +
+115614    +%Mend score;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(MAIN):   filename temp;
+NOTE: Fileref TEMP has been deassigned.
+MPRINT(SCORE):  ;
+MPRINT(SCORE):   *--- Build Code to Modify Metadata ---*;
+MPRINT(SCORE):   filename _lrsfref "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\CDELTA_TRAIN.sas";
+MPRINT(SCORE):   data _null_;
+MPRINT(SCORE):   file _lrsfref;
+MPRINT(SCORE):   length string $80;
+MPRINT(SCORE):   set EMWS1.LARS_REJOUT end=eof;
+MPRINT(SCORE):   string = "if upcase(trim(NAME)) =  '"!!upcase(trim(NAME))!!"' then";
+MPRINT(SCORE):   put string "ROLE='REJECTED';";
+MPRINT(SCORE):   if ^eof then put "else ";
+MPRINT(SCORE):   run;
+
+NOTE: The file _LRSFREF is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\CDELTA_TRAIN.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=0,
+      Last Modified=30Nov2026:18:10:10,
+      Create Time=30Nov2026:18:00:34
+
+NOTE: 5 records were written to the file _LRSFREF.
+      The minimum record length was 5.
+      The maximum record length was 61.
+NOTE: There were 3 observations read from the data set EMWS1.LARS_REJOUT.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(SCORE):   filename _lrsfref;
+NOTE: Fileref _LRSFREF has been deassigned.
+MPRINT(SCORE):   proc delete data=EMWS1.LARS_REJOUT;
+MPRINT(SCORE):   run;
+
+NOTE: Deleting EMWS1.LARS_REJOUT (memtype=DATA).
+NOTE: PROCEDURE DELETE used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(MAIN):  ;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * End SCORE: LARS;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+115615     *------------------------------------------------------------*;
+115616     * End SCORE: LARS;
+115617     *------------------------------------------------------------*;
+115618     
+
+115619     filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):    filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas";
+115620     data _ScoreTrain/ view=_ScoreTrain;
+MPRINT(EM_DIAGRAM):   data _ScoreTrain/ view=_ScoreTrain;
+115621     set EMWS1.Impt_TRAIN;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_TRAIN;
+115622     %inc _emscr;
+NOTE: %INCLUDE (level 1) file _EMSCR is file C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas.
+115623    +
+115624    +/*-------------------------------------------------*/
+115625    +/*LARs Score Code*/
+115626    +/*-------------------------------------------------*/
+115627    +
+115628    +length _warn_ $ 4;
+MPRINT(EM_DIAGRAM):   length _warn_ $ 4;
+115629    +label _warn_ = "Warnings";
+MPRINT(EM_DIAGRAM):   label _warn_ = "Warnings";
+115630    +length _lars_uname $32;
+MPRINT(EM_DIAGRAM):   length _lars_uname $32;
+115631    +DROP _lars_uname _P;
+MPRINT(EM_DIAGRAM):   DROP _lars_uname _P;
+115632    +_P = 0 ;
+MPRINT(EM_DIAGRAM):   _P = 0 ;
+115633    +_lars_uname = put(CONTRACT ,$14. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(CONTRACT ,$14. );
+115634    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115635    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115636    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115637    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115638    +end;
+MPRINT(EM_DIAGRAM):   end;
+115639    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115640    +if _lars_uname = "MONTH-TO-MONTH"  then
+115641    +_P = _P + 0.0640710351 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "MONTH-TO-MONTH" then _P = _P + 0.0640710351 ;
+115642    +else if _lars_uname ="ONE YEAR"  then
+115643    +_P = _P - 0.021964065 ;
+MPRINT(EM_DIAGRAM):   else if _lars_uname ="ONE YEAR" then _P = _P - 0.021964065 ;
+115644    +_lars_uname = put(DEPENDENTS ,$3. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(DEPENDENTS ,$3. );
+115645    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115646    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115647    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115648    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115649    +end;
+MPRINT(EM_DIAGRAM):   end;
+115650    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115651    +if _lars_uname = "NO"  then
+115652    +_P = _P + 0.0104010369 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0104010369 ;
+115653    +_lars_uname = put(DEVICEPROTECTION ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(DEVICEPROTECTION ,$19. );
+115654    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115655    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115656    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115657    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115658    +end;
+MPRINT(EM_DIAGRAM):   end;
+115659    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115660    +if _lars_uname = "NO"  then
+115661    +_P = _P + 0.0143541113 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0143541113 ;
+115662    +if IMP_TOTALCHARGES  = . then do;
+MPRINT(EM_DIAGRAM):   if IMP_TOTALCHARGES = . then do;
+115663    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115664    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+115665    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115666    +end;
+MPRINT(EM_DIAGRAM):   end;
+115667    +_P = _P - 0.0000345095  * IMP_TOTALCHARGES ;
+MPRINT(EM_DIAGRAM):   _P = _P - 0.0000345095 * IMP_TOTALCHARGES ;
+115668    +_lars_uname = put(INTERNETSERVICE ,$11. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(INTERNETSERVICE ,$11. );
+115669    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115670    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115671    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115672    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115673    +end;
+MPRINT(EM_DIAGRAM):   end;
+115674    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115675    +if _lars_uname = "FIBER OPTIC"  then
+115676    +_P = _P + 0.1305626192 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "FIBER OPTIC" then _P = _P + 0.1305626192 ;
+115677    +if MONTHLYCHARGES  = . then do;
+MPRINT(EM_DIAGRAM):   if MONTHLYCHARGES = . then do;
+115678    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115679    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+115680    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115681    +end;
+MPRINT(EM_DIAGRAM):   end;
+115682    +_P = _P + 0.0014264946  * MONTHLYCHARGES ;
+MPRINT(EM_DIAGRAM):   _P = _P + 0.0014264946 * MONTHLYCHARGES ;
+115683    +_lars_uname = put(MULTIPLELINES ,$16. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(MULTIPLELINES ,$16. );
+115684    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115685    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115686    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115687    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115688    +end;
+MPRINT(EM_DIAGRAM):   end;
+115689    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115690    +if _lars_uname = "NO"  then
+115691    +_P = _P - 0.042799339 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.042799339 ;
+115692    +_lars_uname = put(ONLINEBACKUP ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(ONLINEBACKUP ,$19. );
+115693    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115694    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115695    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115696    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115697    +end;
+MPRINT(EM_DIAGRAM):   end;
+115698    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115699    +if _lars_uname = "NO"  then
+115700    +_P = _P + 0.0204068883 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0204068883 ;
+115701    +_lars_uname = put(ONLINESECURITY ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(ONLINESECURITY ,$19. );
+115702    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115703    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115704    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115705    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115706    +end;
+MPRINT(EM_DIAGRAM):   end;
+115707    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115708    +if _lars_uname = "NO"  then
+115709    +_P = _P + 0.0714131402 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0714131402 ;
+115710    +_lars_uname = put(PAPERLESSBILLING ,$3. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(PAPERLESSBILLING ,$3. );
+115711    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115712    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115713    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115714    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115715    +end;
+MPRINT(EM_DIAGRAM):   end;
+115716    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115717    +if _lars_uname = "NO"  then
+115718    +_P = _P - 0.0363201146 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0363201146 ;
+115719    +_lars_uname = put(PAYMENTMETHOD ,$25. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(PAYMENTMETHOD ,$25. );
+115720    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115721    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115722    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115723    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115724    +end;
+MPRINT(EM_DIAGRAM):   end;
+115725    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115726    +if _lars_uname = "ELECTRONIC CHECK"  then
+115727    +_P = _P + 0.0779033836 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "ELECTRONIC CHECK" then _P = _P + 0.0779033836 ;
+115728    +_lars_uname = put(SENIORCITIZEN ,BEST12.0 );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(SENIORCITIZEN ,BEST12.0 );
+115729    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115730    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115731    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115732    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115733    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115734    +end;
+MPRINT(EM_DIAGRAM):   end;
+115735    +if _lars_uname = "0"  then
+115736    +_P = _P - 0.0375737587 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "0" then _P = _P - 0.0375737587 ;
+115737    +_lars_uname = put(STREAMINGMOVIES ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(STREAMINGMOVIES ,$19. );
+115738    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115739    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115740    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115741    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115742    +end;
+MPRINT(EM_DIAGRAM):   end;
+115743    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115744    +if _lars_uname = "NO"  then
+115745    +_P = _P - 0.0156273261 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0156273261 ;
+115746    +_lars_uname = put(STREAMINGTV ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(STREAMINGTV ,$19. );
+115747    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115748    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115749    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115750    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115751    +end;
+MPRINT(EM_DIAGRAM):   end;
+115752    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115753    +if _lars_uname = "NO"  then
+115754    +_P = _P - 0.0162890419 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0162890419 ;
+115755    +_lars_uname = put(TECHSUPPORT ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(TECHSUPPORT ,$19. );
+115756    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115757    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115758    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115759    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115760    +end;
+MPRINT(EM_DIAGRAM):   end;
+115761    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115762    +if _lars_uname = "NO"  then
+115763    +_P = _P + 0.0548408732 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0548408732 ;
+115764    +if TENURE  = . then do;
+MPRINT(EM_DIAGRAM):   if TENURE = . then do;
+115765    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115766    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+115767    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115768    +end;
+MPRINT(EM_DIAGRAM):   end;
+115769    +_P = _P - 0.0022350517  * TENURE ;
+MPRINT(EM_DIAGRAM):   _P = _P - 0.0022350517 * TENURE ;
+115770    +_P = _P + 0.2030140584 ;
+MPRINT(EM_DIAGRAM):   _P = _P + 0.2030140584 ;
+115771    +if ((3.2366189607)+ (-6.759796586)*_P) > 15 then _P = 0;
+MPRINT(EM_DIAGRAM):   if ((3.2366189607)+ (-6.759796586)*_P) > 15 then _P = 0;
+115772    +else
+115773    +_P = 1/(1+exp((3.2366189607)+(-6.759796586)*_P)) ;
+MPRINT(EM_DIAGRAM):   else _P = 1/(1+exp((3.2366189607)+(-6.759796586)*_P)) ;
+115774    + foundmisLARS : ;
+MPRINT(EM_DIAGRAM):   foundmisLARS : ;
+115775    +
+115776    +P_ChurnYes = _P;
+MPRINT(EM_DIAGRAM):   P_ChurnYes = _P;
+115777    +label P_ChurnYes = 'Predicted: Churn=Yes';
+MPRINT(EM_DIAGRAM):   label P_ChurnYes = 'Predicted: Churn=Yes';
+115778    +P_ChurnNo = 1 - _P;
+MPRINT(EM_DIAGRAM):   P_ChurnNo = 1 - _P;
+115779    +label P_ChurnNo = 'Predicted: Churn=No';
+MPRINT(EM_DIAGRAM):   label P_ChurnNo = 'Predicted: Churn=No';
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(EM_DIAGRAM):   run;
+115780     run;
+
+NOTE: DATA STEP view saved on file WORK._SCORETRAIN.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_TRAIN.VIEW used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.06 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.10 seconds
+      
+
+115781     filename _emscr;
+MPRINT(EM_DIAGRAM):   filename _emscr;
+NOTE: Fileref _EMSCR has been deassigned.
+115782     data _null_;
+MPRINT(EM_DIAGRAM):    data _null_;
+115783     set EMWS1.LARS_Churn_DM;
+MPRINT(EM_DIAGRAM):   set EMWS1.LARS_Churn_DM;
+115784     where _TYPE_ in('MATRIX', 'DECPRIOR');
+MPRINT(EM_DIAGRAM):   where _TYPE_ in('MATRIX', 'DECPRIOR');
+115785     select(_TYPE_);
+MPRINT(EM_DIAGRAM):   select(_TYPE_);
+115786     when('MATRIX') call symput('useDec', strip(use));
+MPRINT(EM_DIAGRAM):   when('MATRIX') call symput('useDec', strip(use));
+115787     when('DECPRIOR') call symput('usePrior', strip(use));
+MPRINT(EM_DIAGRAM):   when('DECPRIOR') call symput('usePrior', strip(use));
+115788     otherwise;
+MPRINT(EM_DIAGRAM):   otherwise;
+115789     end;
+MPRINT(EM_DIAGRAM):   end;
+115790     run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_ in ('DECPRIOR', 'MATRIX');
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115791     filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas" MOD;
+MPRINT(EM_DIAGRAM):    filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas" MOD;
+115792     %makeClassificationVars(target=Churn, data=_ScoreTrain, decmeta=EMWS1.LARS_Churn_DM, intoVar=Y, publish=N, fref=_emscr);
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(MAKECLASSIFICATIONVARS):   where _TYPE_='PREDICTED';
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('pred_vars'!!strip(put(_N_,BEST.)), strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('pred_levels'!!strip(put(_N_,BEST.)), strip(tranwrd(LEVEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   if eof then call symput('numLevels', strip(put(_N_,BEST.)));
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='PREDICTED';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set EMWS1.LARS_Churn_DM;
+MPRINT(MAKECLASSIFICATIONVARS):   where _TYPE_ in('INTO', 'FROM');
+MPRINT(MAKECLASSIFICATIONVARS):   if _TYPE_ = 'INTO' then do;
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('into_var', strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('into_label', strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   end;
+MPRINT(MAKECLASSIFICATIONVARS):   else do;
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('from_var', strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('from_label', strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   end;
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_ in ('FROM', 'INTO');
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set sashelp.vformat;
+MPRINT(MAKECLASSIFICATIONVARS):   where upcase(fmtname)="$3";
+MPRINT(MAKECLASSIFICATIONVARS):   if libname ne '' and memname ne '' then call symput('_fmtcat', strip(libname)!!'.'!!memname);
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 0 observations read from the data set SASHELP.VFORMAT.
+      WHERE UPCASE(fmtname)='$3';
+NOTE: DATA statement used (Total process time):
+      real time           1.21 seconds
+      cpu time            0.62 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   length string $200 token $8 k len 8;
+MPRINT(MAKECLASSIFICATIONVARS):   file _emscr MOD;
+MPRINT(MAKECLASSIFICATIONVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "*Computing Classification Vars: Churn;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length I_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label  I_Churn = 'Into: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length _format200 $200;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "drop _format200;";
+MPRINT(MAKECLASSIFICATIONVARS):  ;
+MPRINT(MAKECLASSIFICATIONVARS):   put "length F_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label  F_Churn = 'From: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_format200= PUT( Churn, $3. );";
+MPRINT(MAKECLASSIFICATIONVARS):   put
+MPRINT(MAKECLASSIFICATIONVARS):   "F_Churn=dmnorm(_format200,32); ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_format200= ' ' ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length _p_ 8;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_p_= 0 ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "drop _p_ ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if P_ChurnYes - _p_ > 1E-8 then do ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _p_= P_ChurnYes ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _format200='YES';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "end;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if P_ChurnNo - _p_ > 1E-8 then do ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _p_= P_ChurnNo ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _format200='NO';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "end;";
+MPRINT(MAKECLASSIFICATIONVARS):   put
+MPRINT(MAKECLASSIFICATIONVARS):   "I_Churn=dmnorm(_format200,32); ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length U_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label U_Churn = 'Unnormalized Into: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "format U_Churn $3.;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if I_Churn='YES' then";
+MPRINT(MAKECLASSIFICATIONVARS):   put "U_Churn='YES';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if I_Churn='NO' then";
+MPRINT(MAKECLASSIFICATIONVARS):   put "U_Churn='NO';";
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: Variable string is uninitialized.
+NOTE: Variable token is uninitialized.
+NOTE: Variable k is uninitialized.
+NOTE: Variable len is uninitialized.
+NOTE: The file _EMSCR is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=4124,
+      Last Modified=30Nov2026:18:10:07,
+      Create Time=30Nov2026:18:10:06
+
+NOTE: 31 records were written to the file _EMSCR.
+      The minimum record length was 4.
+      The maximum record length was 63.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_DIAGRAM):  ;
+115793     filename _emscr;
+MPRINT(EM_DIAGRAM):   filename _emscr;
+NOTE: Fileref _EMSCR has been deassigned.
+115794     filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMPUBLISHSCORE.sas" MOD;
+MPRINT(EM_DIAGRAM):    filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMPUBLISHSCORE.sas" MOD;
+115795     %makeClassificationVars(target=Churn, data=_ScoreTrain, decmeta=EMWS1.LARS_Churn_DM, intoVar=Y, publish=Y, fref=_emscr);
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(MAKECLASSIFICATIONVARS):   where _TYPE_='PREDICTED';
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('pred_vars'!!strip(put(_N_,BEST.)), strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('pred_levels'!!strip(put(_N_,BEST.)), strip(tranwrd(LEVEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   if eof then call symput('numLevels', strip(put(_N_,BEST.)));
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='PREDICTED';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set EMWS1.LARS_Churn_DM;
+MPRINT(MAKECLASSIFICATIONVARS):   where _TYPE_ in('INTO', 'FROM');
+MPRINT(MAKECLASSIFICATIONVARS):   if _TYPE_ = 'INTO' then do;
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('into_var', strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('into_label', strip(tranwrd(LABEL,"'","''")));
+The SAS System
+
+MPRINT(MAKECLASSIFICATIONVARS):   end;
+MPRINT(MAKECLASSIFICATIONVARS):   else do;
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('from_var', strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('from_label', strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   end;
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_ in ('FROM', 'INTO');
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set sashelp.vformat;
+MPRINT(MAKECLASSIFICATIONVARS):   where upcase(fmtname)="$3";
+MPRINT(MAKECLASSIFICATIONVARS):   if libname ne '' and memname ne '' then call symput('_fmtcat', strip(libname)!!'.'!!memname);
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 0 observations read from the data set SASHELP.VFORMAT.
+      WHERE UPCASE(fmtname)='$3';
+NOTE: DATA statement used (Total process time):
+      real time           0.34 seconds
+      cpu time            0.31 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   length string $200 token $8 k len 8;
+MPRINT(MAKECLASSIFICATIONVARS):   file _emscr MOD;
+MPRINT(MAKECLASSIFICATIONVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "*Computing Classification Vars: Churn;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length I_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label  I_Churn = 'Into: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length _format200 $200;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "drop _format200;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_format200= ' ' ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length _p_ 8;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_p_= 0 ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "drop _p_ ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if P_ChurnYes - _p_ > 1E-8 then do ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _p_= P_ChurnYes ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _format200='YES';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "end;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if P_ChurnNo - _p_ > 1E-8 then do ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _p_= P_ChurnNo ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _format200='NO';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "end;";
+MPRINT(MAKECLASSIFICATIONVARS):   put
+MPRINT(MAKECLASSIFICATIONVARS):   "I_Churn=dmnorm(_format200,32); ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length U_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label U_Churn = 'Unnormalized Into: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "format U_Churn $3.;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if I_Churn='YES' then";
+MPRINT(MAKECLASSIFICATIONVARS):   put "U_Churn='YES';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if I_Churn='NO' then";
+MPRINT(MAKECLASSIFICATIONVARS):   put "U_Churn='NO';";
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: Variable string is uninitialized.
+NOTE: Variable token is uninitialized.
+NOTE: Variable k is uninitialized.
+NOTE: Variable len is uninitialized.
+NOTE: The file _EMSCR is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMPUBLISHSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=4124,
+      Last Modified=30Nov2026:18:10:09,
+      Create Time=30Nov2026:18:10:09
+
+NOTE: 27 records were written to the file _EMSCR.
+      The minimum record length was 4.
+      The maximum record length was 63.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DIAGRAM):  ;
+115796     filename _emscr;
+MPRINT(EM_DIAGRAM):   filename _emscr;
+NOTE: Fileref _EMSCR has been deassigned.
+115797     filename _f1 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\POSTEPSCORECODE.sas";
+MPRINT(EM_DIAGRAM):    filename _f1 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\POSTEPSCORECODE.sas";
+115798     filename _f2 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMPUBLISHSCORE.sas";
+MPRINT(EM_DIAGRAM):   filename _f2 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMPUBLISHSCORE.sas";
+115799     %em_copyfile(infref=_f1, outfref=_f2, append=Y);
+MPRINT(EM_DIAGRAM):  ;
+115800     filename _f1;
+MPRINT(EM_DIAGRAM):   filename _f1;
+NOTE: Fileref _F1 has been deassigned.
+115801     filename _f2;
+MPRINT(EM_DIAGRAM):   filename _f2;
+NOTE: Fileref _F2 has been deassigned.
+115802     filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas" MOD;
+MPRINT(EM_DIAGRAM):    filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas" MOD;
+115803     %makeResidualVars(target=Churn, decmeta=EMWS1.LARS_Churn_DM, fref=_emscr);
+MPRINT(MAKERESIDUALVARS):   data _null_;
+MPRINT(MAKERESIDUALVARS):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(MAKERESIDUALVARS):   where _TYPE_ in('TARGET', 'FROM');
+MPRINT(MAKERESIDUALVARS):   if _TYPE_='TARGET' then call symput('target_level', strip(LEVEL));
+MPRINT(MAKERESIDUALVARS):   else call symput('from_var', strip(VARIABLE));
+MPRINT(MAKERESIDUALVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_ in ('FROM', 'TARGET');
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(MAKERESIDUALVARS):   data _null_;
+MPRINT(MAKERESIDUALVARS):   set EMWS1.LARS_Churn_DM;
+MPRINT(MAKERESIDUALVARS):   where _TYPE_ ='PREDICTED';
+MPRINT(MAKERESIDUALVARS):   call symput('pred_vars'!!strip(put(_N_,BEST.)), strip(Variable));
+MPRINT(MAKERESIDUALVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='PREDICTED';
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(MAKERESIDUALVARS):   data _null_;
+MPRINT(MAKERESIDUALVARS):   set EMWS1.LARS_Churn_DM end=eof;
+MPRINT(MAKERESIDUALVARS):   where _TYPE_ ='RESIDUAL';
+MPRINT(MAKERESIDUALVARS):   call symput('res_vars'!!strip(put(_N_,BEST.)), strip(Variable));
+MPRINT(MAKERESIDUALVARS):   call symput('res_labels'!!strip(put(_N_,BEST.)), strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKERESIDUALVARS):   call symput('res_levels'!!strip(put(_N_,BEST.)), strip(tranwrd(LEVEL,"'","''")));
+MPRINT(MAKERESIDUALVARS):   if eof then call symput('numLevels', strip(put(_N_,BEST.)));
+MPRINT(MAKERESIDUALVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.LARS_CHURN_DM.
+      WHERE _TYPE_='RESIDUAL';
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(MAKERESIDUALVARS):   data _null_;
+MPRINT(MAKERESIDUALVARS):   file _emscr;
+MPRINT(MAKERESIDUALVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKERESIDUALVARS):   put "*Computing Residual Vars: Churn;";
+MPRINT(MAKERESIDUALVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKERESIDUALVARS):   put "Length R_ChurnYes 8;";
+MPRINT(MAKERESIDUALVARS):   put "Label R_ChurnYes='Residual: Churn=Yes';";
+MPRINT(MAKERESIDUALVARS):   put "Length R_ChurnNo 8;";
+MPRINT(MAKERESIDUALVARS):   put "Label R_ChurnNo='Residual: Churn=No';";
+MPRINT(MAKERESIDUALVARS):   put "if ";
+MPRINT(MAKERESIDUALVARS):   put " F_Churn ne 'YES'";
+MPRINT(MAKERESIDUALVARS):   put "and F_Churn ne 'NO'";
+MPRINT(MAKERESIDUALVARS):   put " then do;";
+MPRINT(MAKERESIDUALVARS):   put "R_ChurnYes=.;";
+MPRINT(MAKERESIDUALVARS):   put "R_ChurnNo=.;";
+MPRINT(MAKERESIDUALVARS):   put "end;";
+MPRINT(MAKERESIDUALVARS):   put "else do;";
+MPRINT(MAKERESIDUALVARS):   put "R_ChurnYes= - P_ChurnYes;";
+MPRINT(MAKERESIDUALVARS):   put "R_ChurnNo= - P_ChurnNo;";
+MPRINT(MAKERESIDUALVARS):   put "select(F_Churn);";
+MPRINT(MAKERESIDUALVARS):   put "when('YES')R_ChurnYes= R_ChurnYes+1;";
+MPRINT(MAKERESIDUALVARS):   put "when('NO')R_ChurnNo= R_ChurnNo+1;";
+MPRINT(MAKERESIDUALVARS):   put 'otherwise;';
+MPRINT(MAKERESIDUALVARS):   put 'end;';
+MPRINT(MAKERESIDUALVARS):   put 'end;';
+MPRINT(MAKERESIDUALVARS):   run;
+
+NOTE: The file _EMSCR is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=4934,
+      Last Modified=30Nov2026:18:10:12,
+      Create Time=30Nov2026:18:10:06
+
+NOTE: 23 records were written to the file _EMSCR.
+      The minimum record length was 3.
+      The maximum record length was 63.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_DIAGRAM):  ;
+115804     filename _emscr;
+MPRINT(EM_DIAGRAM):   filename _emscr;
+NOTE: Fileref _EMSCR has been deassigned.
+115805     filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):    filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * LARS: Scoring DATA data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+115806     *------------------------------------------------------------*;
+115807     * LARS: Scoring DATA data;
+115808     *------------------------------------------------------------*;
+115809     data EMWS1.LARS_TRAIN
+115810     / view=EMWS1.LARS_TRAIN
+115811     ;
+MPRINT(EM_DIAGRAM):   data EMWS1.LARS_TRAIN / view=EMWS1.LARS_TRAIN ;
+115812     set EMWS1.Impt_TRAIN
+115813     ;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_TRAIN ;
+115814     %inc emflow;
+NOTE: %INCLUDE (level 1) file EMFLOW is file C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas.
+115815    +
+115816    +/*-------------------------------------------------*/
+115817    +/*LARs Score Code*/
+115818    +/*-------------------------------------------------*/
+115819    +
+115820    +length _warn_ $ 4;
+MPRINT(EM_DIAGRAM):   length _warn_ $ 4;
+115821    +label _warn_ = "Warnings";
+MPRINT(EM_DIAGRAM):   label _warn_ = "Warnings";
+115822    +length _lars_uname $32;
+MPRINT(EM_DIAGRAM):   length _lars_uname $32;
+115823    +DROP _lars_uname _P;
+MPRINT(EM_DIAGRAM):   DROP _lars_uname _P;
+115824    +_P = 0 ;
+MPRINT(EM_DIAGRAM):   _P = 0 ;
+115825    +_lars_uname = put(CONTRACT ,$14. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(CONTRACT ,$14. );
+115826    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115827    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115828    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115829    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115830    +end;
+MPRINT(EM_DIAGRAM):   end;
+115831    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115832    +if _lars_uname = "MONTH-TO-MONTH"  then
+115833    +_P = _P + 0.0640710351 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "MONTH-TO-MONTH" then _P = _P + 0.0640710351 ;
+115834    +else if _lars_uname ="ONE YEAR"  then
+115835    +_P = _P - 0.021964065 ;
+MPRINT(EM_DIAGRAM):   else if _lars_uname ="ONE YEAR" then _P = _P - 0.021964065 ;
+115836    +_lars_uname = put(DEPENDENTS ,$3. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(DEPENDENTS ,$3. );
+115837    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115838    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115839    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115840    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115841    +end;
+MPRINT(EM_DIAGRAM):   end;
+115842    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115843    +if _lars_uname = "NO"  then
+115844    +_P = _P + 0.0104010369 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0104010369 ;
+115845    +_lars_uname = put(DEVICEPROTECTION ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(DEVICEPROTECTION ,$19. );
+115846    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115847    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115848    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115849    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115850    +end;
+MPRINT(EM_DIAGRAM):   end;
+115851    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115852    +if _lars_uname = "NO"  then
+115853    +_P = _P + 0.0143541113 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0143541113 ;
+115854    +if IMP_TOTALCHARGES  = . then do;
+MPRINT(EM_DIAGRAM):   if IMP_TOTALCHARGES = . then do;
+115855    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115856    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+115857    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115858    +end;
+MPRINT(EM_DIAGRAM):   end;
+115859    +_P = _P - 0.0000345095  * IMP_TOTALCHARGES ;
+MPRINT(EM_DIAGRAM):   _P = _P - 0.0000345095 * IMP_TOTALCHARGES ;
+115860    +_lars_uname = put(INTERNETSERVICE ,$11. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(INTERNETSERVICE ,$11. );
+115861    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115862    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115863    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115864    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115865    +end;
+MPRINT(EM_DIAGRAM):   end;
+115866    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115867    +if _lars_uname = "FIBER OPTIC"  then
+115868    +_P = _P + 0.1305626192 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "FIBER OPTIC" then _P = _P + 0.1305626192 ;
+115869    +if MONTHLYCHARGES  = . then do;
+MPRINT(EM_DIAGRAM):   if MONTHLYCHARGES = . then do;
+115870    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115871    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+115872    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115873    +end;
+MPRINT(EM_DIAGRAM):   end;
+115874    +_P = _P + 0.0014264946  * MONTHLYCHARGES ;
+MPRINT(EM_DIAGRAM):   _P = _P + 0.0014264946 * MONTHLYCHARGES ;
+115875    +_lars_uname = put(MULTIPLELINES ,$16. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(MULTIPLELINES ,$16. );
+115876    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115877    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115878    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115879    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115880    +end;
+MPRINT(EM_DIAGRAM):   end;
+115881    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115882    +if _lars_uname = "NO"  then
+115883    +_P = _P - 0.042799339 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.042799339 ;
+115884    +_lars_uname = put(ONLINEBACKUP ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(ONLINEBACKUP ,$19. );
+115885    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115886    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115887    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115888    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115889    +end;
+MPRINT(EM_DIAGRAM):   end;
+115890    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115891    +if _lars_uname = "NO"  then
+115892    +_P = _P + 0.0204068883 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0204068883 ;
+115893    +_lars_uname = put(ONLINESECURITY ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(ONLINESECURITY ,$19. );
+115894    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115895    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115896    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115897    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115898    +end;
+MPRINT(EM_DIAGRAM):   end;
+115899    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115900    +if _lars_uname = "NO"  then
+115901    +_P = _P + 0.0714131402 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0714131402 ;
+115902    +_lars_uname = put(PAPERLESSBILLING ,$3. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(PAPERLESSBILLING ,$3. );
+115903    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115904    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115905    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115906    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115907    +end;
+MPRINT(EM_DIAGRAM):   end;
+115908    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115909    +if _lars_uname = "NO"  then
+115910    +_P = _P - 0.0363201146 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0363201146 ;
+115911    +_lars_uname = put(PAYMENTMETHOD ,$25. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(PAYMENTMETHOD ,$25. );
+115912    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115913    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115914    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115915    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115916    +end;
+MPRINT(EM_DIAGRAM):   end;
+115917    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115918    +if _lars_uname = "ELECTRONIC CHECK"  then
+115919    +_P = _P + 0.0779033836 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "ELECTRONIC CHECK" then _P = _P + 0.0779033836 ;
+115920    +_lars_uname = put(SENIORCITIZEN ,BEST12.0 );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(SENIORCITIZEN ,BEST12.0 );
+115921    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115922    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115923    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115924    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115925    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115926    +end;
+MPRINT(EM_DIAGRAM):   end;
+115927    +if _lars_uname = "0"  then
+115928    +_P = _P - 0.0375737587 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "0" then _P = _P - 0.0375737587 ;
+115929    +_lars_uname = put(STREAMINGMOVIES ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(STREAMINGMOVIES ,$19. );
+115930    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115931    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115932    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115933    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115934    +end;
+MPRINT(EM_DIAGRAM):   end;
+115935    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115936    +if _lars_uname = "NO"  then
+115937    +_P = _P - 0.0156273261 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0156273261 ;
+115938    +_lars_uname = put(STREAMINGTV ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(STREAMINGTV ,$19. );
+115939    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115940    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115941    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115942    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115943    +end;
+MPRINT(EM_DIAGRAM):   end;
+115944    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115945    +if _lars_uname = "NO"  then
+115946    +_P = _P - 0.0162890419 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0162890419 ;
+115947    +_lars_uname = put(TECHSUPPORT ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(TECHSUPPORT ,$19. );
+115948    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+115949    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115950    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+115951    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115952    +end;
+MPRINT(EM_DIAGRAM):   end;
+115953    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+115954    +if _lars_uname = "NO"  then
+115955    +_P = _P + 0.0548408732 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0548408732 ;
+115956    +if TENURE  = . then do;
+MPRINT(EM_DIAGRAM):   if TENURE = . then do;
+115957    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+115958    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+115959    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+115960    +end;
+MPRINT(EM_DIAGRAM):   end;
+115961    +_P = _P - 0.0022350517  * TENURE ;
+MPRINT(EM_DIAGRAM):   _P = _P - 0.0022350517 * TENURE ;
+115962    +_P = _P + 0.2030140584 ;
+MPRINT(EM_DIAGRAM):   _P = _P + 0.2030140584 ;
+115963    +if ((3.2366189607)+ (-6.759796586)*_P) > 15 then _P = 0;
+MPRINT(EM_DIAGRAM):   if ((3.2366189607)+ (-6.759796586)*_P) > 15 then _P = 0;
+115964    +else
+115965    +_P = 1/(1+exp((3.2366189607)+(-6.759796586)*_P)) ;
+MPRINT(EM_DIAGRAM):   else _P = 1/(1+exp((3.2366189607)+(-6.759796586)*_P)) ;
+115966    + foundmisLARS : ;
+MPRINT(EM_DIAGRAM):   foundmisLARS : ;
+115967    +
+115968    +P_ChurnYes = _P;
+MPRINT(EM_DIAGRAM):   P_ChurnYes = _P;
+115969    +label P_ChurnYes = 'Predicted: Churn=Yes';
+MPRINT(EM_DIAGRAM):   label P_ChurnYes = 'Predicted: Churn=Yes';
+115970    +P_ChurnNo = 1 - _P;
+MPRINT(EM_DIAGRAM):   P_ChurnNo = 1 - _P;
+115971    +label P_ChurnNo = 'Predicted: Churn=No';
+MPRINT(EM_DIAGRAM):   label P_ChurnNo = 'Predicted: Churn=No';
+115972    +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+115973    +*Computing Classification Vars: Churn;
+MPRINT(EM_DIAGRAM):   *Computing Classification Vars: Churn;
+115974    +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+115975    +length I_Churn $3;
+MPRINT(EM_DIAGRAM):   length I_Churn $3;
+115976    +label  I_Churn = 'Into: Churn';
+MPRINT(EM_DIAGRAM):   label I_Churn = 'Into: Churn';
+115977    +length _format200 $200;
+MPRINT(EM_DIAGRAM):   length _format200 $200;
+115978    +drop _format200;
+MPRINT(EM_DIAGRAM):   drop _format200;
+115979    +length F_Churn $3;
+MPRINT(EM_DIAGRAM):   length F_Churn $3;
+115980    +label  F_Churn = 'From: Churn';
+MPRINT(EM_DIAGRAM):   label F_Churn = 'From: Churn';
+115981    +_format200= PUT( Churn, $3. );
+MPRINT(EM_DIAGRAM):   _format200= PUT( Churn, $3. );
+115982    +F_Churn=dmnorm(_format200,32); ;
+MPRINT(EM_DIAGRAM):   F_Churn=dmnorm(_format200,32);
+MPRINT(EM_DIAGRAM):   ;
+115983    +_format200= ' ' ;
+MPRINT(EM_DIAGRAM):   _format200= ' ' ;
+115984    +length _p_ 8;
+MPRINT(EM_DIAGRAM):   length _p_ 8;
+115985    +_p_= 0 ;
+MPRINT(EM_DIAGRAM):   _p_= 0 ;
+115986    +drop _p_ ;
+MPRINT(EM_DIAGRAM):   drop _p_ ;
+115987    +if P_ChurnYes - _p_ > 1E-8 then do ;
+MPRINT(EM_DIAGRAM):   if P_ChurnYes - _p_ > 1E-8 then do ;
+115988    +   _p_= P_ChurnYes ;
+MPRINT(EM_DIAGRAM):   _p_= P_ChurnYes ;
+115989    +   _format200='YES';
+MPRINT(EM_DIAGRAM):   _format200='YES';
+115990    +end;
+MPRINT(EM_DIAGRAM):   end;
+115991    +if P_ChurnNo - _p_ > 1E-8 then do ;
+MPRINT(EM_DIAGRAM):   if P_ChurnNo - _p_ > 1E-8 then do ;
+115992    +   _p_= P_ChurnNo ;
+MPRINT(EM_DIAGRAM):   _p_= P_ChurnNo ;
+115993    +   _format200='NO';
+MPRINT(EM_DIAGRAM):   _format200='NO';
+115994    +end;
+MPRINT(EM_DIAGRAM):   end;
+115995    +I_Churn=dmnorm(_format200,32); ;
+MPRINT(EM_DIAGRAM):   I_Churn=dmnorm(_format200,32);
+MPRINT(EM_DIAGRAM):   ;
+115996    +length U_Churn $3;
+MPRINT(EM_DIAGRAM):   length U_Churn $3;
+115997    +label U_Churn = 'Unnormalized Into: Churn';
+MPRINT(EM_DIAGRAM):   label U_Churn = 'Unnormalized Into: Churn';
+115998    +format U_Churn $3.;
+MPRINT(EM_DIAGRAM):   format U_Churn $3.;
+115999    +if I_Churn='YES' then
+116000    +U_Churn='YES';
+MPRINT(EM_DIAGRAM):   if I_Churn='YES' then U_Churn='YES';
+116001    +if I_Churn='NO' then
+116002    +U_Churn='NO';
+MPRINT(EM_DIAGRAM):   if I_Churn='NO' then U_Churn='NO';
+116003    +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+116004    +*Computing Residual Vars: Churn;
+MPRINT(EM_DIAGRAM):   *Computing Residual Vars: Churn;
+116005    +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+116006    +Length R_ChurnYes 8;
+MPRINT(EM_DIAGRAM):   Length R_ChurnYes 8;
+116007    +Label R_ChurnYes='Residual: Churn=Yes';
+MPRINT(EM_DIAGRAM):   Label R_ChurnYes= 'Residual: Churn=Yes';
+116008    +Length R_ChurnNo 8;
+MPRINT(EM_DIAGRAM):   Length R_ChurnNo 8;
+116009    +Label R_ChurnNo='Residual: Churn=No';
+MPRINT(EM_DIAGRAM):   Label R_ChurnNo= 'Residual: Churn=No';
+116010    +if
+116011    + F_Churn ne 'YES'
+116012    +and F_Churn ne 'NO'
+116013    + then do;
+MPRINT(EM_DIAGRAM):   if F_Churn ne 'YES' and F_Churn ne 'NO' then do;
+116014    +R_ChurnYes=.;
+MPRINT(EM_DIAGRAM):   R_ChurnYes=.;
+116015    +R_ChurnNo=.;
+MPRINT(EM_DIAGRAM):   R_ChurnNo=.;
+116016    +end;
+MPRINT(EM_DIAGRAM):   end;
+116017    +else do;
+MPRINT(EM_DIAGRAM):   else do;
+116018    +R_ChurnYes= - P_ChurnYes;
+MPRINT(EM_DIAGRAM):   R_ChurnYes= - P_ChurnYes;
+116019    +R_ChurnNo= - P_ChurnNo;
+MPRINT(EM_DIAGRAM):   R_ChurnNo= - P_ChurnNo;
+116020    +select(F_Churn);
+MPRINT(EM_DIAGRAM):   select(F_Churn);
+116021    +when('YES')R_ChurnYes= R_ChurnYes+1;
+MPRINT(EM_DIAGRAM):   when('YES')R_ChurnYes= R_ChurnYes+1;
+116022    +when('NO')R_ChurnNo= R_ChurnNo+1;
+MPRINT(EM_DIAGRAM):   when('NO')R_ChurnNo= R_ChurnNo+1;
+116023    +otherwise;
+MPRINT(EM_DIAGRAM):   otherwise;
+116024    +end;
+MPRINT(EM_DIAGRAM):   end;
+116025    +end;
+MPRINT(EM_DIAGRAM):   end;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(EM_DIAGRAM):   run;
+116026     run;
+
+NOTE: DATA STEP view saved on file EMWS1.LARS_TRAIN.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_TRAIN.VIEW used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.06 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.07 seconds
+      
+
+MPRINT(EM_DIAGRAM):   quit;
+116027     quit;
+116028     filename emflow;
+MPRINT(EM_DIAGRAM):   filename emflow;
+NOTE: Fileref EMFLOW has been deassigned.
+116029     filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):    filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * LARS: Scoring VALIDATE data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+116030     *------------------------------------------------------------*;
+116031     * LARS: Scoring VALIDATE data;
+116032     *------------------------------------------------------------*;
+116033     data EMWS1.LARS_VALIDATE
+116034     / view=EMWS1.LARS_VALIDATE
+116035     ;
+MPRINT(EM_DIAGRAM):   data EMWS1.LARS_VALIDATE / view=EMWS1.LARS_VALIDATE ;
+116036     set EMWS1.Impt_VALIDATE
+116037     ;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_VALIDATE ;
+116038     %inc emflow;
+NOTE: %INCLUDE (level 1) file EMFLOW is file C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\EMFLOWSCORE.sas.
+116039    +
+116040    +/*-------------------------------------------------*/
+116041    +/*LARs Score Code*/
+116042    +/*-------------------------------------------------*/
+116043    +
+116044    +length _warn_ $ 4;
+MPRINT(EM_DIAGRAM):   length _warn_ $ 4;
+116045    +label _warn_ = "Warnings";
+MPRINT(EM_DIAGRAM):   label _warn_ = "Warnings";
+116046    +length _lars_uname $32;
+MPRINT(EM_DIAGRAM):   length _lars_uname $32;
+116047    +DROP _lars_uname _P;
+MPRINT(EM_DIAGRAM):   DROP _lars_uname _P;
+116048    +_P = 0 ;
+MPRINT(EM_DIAGRAM):   _P = 0 ;
+116049    +_lars_uname = put(CONTRACT ,$14. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(CONTRACT ,$14. );
+116050    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116051    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116052    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116053    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116054    +end;
+MPRINT(EM_DIAGRAM):   end;
+116055    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116056    +if _lars_uname = "MONTH-TO-MONTH"  then
+116057    +_P = _P + 0.0640710351 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "MONTH-TO-MONTH" then _P = _P + 0.0640710351 ;
+116058    +else if _lars_uname ="ONE YEAR"  then
+116059    +_P = _P - 0.021964065 ;
+MPRINT(EM_DIAGRAM):   else if _lars_uname ="ONE YEAR" then _P = _P - 0.021964065 ;
+116060    +_lars_uname = put(DEPENDENTS ,$3. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(DEPENDENTS ,$3. );
+116061    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116062    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116063    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116064    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116065    +end;
+MPRINT(EM_DIAGRAM):   end;
+116066    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116067    +if _lars_uname = "NO"  then
+116068    +_P = _P + 0.0104010369 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0104010369 ;
+116069    +_lars_uname = put(DEVICEPROTECTION ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(DEVICEPROTECTION ,$19. );
+116070    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116071    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116072    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116073    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116074    +end;
+MPRINT(EM_DIAGRAM):   end;
+116075    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116076    +if _lars_uname = "NO"  then
+116077    +_P = _P + 0.0143541113 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0143541113 ;
+116078    +if IMP_TOTALCHARGES  = . then do;
+MPRINT(EM_DIAGRAM):   if IMP_TOTALCHARGES = . then do;
+116079    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116080    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+116081    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116082    +end;
+MPRINT(EM_DIAGRAM):   end;
+116083    +_P = _P - 0.0000345095  * IMP_TOTALCHARGES ;
+MPRINT(EM_DIAGRAM):   _P = _P - 0.0000345095 * IMP_TOTALCHARGES ;
+116084    +_lars_uname = put(INTERNETSERVICE ,$11. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(INTERNETSERVICE ,$11. );
+116085    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116086    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116087    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116088    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116089    +end;
+MPRINT(EM_DIAGRAM):   end;
+116090    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116091    +if _lars_uname = "FIBER OPTIC"  then
+116092    +_P = _P + 0.1305626192 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "FIBER OPTIC" then _P = _P + 0.1305626192 ;
+116093    +if MONTHLYCHARGES  = . then do;
+MPRINT(EM_DIAGRAM):   if MONTHLYCHARGES = . then do;
+116094    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116095    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+116096    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116097    +end;
+MPRINT(EM_DIAGRAM):   end;
+116098    +_P = _P + 0.0014264946  * MONTHLYCHARGES ;
+MPRINT(EM_DIAGRAM):   _P = _P + 0.0014264946 * MONTHLYCHARGES ;
+116099    +_lars_uname = put(MULTIPLELINES ,$16. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(MULTIPLELINES ,$16. );
+116100    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116101    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116102    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116103    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116104    +end;
+MPRINT(EM_DIAGRAM):   end;
+116105    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116106    +if _lars_uname = "NO"  then
+116107    +_P = _P - 0.042799339 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.042799339 ;
+116108    +_lars_uname = put(ONLINEBACKUP ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(ONLINEBACKUP ,$19. );
+116109    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116110    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116111    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116112    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116113    +end;
+MPRINT(EM_DIAGRAM):   end;
+116114    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116115    +if _lars_uname = "NO"  then
+116116    +_P = _P + 0.0204068883 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0204068883 ;
+116117    +_lars_uname = put(ONLINESECURITY ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(ONLINESECURITY ,$19. );
+116118    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116119    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116120    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116121    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116122    +end;
+MPRINT(EM_DIAGRAM):   end;
+116123    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116124    +if _lars_uname = "NO"  then
+116125    +_P = _P + 0.0714131402 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0714131402 ;
+116126    +_lars_uname = put(PAPERLESSBILLING ,$3. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(PAPERLESSBILLING ,$3. );
+116127    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116128    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116129    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116130    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116131    +end;
+MPRINT(EM_DIAGRAM):   end;
+116132    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116133    +if _lars_uname = "NO"  then
+116134    +_P = _P - 0.0363201146 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0363201146 ;
+116135    +_lars_uname = put(PAYMENTMETHOD ,$25. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(PAYMENTMETHOD ,$25. );
+116136    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116137    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116138    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116139    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116140    +end;
+MPRINT(EM_DIAGRAM):   end;
+116141    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116142    +if _lars_uname = "ELECTRONIC CHECK"  then
+116143    +_P = _P + 0.0779033836 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "ELECTRONIC CHECK" then _P = _P + 0.0779033836 ;
+116144    +_lars_uname = put(SENIORCITIZEN ,BEST12.0 );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(SENIORCITIZEN ,BEST12.0 );
+116145    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116146    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116147    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116148    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116149    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116150    +end;
+MPRINT(EM_DIAGRAM):   end;
+116151    +if _lars_uname = "0"  then
+116152    +_P = _P - 0.0375737587 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "0" then _P = _P - 0.0375737587 ;
+116153    +_lars_uname = put(STREAMINGMOVIES ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(STREAMINGMOVIES ,$19. );
+116154    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116155    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116156    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116157    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116158    +end;
+MPRINT(EM_DIAGRAM):   end;
+116159    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116160    +if _lars_uname = "NO"  then
+116161    +_P = _P - 0.0156273261 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0156273261 ;
+116162    +_lars_uname = put(STREAMINGTV ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(STREAMINGTV ,$19. );
+116163    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116164    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116165    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116166    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116167    +end;
+MPRINT(EM_DIAGRAM):   end;
+116168    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116169    +if _lars_uname = "NO"  then
+116170    +_P = _P - 0.0162890419 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P - 0.0162890419 ;
+116171    +_lars_uname = put(TECHSUPPORT ,$19. );
+MPRINT(EM_DIAGRAM):   _lars_uname = put(TECHSUPPORT ,$19. );
+116172    +if _lars_uname = ' ' then do;
+MPRINT(EM_DIAGRAM):   if _lars_uname = ' ' then do;
+116173    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116174    +  _p = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _p = 0.2651653479;
+116175    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116176    +end;
+MPRINT(EM_DIAGRAM):   end;
+116177    +%DMNORMIP( _lars_uname );
+MPRINT(DMNORMIP):   call dmnorm(_lars_uname,
+MPRINT(DMNORLEN):  32
+MPRINT(DMNORMIP):  );
+MPRINT(EM_DIAGRAM):  ;
+116178    +if _lars_uname = "NO"  then
+116179    +_P = _P + 0.0548408732 ;
+MPRINT(EM_DIAGRAM):   if _lars_uname = "NO" then _P = _P + 0.0548408732 ;
+116180    +if TENURE  = . then do;
+MPRINT(EM_DIAGRAM):   if TENURE = . then do;
+116181    +substr(_warn_,1,1) = 'M';
+MPRINT(EM_DIAGRAM):   substr(_warn_,1,1) = 'M';
+116182    +  _P = 0.2651653479;
+MPRINT(EM_DIAGRAM):   _P = 0.2651653479;
+116183    +  goto foundmisLARS;
+MPRINT(EM_DIAGRAM):   goto foundmisLARS;
+116184    +end;
+MPRINT(EM_DIAGRAM):   end;
+116185    +_P = _P - 0.0022350517  * TENURE ;
+MPRINT(EM_DIAGRAM):   _P = _P - 0.0022350517 * TENURE ;
+116186    +_P = _P + 0.2030140584 ;
+MPRINT(EM_DIAGRAM):   _P = _P + 0.2030140584 ;
+116187    +if ((3.2366189607)+ (-6.759796586)*_P) > 15 then _P = 0;
+MPRINT(EM_DIAGRAM):   if ((3.2366189607)+ (-6.759796586)*_P) > 15 then _P = 0;
+116188    +else
+116189    +_P = 1/(1+exp((3.2366189607)+(-6.759796586)*_P)) ;
+MPRINT(EM_DIAGRAM):   else _P = 1/(1+exp((3.2366189607)+(-6.759796586)*_P)) ;
+116190    + foundmisLARS : ;
+MPRINT(EM_DIAGRAM):   foundmisLARS : ;
+116191    +
+116192    +P_ChurnYes = _P;
+MPRINT(EM_DIAGRAM):   P_ChurnYes = _P;
+116193    +label P_ChurnYes = 'Predicted: Churn=Yes';
+MPRINT(EM_DIAGRAM):   label P_ChurnYes = 'Predicted: Churn=Yes';
+116194    +P_ChurnNo = 1 - _P;
+MPRINT(EM_DIAGRAM):   P_ChurnNo = 1 - _P;
+116195    +label P_ChurnNo = 'Predicted: Churn=No';
+MPRINT(EM_DIAGRAM):   label P_ChurnNo = 'Predicted: Churn=No';
+116196    +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+116197    +*Computing Classification Vars: Churn;
+MPRINT(EM_DIAGRAM):   *Computing Classification Vars: Churn;
+116198    +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+116199    +length I_Churn $3;
+MPRINT(EM_DIAGRAM):   length I_Churn $3;
+116200    +label  I_Churn = 'Into: Churn';
+MPRINT(EM_DIAGRAM):   label I_Churn = 'Into: Churn';
+116201    +length _format200 $200;
+MPRINT(EM_DIAGRAM):   length _format200 $200;
+116202    +drop _format200;
+MPRINT(EM_DIAGRAM):   drop _format200;
+116203    +length F_Churn $3;
+MPRINT(EM_DIAGRAM):   length F_Churn $3;
+116204    +label  F_Churn = 'From: Churn';
+MPRINT(EM_DIAGRAM):   label F_Churn = 'From: Churn';
+116205    +_format200= PUT( Churn, $3. );
+MPRINT(EM_DIAGRAM):   _format200= PUT( Churn, $3. );
+116206    +F_Churn=dmnorm(_format200,32); ;
+MPRINT(EM_DIAGRAM):   F_Churn=dmnorm(_format200,32);
+MPRINT(EM_DIAGRAM):   ;
+116207    +_format200= ' ' ;
+MPRINT(EM_DIAGRAM):   _format200= ' ' ;
+116208    +length _p_ 8;
+MPRINT(EM_DIAGRAM):   length _p_ 8;
+116209    +_p_= 0 ;
+MPRINT(EM_DIAGRAM):   _p_= 0 ;
+116210    +drop _p_ ;
+MPRINT(EM_DIAGRAM):   drop _p_ ;
+116211    +if P_ChurnYes - _p_ > 1E-8 then do ;
+MPRINT(EM_DIAGRAM):   if P_ChurnYes - _p_ > 1E-8 then do ;
+116212    +   _p_= P_ChurnYes ;
+MPRINT(EM_DIAGRAM):   _p_= P_ChurnYes ;
+116213    +   _format200='YES';
+MPRINT(EM_DIAGRAM):   _format200='YES';
+116214    +end;
+MPRINT(EM_DIAGRAM):   end;
+116215    +if P_ChurnNo - _p_ > 1E-8 then do ;
+MPRINT(EM_DIAGRAM):   if P_ChurnNo - _p_ > 1E-8 then do ;
+116216    +   _p_= P_ChurnNo ;
+MPRINT(EM_DIAGRAM):   _p_= P_ChurnNo ;
+116217    +   _format200='NO';
+MPRINT(EM_DIAGRAM):   _format200='NO';
+116218    +end;
+MPRINT(EM_DIAGRAM):   end;
+116219    +I_Churn=dmnorm(_format200,32); ;
+MPRINT(EM_DIAGRAM):   I_Churn=dmnorm(_format200,32);
+MPRINT(EM_DIAGRAM):   ;
+116220    +length U_Churn $3;
+MPRINT(EM_DIAGRAM):   length U_Churn $3;
+116221    +label U_Churn = 'Unnormalized Into: Churn';
+MPRINT(EM_DIAGRAM):   label U_Churn = 'Unnormalized Into: Churn';
+116222    +format U_Churn $3.;
+MPRINT(EM_DIAGRAM):   format U_Churn $3.;
+116223    +if I_Churn='YES' then
+116224    +U_Churn='YES';
+MPRINT(EM_DIAGRAM):   if I_Churn='YES' then U_Churn='YES';
+116225    +if I_Churn='NO' then
+116226    +U_Churn='NO';
+MPRINT(EM_DIAGRAM):   if I_Churn='NO' then U_Churn='NO';
+116227    +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+116228    +*Computing Residual Vars: Churn;
+MPRINT(EM_DIAGRAM):   *Computing Residual Vars: Churn;
+116229    +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+116230    +Length R_ChurnYes 8;
+MPRINT(EM_DIAGRAM):   Length R_ChurnYes 8;
+116231    +Label R_ChurnYes='Residual: Churn=Yes';
+MPRINT(EM_DIAGRAM):   Label R_ChurnYes= 'Residual: Churn=Yes';
+116232    +Length R_ChurnNo 8;
+MPRINT(EM_DIAGRAM):   Length R_ChurnNo 8;
+116233    +Label R_ChurnNo='Residual: Churn=No';
+MPRINT(EM_DIAGRAM):   Label R_ChurnNo= 'Residual: Churn=No';
+116234    +if
+116235    + F_Churn ne 'YES'
+116236    +and F_Churn ne 'NO'
+116237    + then do;
+MPRINT(EM_DIAGRAM):   if F_Churn ne 'YES' and F_Churn ne 'NO' then do;
+116238    +R_ChurnYes=.;
+MPRINT(EM_DIAGRAM):   R_ChurnYes=.;
+116239    +R_ChurnNo=.;
+MPRINT(EM_DIAGRAM):   R_ChurnNo=.;
+116240    +end;
+MPRINT(EM_DIAGRAM):   end;
+116241    +else do;
+MPRINT(EM_DIAGRAM):   else do;
+116242    +R_ChurnYes= - P_ChurnYes;
+MPRINT(EM_DIAGRAM):   R_ChurnYes= - P_ChurnYes;
+116243    +R_ChurnNo= - P_ChurnNo;
+MPRINT(EM_DIAGRAM):   R_ChurnNo= - P_ChurnNo;
+116244    +select(F_Churn);
+MPRINT(EM_DIAGRAM):   select(F_Churn);
+116245    +when('YES')R_ChurnYes= R_ChurnYes+1;
+MPRINT(EM_DIAGRAM):   when('YES')R_ChurnYes= R_ChurnYes+1;
+116246    +when('NO')R_ChurnNo= R_ChurnNo+1;
+MPRINT(EM_DIAGRAM):   when('NO')R_ChurnNo= R_ChurnNo+1;
+116247    +otherwise;
+MPRINT(EM_DIAGRAM):   otherwise;
+116248    +end;
+MPRINT(EM_DIAGRAM):   end;
+116249    +end;
+MPRINT(EM_DIAGRAM):   end;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(EM_DIAGRAM):   run;
+116250     run;
+
+NOTE: DATA STEP view saved on file EMWS1.LARS_VALIDATE.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_VALIDATE.VIEW used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.07 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.19 seconds
+      cpu time            0.12 seconds
+      
+
+MPRINT(EM_DIAGRAM):   quit;
+116251     quit;
+116252     filename emflow;
+MPRINT(EM_DIAGRAM):   filename emflow;
+NOTE: Fileref EMFLOW has been deassigned.
+NOTE: View EMWS1.LARS_TRAIN.VIEW used (Total process time):
+      real time           0.12 seconds
+      cpu time            0.09 seconds
+      
+MPRINT(EM_DIAGRAM):    
+MPRINT(CALFITSTATSNOMINAL):   data _tmpTrainFitTable(keep=_TARGET_ _ASE_ _DIV_ _MAX_ _NOBS_ _RASE_ _SSE_ _DISF_ _MISC_ _WRONG_ rename=(_TARGET_=TARGET));
+MPRINT(CALFITSTATSNOMINAL):   set EMWS1.LARS_TRAIN end=eof;
+MPRINT(CALFITSTATSNOMINAL):   length _TARGET_ $32;
+MPRINT(CALFITSTATSNOMINAL):   length _ASE_ _DIV_ _MAX_ _NOBS_ _RASE_ _SSE_ _DISF_ _MISC_ _WRONG_ 8;
+MPRINT(CALFITSTATSNOMINAL):   label _TARGET_ = "Train: Target Variable" _NOBS_= "Train: Sum of Frequencies" _SSE_= "Train: Sum of Squared Errors" _MAX_= "Train: Maximum Absolute Error" _DIV_ = "Train: Divisor for ASE" _WRONG_= "Train: Number of Wrong 
+Classifications" _DISF_= "Train: Frequency of Classified Cases" _MISC_= "Train: Misclassification Rate" _ASE_ = "Train: Average Squared Error" _RASE_ = "Train: Root Average Squared Error";
+MPRINT(CALFITSTATSNOMINAL):   retain _TARGET_ _WRONG_ _DIV_ _MAX_ _SSE_ _DISF_ _MISC_ _ASE_ _RASE_ ;
+MPRINT(CALFITSTATSNOMINAL):   if R_ChurnYes ne . then do;
+MPRINT(CALFITSTATSNOMINAL):   _SSE_ +(R_ChurnYes)*(R_ChurnYes);
+MPRINT(CALFITSTATSNOMINAL):   _DIV_ +1;
+MPRINT(CALFITSTATSNOMINAL):   _MAX_ =max(_MAX_ ,abs(R_ChurnYes));
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if R_ChurnNo ne . then do;
+MPRINT(CALFITSTATSNOMINAL):   _SSE_ +(R_ChurnNo)*(R_ChurnNo);
+MPRINT(CALFITSTATSNOMINAL):   _DIV_ +1;
+MPRINT(CALFITSTATSNOMINAL):   _MAX_ =max(_MAX_ ,abs(R_ChurnNo));
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if trim(F_Churn) ^in("", ".") then do;
+MPRINT(CALFITSTATSNOMINAL):   _DISF_+ 1;
+MPRINT(CALFITSTATSNOMINAL):   _WRONG_+(F_Churn ne I_Churn);
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if eof then do;
+MPRINT(CALFITSTATSNOMINAL):   _TARGET_ = "Churn";
+MPRINT(CALFITSTATSNOMINAL):   _MAX = 0;
+MPRINT(CALFITSTATSNOMINAL):   if _DISF_ ne 0 then do;
+MPRINT(CALFITSTATSNOMINAL):   _MISC_=_WRONG_/_DISF_;
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   _NOBS_ = _DIV_/2;
+MPRINT(CALFITSTATSNOMINAL):   _ASE_=_SSE_/_DIV_;
+MPRINT(CALFITSTATSNOMINAL):   _RASE_=sqrt(_ASE_);
+MPRINT(CALFITSTATSNOMINAL):   output;
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   run;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   data WORK.OUTFITDATA;
+MPRINT(EM_DIAGRAM):   set _tmpTrainFitTable;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   
+MPRINT(CALFITSTATSNOMINAL):   data _tmpValidFitTable(keep=_TARGET_ _ASE_ _DIV_ _MAX_ _NOBS_ _RASE_ _SSE_ _DISF_ _MISC_ _WRONG_ rename=(_TARGET_=TARGET));
+MPRINT(CALFITSTATSNOMINAL):   set EMWS1.LARS_VALIDATE end=eof;
+MPRINT(CALFITSTATSNOMINAL):   length _TARGET_ $32;
+MPRINT(CALFITSTATSNOMINAL):   length _ASE_ _DIV_ _MAX_ _NOBS_ _RASE_ _SSE_ _DISF_ _MISC_ _WRONG_ 8;
+MPRINT(CALFITSTATSNOMINAL):   label _TARGET_ = "Valid: Target Variable" _NOBS_= "Valid: Sum of Frequencies" _SSE_= "Valid: Sum of Squared Errors" _MAX_= "Valid: Maximum Absolute Error" _DIV_ = "Valid: Divisor for ASE" _WRONG_= "Valid: Number of Wrong 
+Classifications" _DISF_= "Valid: Frequency of Classified Cases" _MISC_= "Valid: Misclassification Rate" _ASE_ = "Valid: Average Squared Error" _RASE_ = "Valid: Root Average Squared Error";
+MPRINT(CALFITSTATSNOMINAL):   retain _TARGET_ _WRONG_ _DIV_ _MAX_ _SSE_ _DISF_ _MISC_ _ASE_ _RASE_ ;
+MPRINT(CALFITSTATSNOMINAL):   if R_ChurnYes ne . then do;
+MPRINT(CALFITSTATSNOMINAL):   _SSE_ +(R_ChurnYes)*(R_ChurnYes);
+MPRINT(CALFITSTATSNOMINAL):   _DIV_ +1;
+MPRINT(CALFITSTATSNOMINAL):   _MAX_ =max(_MAX_ ,abs(R_ChurnYes));
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if R_ChurnNo ne . then do;
+MPRINT(CALFITSTATSNOMINAL):   _SSE_ +(R_ChurnNo)*(R_ChurnNo);
+MPRINT(CALFITSTATSNOMINAL):   _DIV_ +1;
+MPRINT(CALFITSTATSNOMINAL):   _MAX_ =max(_MAX_ ,abs(R_ChurnNo));
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if trim(F_Churn) ^in("", ".") then do;
+MPRINT(CALFITSTATSNOMINAL):   _DISF_+ 1;
+MPRINT(CALFITSTATSNOMINAL):   _WRONG_+(F_Churn ne I_Churn);
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if eof then do;
+MPRINT(CALFITSTATSNOMINAL):   _TARGET_ = "Churn";
+MPRINT(CALFITSTATSNOMINAL):   _MAX = 0;
+MPRINT(CALFITSTATSNOMINAL):   if _DISF_ ne 0 then do;
+MPRINT(CALFITSTATSNOMINAL):   _MISC_=_WRONG_/_DISF_;
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   _NOBS_ = _DIV_/2;
+MPRINT(CALFITSTATSNOMINAL):   _ASE_=_SSE_/_DIV_;
+MPRINT(CALFITSTATSNOMINAL):   _RASE_=sqrt(_ASE_);
+MPRINT(CALFITSTATSNOMINAL):   output;
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   run;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   data _tmpdata_(DROP= TARGET);
+MPRINT(EM_DIAGRAM):   set _tmpValidFitTable;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    data _tmpdata_;
+MPRINT(EM_DIAGRAM):   set _tmpdata_;
+MPRINT(EM_DIAGRAM):   rename _ASE_=_VASE_;
+MPRINT(EM_DIAGRAM):   rename _DIV_=_VDIV_;
+MPRINT(EM_DIAGRAM):   rename _MAX_=_VMAX_;
+MPRINT(EM_DIAGRAM):   rename _NOBS_=_VNOBS_;
+MPRINT(EM_DIAGRAM):   rename _RASE_=_VRASE_;
+MPRINT(EM_DIAGRAM):   rename _SSE_=_VSSE_;
+MPRINT(EM_DIAGRAM):   rename _DISF_=_VDISF_;
+MPRINT(EM_DIAGRAM):   rename _MISC_=_VMISC_;
+MPRINT(EM_DIAGRAM):   rename _WRONG_=_VWRONG_;
+MPRINT(EM_DIAGRAM):   data WORK.OUTFITDATA;
+MPRINT(EM_DIAGRAM):   merge WORK.OUTFITDATA _tmpdata_;
+MPRINT(EM_DIAGRAM):   run;
+116313     proc append base=EMWS1.LARS_EMOUTFIT data=WORK.OUTFITDATA force;
+MPRINT(EM_DIAGRAM):    proc append base=EMWS1.LARS_EMOUTFIT data=WORK.OUTFITDATA force;
+116314     run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: Appending WORK.OUTFITDATA to EMWS1.LARS_EMOUTFIT.
+NOTE: BASE data set does not exist. DATA file is being copied to BASE file.
+NOTE: There were 1 observations read from the data set WORK.OUTFITDATA.
+NOTE: The data set EMWS1.LARS_EMOUTFIT has 1 observations and 19 variables.
+NOTE: PROCEDURE APPEND used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+116315     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+116316     * LARS: Computing metadata for TRAIN data;
+MPRINT(EM_DIAGRAM):   * LARS: Computing metadata for TRAIN data;
+116317     *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+
+NOTE: View EMWS1.LARS_TRAIN.VIEW used (Total process time):
+      real time           0.17 seconds
+      cpu time            0.15 seconds
+      
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * &nodeid: Computing Metadata for TRAIN data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   filename _delta "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\LARS\CDELTA_TRAIN.sas";
+MPRINT(EMADVISECOLUMNS):   proc display c=sashelp.emmeta.advisecolumns.scl;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    options validvarname=any;
+MPRINT(EMADVISECOLUMNS):   proc contents data=EMWS1.LARS_TRAIN out=_tempAdvisor noprint;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   options validvarname=V7;
+MPRINT(EMADVISECOLUMNS):    data _null_;
+MPRINT(EMADVISECOLUMNS):   dsid = open('EMWS1.LARS_TRAIN');
+MPRINT(EMADVISECOLUMNS):   call symput('_dsidTable', strip(put(dsid, best.)));
+MPRINT(EMADVISECOLUMNS):   if dsid then do;
+MPRINT(EMADVISECOLUMNS):   call symput('_engineTable', attrc(dsid, 'ENGINE'));
+MPRINT(EMADVISECOLUMNS):   dsid = close(dsid);
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    proc contents data=EMWS1.LARS_TRAIN out=WORK.M1DOCX39 noprint;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M1DOCX39;
+MPRINT(EMADVISECOLUMNS):   length NAME $ 64 TYPE $ 1 LABEL $ 200 FORMAT $ 36 INFORMAT $36 INDEX $ 1 INDEXTYPE $ 9;
+MPRINT(EMADVISECOLUMNS):   label NAME =;
+MPRINT(EMADVISECOLUMNS):   set WORK.M1DOCX39(keep=name type length label format formatl formatd informat informl informd idxusage rename=(type=itype));
+MPRINT(EMADVISECOLUMNS):   if itype = 1 then type = 'N';
+MPRINT(EMADVISECOLUMNS):   else type = 'C';
+MPRINT(EMADVISECOLUMNS):   if formatl > 0 then do;
+MPRINT(EMADVISECOLUMNS):   if format ne '' then do;
+MPRINT(EMADVISECOLUMNS):   if type='N' then format = strip(format)!!strip(put(formatl, best12.))!!'.'!!strip(put(formatd, best12.));
+MPRINT(EMADVISECOLUMNS):   else format = strip(format)!!strip(put(formatl, best12.))!!'.';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else format = strip(put(formatl, best12.))!!'.'!!strip(put(formatd, best12.));
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if format ne '' then format = strip(format)!!'.';
+MPRINT(EMADVISECOLUMNS):   if informl > 0 then do;
+MPRINT(EMADVISECOLUMNS):   if informat ne ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if type='N' then informat = strip(informat)!!strip(put(informl, best12.))!!'.'!!strip(put(informd, best12.));
+MPRINT(EMADVISECOLUMNS):   else informat = strip(informat)!!strip(put(informl, best12.))!!'.';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else informat = strip(put(informl, best12.))!!'.'!!strip(put(informd, best12.));
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if informat ne '' then informat = strip(informat)!!'.';
+MPRINT(EMADVISECOLUMNS):   if idxusage = 'NONE' then index ="N";
+MPRINT(EMADVISECOLUMNS):   else index = "Y";
+MPRINT(EMADVISECOLUMNS):   indextype = idxusage;
+MPRINT(EMADVISECOLUMNS):   drop idxusage itype formatl formatd informl informd;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M1DOCX39;
+MPRINT(EMADVISECOLUMNS):   length UNAME $64;
+MPRINT(EMADVISECOLUMNS):   set WORK.M1DOCX39;
+MPRINT(EMADVISECOLUMNS):   UNAME = upcase(NAME);
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    proc sort data=WORK.M10C3_B1 NOTHREADS;
+MPRINT(EMADVISECOLUMNS):   by UNAME;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M10C3_B1;
+MPRINT(EMADVISECOLUMNS):   drop UNAME;
+MPRINT(EMADVISECOLUMNS):   set WORK.M10C3_B1;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M1NT1792(keep=NAME ATTR);
+MPRINT(EMADVISECOLUMNS):   length ATTR $ 20;
+MPRINT(EMADVISECOLUMNS):   set WORK.M10C3_B1;
+MPRINT(EMADVISECOLUMNS):   if level ne "INTERVAL" then do;
+MPRINT(EMADVISECOLUMNS):   if order = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'ORDER';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if format ne ' ' and formattype = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'FORMATTYPE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'ROLE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if level = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'LEVEL';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if type = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'TYPE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if index = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'INDEX';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if report = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'REPORT';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   proc sort NOTHREADS;
+MPRINT(EMADVISECOLUMNS):   by attr;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M10C3_B1;
+MPRINT(EMADVISECOLUMNS):   length NAME $64 ROLE $ 32 LEVEL $ 10 ORDER $ 8 CREATOR $32 FORMATTYPE $ 10 FAMILY $ 10 LOWERLIMIT 8 UPPERLIMIT 8 REPORT $1 DISTRIBUTION $ 20 COMMENT $64;
+MPRINT(EMADVISECOLUMNS):   length levelAssigned 8 roleAssigned 8 PRICE 8;
+MPRINT(EMADVISECOLUMNS):   set WORK.M10C3_B1;
+MPRINT(EMADVISECOLUMNS):   if formattype = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if format ne ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if type = 'N' then do;
+MPRINT(EMADVISECOLUMNS):   pos = indexc(format,'.1234567890');
+MPRINT(EMADVISECOLUMNS):   if pos > 1 then tempfmt = substr(format,1, pos-1);
+MPRINT(EMADVISECOLUMNS):   else tempfmt = ' ';
+MPRINT(EMADVISECOLUMNS):   flen = length(tempfmt);
+MPRINT(EMADVISECOLUMNS):   select;
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("DATE" "DAY" "DDMMYY" "DOWNAME" "JULDAY" "JULIAN" "MMDDYY" "MMDDYYD" "MMDDYYC" "MMDDYYN" "MMDDYYP" "MMDDYYS" "MONNAME" "MONTH" "MONYY" "NENGO" "QTR" "QTRR" "WEEKDATE" "WEEKDATX" "WEEKDAY" "WORDDATE" "WORDDATX" 
+"YEAR" "YYMMDD" "YYMON" "YYMMDDC" "YYMMDDD" "YYMMDDN" "YYMMDDP" "YYMMDDS" "EURDFDE" "NJDATE" "NLDATE" "EURDFDD" "EURDFDWN" "EURDFMN" "EURDFMY" "EURDFWK" "EURDFWKX" "EURDFWDX" "EURDFDN" "EURDFDE" )) formattype = 'DATE';
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("DATETIME" "EURDFDT" "TOD" )) formattype = "DATETIME";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("HHMM" "HOUR" "MMSS" "TIME" "TIMEAMPM" )) formattype = "TIME";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("COMMA" "COMMAX" "DOLLAR" "DOLLARX" "E" "FRACT" "NEGPAREN" "PERCENT")) formattype="QUANTITY";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("BINARY" "HEX" "IB" "OCTAL" "PD" "PIB" "PK" "RB" "SSN" "Z" "ZD")) formattype = "CODING";
+MPRINT(EMADVISECOLUMNS):   otherwise do;
+MPRINT(EMADVISECOLUMNS):   formattype = "USER";
+MPRINT(EMADVISECOLUMNS):   if compress(tempfmt, '0123456789.', '') = '' then formattype='NUM';
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 6)='NLDATE' then formattype = "DATE";
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 6)='NLDATM' then formattype = "DATETIME";
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 4)='NLTIM' then formattype = "TIME";
+MPRINT(EMADVISECOLUMNS):   else if flen >= 4 then do;
+MPRINT(EMADVISECOLUMNS):   str = substr(tempfmt,1,4);
+MPRINT(EMADVISECOLUMNS):   if str in ("MMYY" "YYMM" "YYQR") then formattype ="DATE";
+MPRINT(EMADVISECOLUMNS):   else if str = "S370" then formattype = "CODING";
+MPRINT(EMADVISECOLUMNS):   else if str = "BEST" then formattype = "NUM";
+MPRINT(EMADVISECOLUMNS):   drop str;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if flen >=3 and substr(tempfmt,1,3) = "YYQ" then formatType = "DATE";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   drop flen tempfmt pos;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   formatType = "CATEGORY";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if formatType = "NUM" then do;
+MPRINT(EMADVISECOLUMNS):   if index = "Y" then formatType = "DISCRETE";
+MPRINT(EMADVISECOLUMNS):   else formatType = "QUANTITY";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if level = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if formatType in ("CATEGORY", "CODING", "ID") or type = "C" then level = "NOMINAL";
+MPRINT(EMADVISECOLUMNS):   else level = "INTERVAL";
+MPRINT(EMADVISECOLUMNS):   levelAssigned = 1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else level = upcase(level);
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   length name_prefix $8 _uname $64;
+MPRINT(EMADVISECOLUMNS):   drop name_prefix _uname _freqflag;
+MPRINT(EMADVISECOLUMNS):   retain _freqflag;
+MPRINT(EMADVISECOLUMNS):   if LENGTH> 80 then ROLE = 'TEXT';
+MPRINT(EMADVISECOLUMNS):   _uname = upcase(NAME);
+MPRINT(EMADVISECOLUMNS):   select(_uname);
+MPRINT(EMADVISECOLUMNS):   when('_PARTIND_') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'ID';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('_WARN_') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_SEGMENT') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('_NODE_') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('EM_CLASSTARGET') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_VALUETARGET') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_PREDICTION') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_PROBABILITY') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_EVENTPROBABILITY') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_CLASSIFICATION') ROLE = 'CLASSIFICATION';
+MPRINT(EMADVISECOLUMNS):   when('EM_DECISION') ROLE = 'DECISION';
+MPRINT(EMADVISECOLUMNS):   when('EM_PROFIT') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_LOSS') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_ROI') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('URI') ROLE = 'URL';
+MPRINT(EMADVISECOLUMNS):   when('FILTERED') ROLE = 'TEXTLOC';
+MPRINT(EMADVISECOLUMNS):   otherwise do;
+MPRINT(EMADVISECOLUMNS):   if upcase(NAME) =: 'ZIP' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'REJECTED';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   COMMENT = 'Rejected by: Exceed the maximum class level of %s';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if upcase(NAME) in('FREQ', 'FREQUENCY') then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'FREQ';
+MPRINT(EMADVISECOLUMNS):   if TYPE = 'C' then ROLE = 'INPUT';
+MPRINT(EMADVISECOLUMNS):   else if _freqflag =1 then ROLE='REJECTED';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   name_prefix = scan(_uname, 1, '_');
+MPRINT(EMADVISECOLUMNS):   if scan(_uname, 2, '_') = '' then name_prefix='';
+MPRINT(EMADVISECOLUMNS):   if name_prefix in('F', 'I', 'U') then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'CLASSIFICATION';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('Q') then ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('P', 'V') then ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('R', 'RS', 'RT', 'RD', 'RDS', 'RDT', 'RA', 'RAS', 'RAT') then ROLE = 'RESIDUAL';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix ='D' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'DECISION';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix ='B' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('EP', 'BP', 'CP', 'EL', 'CL', 'BL', 'ROI', 'IC') then ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   array _ROLE_ (19) $32 _TEMPORARY_ ('ASSESS','CLASSIFICATION','CENSOR', 'COST', 'CROSSID', 'DECISION', 'ID','INPUT', 'LABEL', 'MISSING','PREDICT','REFERRER','REJECTED', 'RESIDUAL','SEGMENT', 'SEQUENCE','TARGET', 'TEXT', 'TIMEID');
+MPRINT(EMADVISECOLUMNS):   drop _found_ i;
+MPRINT(EMADVISECOLUMNS):   _found_=0;
+MPRINT(EMADVISECOLUMNS):   do i=1 to 19 until(_found_=1);
+MPRINT(EMADVISECOLUMNS):   if index(_uname, trim(_ROLE_{i}))=1 then do;
+MPRINT(EMADVISECOLUMNS):   ROLE=_ROLE_{i};
+MPRINT(EMADVISECOLUMNS):   if ROLE = 'ID' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'SEGMENT' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'TIMEID' and TYPE='N' then LEVEL = 'INTERVAL';
+MPRINT(EMADVISECOLUMNS):   _found_=1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if length(_uname)>2 then do;
+MPRINT(EMADVISECOLUMNS):   if substr(reverse(trim(_uname)), 1, 3) = 'DI_' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'ID';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if ROLE='FREQ' then _freqflag=1;
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'CLASSIFICATION' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   if symexist('RATEMKG_ROLE') then do;
+MPRINT(EMADVISECOLUMNS):   if upcase(symget('RATEMKG_ROLE')) in('Y', 'YES') then do;
+MPRINT(EMADVISECOLUMNS):   if _uname =: 'POLICY' then ROLE = 'POLICYID';
+MPRINT(EMADVISECOLUMNS):   else if _uname in ('PARTITION', '_PARTIND_') then ROLE = 'PARTITION';
+MPRINT(EMADVISECOLUMNS):   else if type = 'N' then do;
+MPRINT(EMADVISECOLUMNS):   if _uname = 'EXPOSURE' then ROLE = 'EXPOSURE';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'YEAR' then ROLE = 'YEAR';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'WEIGHT' then ROLE = 'WEIGHT';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'OFFSET' then ROLE = 'OFFSET';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if formattype in('DATE', 'DATETIME', 'TIME') then role = 'TIMEID';
+MPRINT(EMADVISECOLUMNS):   else role = 'INPUT';
+MPRINT(EMADVISECOLUMNS):   roleAssigned = 1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else role = upcase(role);
+MPRINT(EMADVISECOLUMNS):   if REPORT = '' then REPORT = 'N';
+MPRINT(EMADVISECOLUMNS):   if symexist('dmwb_product') then do;
+MPRINT(EMADVISECOLUMNS):   if upcase(symget('dmwb_product')) = 'FACTORYMINER_DATASOURCE' then do;
+MPRINT(EMADVISECOLUMNS):   if ROLE ^in('INPUT', 'TARGET', 'REJECTED', 'SEGMENT', 'FREQ', 'ID', 'KEY') then ROLE='REJECTED';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M10C3_B1;
+MPRINT(EMADVISECOLUMNS):   set WORK.M10C3_B1;
+MPRINT(EMADVISECOLUMNS):   label NAME = "Variable Name" TYPE = "Type" ROLE = "Role" LEVEL= "Measurement Level" ORDER= "Order" CREATOR= "Creator" FORMATTYPE= "Format Type" FAMILY= "Family" DISTRIBUTION= "Distribution" PRICE= "Price" LOWERLIMIT= "Lower 
+limit" UPPERLIMIT= "Upper Limit" REPORT= "Report" COMMENT= "Comment" INDEX= "Index" INDEXTYPE= "IndexType" LABEL= "Label" LENGTH= "Length";
+MPRINT(EMADVISECOLUMNS):   drop levelAssigned roleAssigned;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   proc sort data=WORK.COLUMNMETA;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * &nodeid: Merge incoming metadata;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   proc contents data=EMWS1.Impt_TRAIN noprint out=_temp2(keep=NAME);
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   proc sort data=_temp2;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   proc sort data=EMWS1.Impt_CMeta_TRAIN out=_temp;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data EMWS1.LARS_CMeta_TRAIN;
+MPRINT(EM_DIAGRAM):   merge WORK.COLUMNMETA(in=_a) _temp2(in=_b) _temp(drop=FORMAT INFORMAT LENGTH INDEX INDEXTYPE in=_c) end=_eof_;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   if (^_a and _b) or (^_c and _a and _b) then delete;
+MPRINT(EM_DIAGRAM):   if ^_b then CREATOR = "LARS";
+MPRINT(EM_DIAGRAM):   length model $200;
+MPRINT(EM_DIAGRAM):   label MODEL = "Model Node";
+MPRINT(EM_DIAGRAM):   select(upcase(name));
+MPRINT(EM_DIAGRAM):   when("CHURN") model = "LARS";
+MPRINT(EM_DIAGRAM):   when('');
+MPRINT(EM_DIAGRAM):   otherwise;
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * LARS: Apply Delta Code;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   if upcase(trim(NAME)) = 'PARTNER' then ROLE='REJECTED';
+MPRINT(EM_DIAGRAM):   else if upcase(trim(NAME)) = 'PHONESERVICE' then ROLE='REJECTED';
+MPRINT(EM_DIAGRAM):   else if upcase(trim(NAME)) = 'GENDER' then ROLE='REJECTED';
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   filename _delta;
+116667     data EMWS1.LARS_EMINFO;
+MPRINT(EM_DIAGRAM):    data EMWS1.LARS_EMINFO;
+116668     length TARGET KEY $32 DATA $43;
+MPRINT(EM_DIAGRAM):   length TARGET KEY $32 DATA $43;
+116669     input TARGET KEY DATA $;
+MPRINT(EM_DIAGRAM):   input TARGET KEY DATA $;
+116670     cards;
+MPRINT(EM_DIAGRAM):   cards;
+
+NOTE: The data set EMWS1.LARS_EMINFO has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(EM_DIAGRAM):   run;
+116674     run;
+116675     proc sort data = EMWS1.LARS_EMINFO NOTHREADS;
+MPRINT(EM_DIAGRAM):   proc sort data = EMWS1.LARS_EMINFO NOTHREADS;
+116676     by TARGET KEY;
+MPRINT(EM_DIAGRAM):   by TARGET KEY;
+116677     run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 3 observations read from the data set EMWS1.LARS_EMINFO.
+NOTE: The data set EMWS1.LARS_EMINFO has 3 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.03 seconds
+      
+
+NOTE: View EMWS1.LARS_TRAIN.VIEW used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.14 seconds
+      
+NOTE: View EMWS1.LARS_VALIDATE.VIEW used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.15 seconds
+      
+MPRINT(EM_DIAGRAM):    proc printto;
+MPRINT(EM_DIAGRAM):   run;

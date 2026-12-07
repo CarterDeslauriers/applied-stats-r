@@ -1,0 +1,4006 @@
+MPRINT(EM_DIAGRAM):    data _null_;
+MPRINT(EM_DIAGRAM):   call symput('NLDATE', strip(put(date(), NLDATE.)));
+MPRINT(EM_DIAGRAM):   call symput('NLTIME', strip(put(datetime(), NLTIME.)));
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data _null_;
+MPRINT(EM_DIAGRAM):   nldate= sasmsg("sashelp.dmine", "log_date_note", 'N', "November 30, 2026" );
+MPRINT(EM_DIAGRAM):   nltime= sasmsg("sashelp.dmine", "log_time_note", 'N', "18:07:01" );
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   put "* Score Log";
+MPRINT(EM_DIAGRAM):   put nldate;
+MPRINT(EM_DIAGRAM):   put nltime;
+MPRINT(EM_DIAGRAM):   put "*------------------------------------------------------------*";
+MPRINT(EM_DIAGRAM):   run;
+*------------------------------------------------------------*
+* Score Log
+Date:                November 30, 2026
+Time:                18:07:01
+*------------------------------------------------------------*
+MPRINT(EM_DIAGRAM):    filename O2J6EKN5 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMSCORE.out" encoding="UTF-8" NOBOM;
+MPRINT(EM_DIAGRAM):   proc printto print=O2J6EKN5 new;
+MPRINT(EM_DIAGRAM):   run;
+62536      %let EMEXCEPTIONSTRING=;
+62537      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+62538      * SCORE: HPNNA;
+MPRINT(EM_DIAGRAM):   * SCORE: HPNNA;
+62539      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+62540      %let EM_ACTION = SCORE;
+62541      %let syscc = 0;
+62542      %macro main;
+62543      
+62544         %if %upcase(&EM_ACTION) = CREATE %then %do;
+62545             filename temp catalog 'sashelp.hpdm.hpdmneural_create.source';
+62546             %include temp;
+62547             filename temp;
+62548             %hpdm_Neural_create;
+62549         %end;
+62550         %else
+62551         %if %upcase(&EM_ACTION) = TRAIN %then %do;
+62552             filename temp catalog 'sashelp.hpdm.hpdmneural_train.source';
+62553             %include temp;
+62554             filename temp;
+62555             %hpdm_Neural_train;
+62556         %end;
+62557         %else
+62558         %if %upcase(&EM_ACTION) = REPORT %then %do;
+62559             filename temp catalog 'sashelp.hpdm.hpdmneural_report.source';
+62560             %include temp;
+62561             filename temp;
+62562             %hpdm_Neural_report;
+62563         %end;
+62564         %else
+62565            %if %upcase(&EM_ACTION) = OPENTABLE  %then %do;
+62566                 filename temp catalog 'sashelp.hpdm.hpdmneural_actions.source';
+62567                 %include temp;
+62568                 filename temp;
+62569                 %hpdm_Neural_OpenTable;
+62570         %end;
+62571         %else
+62572         %if %upcase(&EM_ACTION) = CLOSETABLE  %then %do;
+62573                filename temp catalog 'sashelp.hpdm.hpdmneural_actions.source';
+62574                 %include temp;
+62575                 filename temp;
+62576                 %hpdm_Neural_CloseTable ;
+62577         %end;
+62578      
+62579      %mend main;
+62580      
+62581      %main;
+MPRINT(EM_DIAGRAM):    
+MPRINT(EM_DIAGRAM):  ;
+62582      
+62583      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+62584      * End SCORE: HPNNA;
+MPRINT(EM_DIAGRAM):   * End SCORE: HPNNA;
+62585      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+
+62586      filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):    filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas";
+62587      data _ScoreTrain/ view=_ScoreTrain;
+MPRINT(EM_DIAGRAM):   data _ScoreTrain/ view=_ScoreTrain;
+62588      set EMWS1.Impt_TRAIN;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_TRAIN;
+62589      %inc _emscr;
+NOTE: %INCLUDE (level 1) file _EMSCR is file C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas.
+62590     +LENGTH _UFormat $ 32;
+MPRINT(EM_DIAGRAM):   LENGTH _UFormat $ 32;
+62591     +_UFormat = ' ';
+MPRINT(EM_DIAGRAM):   _UFormat = ' ';
+62592     +LENGTH _WARN_ $4;
+MPRINT(EM_DIAGRAM):   LENGTH _WARN_ $4;
+62593     +LABEL _WARN_ = 'Warnings';
+MPRINT(EM_DIAGRAM):   LABEL _WARN_ = 'Warnings';
+62594     +_WARN_ = '    ';
+MPRINT(EM_DIAGRAM):   _WARN_ = '    ';
+62595     +_nInputMiss = 0;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 0;
+62596     +_nInputOutRange = 0;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 0;
+62597     +
+62598     +/******************************************************************************/
+62599     +/*                    Calculate Standardized Inputs                           */
+62600     +/******************************************************************************/
+62601     +
+62602     +_I1 = IMP_TotalCharges;
+MPRINT(EM_DIAGRAM):   _I1 = IMP_TotalCharges;
+62603     +IF MISSING(IMP_TotalCharges) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(IMP_TotalCharges) THEN DO;
+62604     +    _I1 = 2283.27743298659; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I1 = 2283.27743298659;
+62605     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62606     +END;
+MPRINT(EM_DIAGRAM):   END;
+62607     +_I1 = 2 * ( _I1 - 18.8 ) / 8666 - 1;
+MPRINT(EM_DIAGRAM):   _I1 = 2 * ( _I1 - 18.8 ) / 8666 - 1;
+62608     +
+62609     +_I2 = MonthlyCharges;
+MPRINT(EM_DIAGRAM):   _I2 = MonthlyCharges;
+62610     +IF MISSING(MonthlyCharges) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(MonthlyCharges) THEN DO;
+62611     +    _I2 = 64.7616924605991; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I2 = 64.7616924605991;
+62612     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62613     +END;
+MPRINT(EM_DIAGRAM):   END;
+62614     +_I2 = 2 * ( _I2 - 18.25 ) / 100.5 - 1;
+MPRINT(EM_DIAGRAM):   _I2 = 2 * ( _I2 - 18.25 ) / 100.5 - 1;
+62615     +
+62616     +_I3 = tenure;
+MPRINT(EM_DIAGRAM):   _I3 = tenure;
+62617     +IF MISSING(tenure) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(tenure) THEN DO;
+62618     +    _I3 = 32.3711486582422; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I3 = 32.3711486582422;
+62619     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62620     +END;
+MPRINT(EM_DIAGRAM):   END;
+62621     +_I3 = 2 * ( _I3 ) / 72 - 1;
+MPRINT(EM_DIAGRAM):   _I3 = 2 * ( _I3 ) / 72 - 1;
+62622     +
+62623     +_I4_1 = 0;
+MPRINT(EM_DIAGRAM):   _I4_1 = 0;
+62624     +IF MISSING(SeniorCitizen) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(SeniorCitizen) THEN _nInputMiss = 1;
+62625     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62626     +    _UFormat = LEFT(UPCASE(PUT( SeniorCitizen, BEST. )));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE(PUT( SeniorCitizen, BEST. )));
+62627     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62628     +        WHEN ( "0" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "0" ) ;
+62629     +        WHEN ( "1" ) _I4_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "1" ) _I4_1 = 1;
+62630     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+62631     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62632     +END;
+MPRINT(EM_DIAGRAM):   END;
+62633     +
+62634     +_I5_0 = 0;
+MPRINT(EM_DIAGRAM):   _I5_0 = 0;
+62635     +_I5_1 = 0;
+MPRINT(EM_DIAGRAM):   _I5_1 = 0;
+62636     +_I5_2 = 0;
+MPRINT(EM_DIAGRAM):   _I5_2 = 0;
+62637     +IF MISSING(Contract) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(Contract) THEN DO;
+62638     +    _I5_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I5_0 = 1;
+62639     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62640     +END;
+MPRINT(EM_DIAGRAM):   END;
+62641     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62642     +    _UFormat = LEFT(UPCASE( Contract ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Contract ));
+62643     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62644     +        WHEN ( "MONTH-TO-MONTH" ) _I5_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MONTH-TO-MONTH" ) _I5_0 = 1;
+62645     +        WHEN ( "ONE YEAR" ) _I5_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "ONE YEAR" ) _I5_1 = 1;
+62646     +        WHEN ( "TWO YEAR" ) _I5_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "TWO YEAR" ) _I5_2 = 1;
+62647     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62648     +            _I5_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I5_0 = 1;
+62649     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62650     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62651     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62652     +END;
+MPRINT(EM_DIAGRAM):   END;
+62653     +
+62654     +_I6_1 = 0;
+MPRINT(EM_DIAGRAM):   _I6_1 = 0;
+62655     +IF MISSING(Dependents) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(Dependents) THEN _nInputMiss = 1;
+62656     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62657     +    _UFormat = LEFT(UPCASE( Dependents ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Dependents ));
+62658     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62659     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+62660     +        WHEN ( "YES" ) _I6_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I6_1 = 1;
+62661     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+62662     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62663     +END;
+MPRINT(EM_DIAGRAM):   END;
+62664     +
+62665     +_I7_0 = 0;
+MPRINT(EM_DIAGRAM):   _I7_0 = 0;
+62666     +_I7_1 = 0;
+MPRINT(EM_DIAGRAM):   _I7_1 = 0;
+62667     +_I7_2 = 0;
+MPRINT(EM_DIAGRAM):   _I7_2 = 0;
+62668     +IF MISSING(DeviceProtection) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(DeviceProtection) THEN DO;
+62669     +    _I7_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I7_0 = 1;
+62670     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62671     +END;
+MPRINT(EM_DIAGRAM):   END;
+62672     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62673     +    _UFormat = LEFT(UPCASE( DeviceProtection ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( DeviceProtection ));
+62674     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62675     +        WHEN ( "NO" ) _I7_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I7_0 = 1;
+62676     +        WHEN ( "NO INTERNET SERVICE" ) _I7_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I7_1 = 1;
+62677     +        WHEN ( "YES" ) _I7_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I7_2 = 1;
+62678     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62679     +            _I7_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I7_0 = 1;
+62680     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62681     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62682     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62683     +END;
+MPRINT(EM_DIAGRAM):   END;
+62684     +
+62685     +_I8_0 = 0;
+MPRINT(EM_DIAGRAM):   _I8_0 = 0;
+62686     +_I8_1 = 0;
+MPRINT(EM_DIAGRAM):   _I8_1 = 0;
+62687     +_I8_2 = 0;
+MPRINT(EM_DIAGRAM):   _I8_2 = 0;
+62688     +IF MISSING(InternetService) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(InternetService) THEN DO;
+62689     +    _I8_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I8_1 = 1;
+62690     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62691     +END;
+MPRINT(EM_DIAGRAM):   END;
+62692     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62693     +    _UFormat = LEFT(UPCASE( InternetService ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( InternetService ));
+62694     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62695     +        WHEN ( "DSL" ) _I8_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "DSL" ) _I8_0 = 1;
+62696     +        WHEN ( "FIBER OPTIC" ) _I8_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "FIBER OPTIC" ) _I8_1 = 1;
+62697     +        WHEN ( "NO" ) _I8_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I8_2 = 1;
+62698     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62699     +            _I8_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I8_1 = 1;
+62700     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62701     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62702     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62703     +END;
+MPRINT(EM_DIAGRAM):   END;
+62704     +
+62705     +_I9_0 = 0;
+MPRINT(EM_DIAGRAM):   _I9_0 = 0;
+62706     +_I9_1 = 0;
+MPRINT(EM_DIAGRAM):   _I9_1 = 0;
+62707     +_I9_2 = 0;
+MPRINT(EM_DIAGRAM):   _I9_2 = 0;
+62708     +IF MISSING(MultipleLines) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(MultipleLines) THEN DO;
+62709     +    _I9_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I9_0 = 1;
+62710     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62711     +END;
+MPRINT(EM_DIAGRAM):   END;
+62712     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62713     +    _UFormat = LEFT(UPCASE( MultipleLines ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( MultipleLines ));
+62714     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62715     +        WHEN ( "NO" ) _I9_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I9_0 = 1;
+62716     +        WHEN ( "NO PHONE SERVICE" ) _I9_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO PHONE SERVICE" ) _I9_1 = 1;
+62717     +        WHEN ( "YES" ) _I9_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I9_2 = 1;
+62718     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62719     +            _I9_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I9_0 = 1;
+62720     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62721     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62722     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62723     +END;
+MPRINT(EM_DIAGRAM):   END;
+62724     +
+62725     +_I10_0 = 0;
+MPRINT(EM_DIAGRAM):   _I10_0 = 0;
+62726     +_I10_1 = 0;
+MPRINT(EM_DIAGRAM):   _I10_1 = 0;
+62727     +_I10_2 = 0;
+MPRINT(EM_DIAGRAM):   _I10_2 = 0;
+62728     +IF MISSING(OnlineBackup) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(OnlineBackup) THEN DO;
+62729     +    _I10_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I10_0 = 1;
+62730     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62731     +END;
+MPRINT(EM_DIAGRAM):   END;
+62732     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62733     +    _UFormat = LEFT(UPCASE( OnlineBackup ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( OnlineBackup ));
+62734     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62735     +        WHEN ( "NO" ) _I10_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I10_0 = 1;
+62736     +        WHEN ( "NO INTERNET SERVICE" ) _I10_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I10_1 = 1;
+62737     +        WHEN ( "YES" ) _I10_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I10_2 = 1;
+62738     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62739     +            _I10_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I10_0 = 1;
+62740     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62741     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62742     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62743     +END;
+MPRINT(EM_DIAGRAM):   END;
+62744     +
+62745     +_I11_0 = 0;
+MPRINT(EM_DIAGRAM):   _I11_0 = 0;
+62746     +_I11_1 = 0;
+MPRINT(EM_DIAGRAM):   _I11_1 = 0;
+62747     +_I11_2 = 0;
+MPRINT(EM_DIAGRAM):   _I11_2 = 0;
+62748     +IF MISSING(OnlineSecurity) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(OnlineSecurity) THEN DO;
+62749     +    _I11_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I11_0 = 1;
+62750     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62751     +END;
+MPRINT(EM_DIAGRAM):   END;
+62752     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62753     +    _UFormat = LEFT(UPCASE( OnlineSecurity ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( OnlineSecurity ));
+62754     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62755     +        WHEN ( "NO" ) _I11_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I11_0 = 1;
+62756     +        WHEN ( "NO INTERNET SERVICE" ) _I11_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I11_1 = 1;
+62757     +        WHEN ( "YES" ) _I11_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I11_2 = 1;
+62758     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62759     +            _I11_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I11_0 = 1;
+62760     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62761     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62762     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62763     +END;
+MPRINT(EM_DIAGRAM):   END;
+62764     +
+62765     +_I12_1 = 0;
+MPRINT(EM_DIAGRAM):   _I12_1 = 0;
+62766     +IF MISSING(PaperlessBilling) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PaperlessBilling) THEN DO;
+62767     +    _I12_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I12_1 = 1;
+62768     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62769     +END;
+MPRINT(EM_DIAGRAM):   END;
+62770     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62771     +    _UFormat = LEFT(UPCASE( PaperlessBilling ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PaperlessBilling ));
+62772     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62773     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+62774     +        WHEN ( "YES" ) _I12_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I12_1 = 1;
+62775     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62776     +            _I12_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I12_1 = 1;
+62777     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62778     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62779     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62780     +END;
+MPRINT(EM_DIAGRAM):   END;
+62781     +
+62782     +_I13_1 = 0;
+MPRINT(EM_DIAGRAM):   _I13_1 = 0;
+62783     +IF MISSING(Partner) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(Partner) THEN _nInputMiss = 1;
+62784     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62785     +    _UFormat = LEFT(UPCASE( Partner ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Partner ));
+62786     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62787     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+62788     +        WHEN ( "YES" ) _I13_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I13_1 = 1;
+62789     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+62790     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62791     +END;
+MPRINT(EM_DIAGRAM):   END;
+62792     +
+62793     +_I14_0 = 0;
+MPRINT(EM_DIAGRAM):   _I14_0 = 0;
+62794     +_I14_1 = 0;
+MPRINT(EM_DIAGRAM):   _I14_1 = 0;
+62795     +_I14_2 = 0;
+MPRINT(EM_DIAGRAM):   _I14_2 = 0;
+62796     +_I14_3 = 0;
+MPRINT(EM_DIAGRAM):   _I14_3 = 0;
+62797     +IF MISSING(PaymentMethod) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PaymentMethod) THEN DO;
+62798     +    _I14_2 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I14_2 = 1;
+62799     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62800     +END;
+MPRINT(EM_DIAGRAM):   END;
+62801     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62802     +    _UFormat = LEFT(UPCASE( PaymentMethod ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PaymentMethod ));
+62803     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62804     +        WHEN ( "BANK TRANSFER (AUTOMATIC)" ) _I14_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "BANK TRANSFER (AUTOMATIC)" ) _I14_0 = 1;
+62805     +        WHEN ( "CREDIT CARD (AUTOMATIC)" ) _I14_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "CREDIT CARD (AUTOMATIC)" ) _I14_1 = 1;
+62806     +        WHEN ( "ELECTRONIC CHECK" ) _I14_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "ELECTRONIC CHECK" ) _I14_2 = 1;
+62807     +        WHEN ( "MAILED CHECK" ) _I14_3 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MAILED CHECK" ) _I14_3 = 1;
+62808     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62809     +            _I14_2 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I14_2 = 1;
+62810     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62811     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62812     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62813     +END;
+MPRINT(EM_DIAGRAM):   END;
+62814     +
+62815     +_I15_1 = 0;
+MPRINT(EM_DIAGRAM):   _I15_1 = 0;
+62816     +IF MISSING(PhoneService) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PhoneService) THEN DO;
+62817     +    _I15_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I15_1 = 1;
+62818     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62819     +END;
+MPRINT(EM_DIAGRAM):   END;
+62820     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62821     +    _UFormat = LEFT(UPCASE( PhoneService ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PhoneService ));
+62822     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62823     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+62824     +        WHEN ( "YES" ) _I15_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I15_1 = 1;
+62825     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62826     +            _I15_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I15_1 = 1;
+62827     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62828     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62829     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62830     +END;
+MPRINT(EM_DIAGRAM):   END;
+62831     +
+62832     +_I16_0 = 0;
+MPRINT(EM_DIAGRAM):   _I16_0 = 0;
+62833     +_I16_1 = 0;
+MPRINT(EM_DIAGRAM):   _I16_1 = 0;
+62834     +_I16_2 = 0;
+MPRINT(EM_DIAGRAM):   _I16_2 = 0;
+62835     +IF MISSING(StreamingMovies) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(StreamingMovies) THEN DO;
+62836     +    _I16_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I16_0 = 1;
+62837     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62838     +END;
+MPRINT(EM_DIAGRAM):   END;
+62839     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62840     +    _UFormat = LEFT(UPCASE( StreamingMovies ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( StreamingMovies ));
+62841     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62842     +        WHEN ( "NO" ) _I16_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I16_0 = 1;
+62843     +        WHEN ( "NO INTERNET SERVICE" ) _I16_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I16_1 = 1;
+62844     +        WHEN ( "YES" ) _I16_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I16_2 = 1;
+62845     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62846     +            _I16_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I16_0 = 1;
+62847     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62848     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62849     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62850     +END;
+MPRINT(EM_DIAGRAM):   END;
+62851     +
+62852     +_I17_0 = 0;
+MPRINT(EM_DIAGRAM):   _I17_0 = 0;
+62853     +_I17_1 = 0;
+MPRINT(EM_DIAGRAM):   _I17_1 = 0;
+62854     +_I17_2 = 0;
+MPRINT(EM_DIAGRAM):   _I17_2 = 0;
+62855     +IF MISSING(StreamingTV) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(StreamingTV) THEN DO;
+62856     +    _I17_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I17_0 = 1;
+62857     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62858     +END;
+MPRINT(EM_DIAGRAM):   END;
+62859     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62860     +    _UFormat = LEFT(UPCASE( StreamingTV ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( StreamingTV ));
+62861     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62862     +        WHEN ( "NO" ) _I17_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I17_0 = 1;
+62863     +        WHEN ( "NO INTERNET SERVICE" ) _I17_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I17_1 = 1;
+62864     +        WHEN ( "YES" ) _I17_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I17_2 = 1;
+62865     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62866     +            _I17_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I17_0 = 1;
+62867     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62868     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62869     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62870     +END;
+MPRINT(EM_DIAGRAM):   END;
+62871     +
+62872     +_I18_0 = 0;
+MPRINT(EM_DIAGRAM):   _I18_0 = 0;
+62873     +_I18_1 = 0;
+MPRINT(EM_DIAGRAM):   _I18_1 = 0;
+62874     +_I18_2 = 0;
+MPRINT(EM_DIAGRAM):   _I18_2 = 0;
+62875     +IF MISSING(TechSupport) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(TechSupport) THEN DO;
+62876     +    _I18_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I18_0 = 1;
+62877     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62878     +END;
+MPRINT(EM_DIAGRAM):   END;
+62879     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62880     +    _UFormat = LEFT(UPCASE( TechSupport ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( TechSupport ));
+62881     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62882     +        WHEN ( "NO" ) _I18_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I18_0 = 1;
+62883     +        WHEN ( "NO INTERNET SERVICE" ) _I18_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I18_1 = 1;
+62884     +        WHEN ( "YES" ) _I18_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I18_2 = 1;
+62885     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62886     +            _I18_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I18_0 = 1;
+62887     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62888     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62889     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62890     +END;
+MPRINT(EM_DIAGRAM):   END;
+62891     +
+62892     +_I19_1 = 0;
+MPRINT(EM_DIAGRAM):   _I19_1 = 0;
+62893     +IF MISSING(gender) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(gender) THEN DO;
+62894     +    _I19_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I19_1 = 1;
+62895     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+62896     +END;
+MPRINT(EM_DIAGRAM):   END;
+62897     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62898     +    _UFormat = LEFT(UPCASE( gender ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( gender ));
+62899     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+62900     +        WHEN ( "FEMALE" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "FEMALE" ) ;
+62901     +        WHEN ( "MALE" ) _I19_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MALE" ) _I19_1 = 1;
+62902     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+62903     +            _I19_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I19_1 = 1;
+62904     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+62905     +        END;
+MPRINT(EM_DIAGRAM):   END;
+62906     +    END;
+MPRINT(EM_DIAGRAM):   END;
+62907     +END;
+MPRINT(EM_DIAGRAM):   END;
+62908     +
+62909     +/******************************************************************************/
+62910     +/*                              Set _WARN_ Value                              */
+62911     +/******************************************************************************/
+62912     +IF ( _nInputMiss GT 0) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _nInputMiss GT 0) THEN DO;
+62913     +    SUBSTR( _WARN_, 1, 1) = 'M';
+MPRINT(EM_DIAGRAM):   SUBSTR( _WARN_, 1, 1) = 'M';
+62914     +END;
+MPRINT(EM_DIAGRAM):   END;
+62915     +IF ( _nInputOutRange GT 0) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _nInputOutRange GT 0) THEN DO;
+62916     +    SUBSTR( _WARN_, 2, 1) = 'U';
+MPRINT(EM_DIAGRAM):   SUBSTR( _WARN_, 2, 1) = 'U';
+62917     +END;
+MPRINT(EM_DIAGRAM):   END;
+62918     +
+62919     +/******************************************************************************/
+62920     +/*                   Calculate Output of Hidden Layer 1                       */
+62921     +/******************************************************************************/
+62922     +
+62923     +_H1 = -0.52674732870981
+62924     +    + 0.53883525893695 * _I1
+62925     +    + 0.18648282523763 * _I2
+62926     +    - 1.91432710238913 * _I3
+62927     +    + 0.08745664161457 * _I4_1
+62928     +    + 0.29702378981015 * _I5_0
+62929     +    - 0.20687142755492 * _I5_1
+62930     +    - 0.6251633406293 * _I5_2
+62931     +    + 0.18401699177793 * _I6_1
+62932     +    - 0.26013497176515 * _I7_0
+62933     +    - 0.16504157378242 * _I7_1
+62934     +    - 0.13891240673382 * _I7_2
+62935     +    - 0.12447781482386 * _I8_0
+62936     +    - 0.2608562228595 * _I8_1
+62937     +    - 0.13518240982502 * _I8_2
+62938     +    - 0.07251676169244 * _I9_0
+62939     +    - 0.37991044721387 * _I9_1
+62940     +    - 0.10842449347296 * _I9_2
+62941     +    - 0.09655199194371 * _I10_0
+62942     +    - 0.13719730987844 * _I10_1
+62943     +    - 0.28905590339606 * _I10_2
+62944     +    - 0.07522677428476 * _I11_0
+62945     +    - 0.13194129022764 * _I11_1
+62946     +    - 0.32646931430115 * _I11_2
+62947     +    + 0.03161548903531 * _I12_1
+62948     +    - 0.06210867565024 * _I13_1
+62949     +    - 0.07993786360561 * _I14_0
+62950     +    - 0.2510827189838 * _I14_1
+62951     +    - 0.21929771168712 * _I14_2
+62952     +    + 0.03465409526018 * _I14_3
+62953     +    - 0.17890243124317 * _I15_1
+62954     +    - 0.17928524119761 * _I16_0
+62955     +    - 0.13001312965181 * _I16_1
+62956     +    - 0.23024409520181 * _I16_2
+62957     +    - 0.18873655813598 * _I17_0
+62958     +    - 0.15325828949733 * _I17_1
+62959     +    - 0.21839163708621 * _I17_2
+62960     +    - 0.13247332963084 * _I18_0
+62961     +    - 0.16447444863498 * _I18_1
+62962     +    - 0.28575452533373 * _I18_2
+62963     +    - 0.09943934759088 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H1 = -0.52674732870981 + 0.53883525893695 * _I1 + 0.18648282523763 * _I2 - 1.91432710238913 * _I3 + 0.08745664161457 * _I4_1 + 0.29702378981015 * _I5_0 - 0.20687142755492 * _I5_1 - 0.6251633406293 * _I5_2 + 0.18401699177793 * _I6_1 
+- 0.26013497176515 * _I7_0 - 0.16504157378242 * _I7_1 - 0.13891240673382 * _I7_2 - 0.12447781482386 * _I8_0 - 0.2608562228595 * _I8_1 - 0.13518240982502 * _I8_2 - 0.07251676169244 * _I9_0 - 0.37991044721387 * _I9_1 - 0.10842449347296 * _I9_2 - 
+0.09655199194371 * _I10_0 - 0.13719730987844 * _I10_1 - 0.28905590339606 * _I10_2 - 0.07522677428476 * _I11_0 - 0.13194129022764 * _I11_1 - 0.32646931430115 * _I11_2 + 0.03161548903531 * _I12_1 - 0.06210867565024 * _I13_1 - 0.07993786360561 * _I14_0 - 
+0.2510827189838 * _I14_1 - 0.21929771168712 * _I14_2 + 0.03465409526018 * _I14_3 - 0.17890243124317 * _I15_1 - 0.17928524119761 * _I16_0 - 0.13001312965181 * _I16_1 - 0.23024409520181 * _I16_2 - 0.18873655813598 * _I17_0 - 0.15325828949733 * _I17_1 - 
+0.21839163708621 * _I17_2 - 0.13247332963084 * _I18_0 - 0.16447444863498 * _I18_1 - 0.28575452533373 * _I18_2 - 0.09943934759088 * _I19_1;
+62964     +IF ( _H1 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H1 GE 0 ) THEN DO;
+62965     +    _H1 = EXP( -2 * _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = EXP( -2 * _H1 );
+62966     +    _H1 = ( 1 - _H1 ) / ( 1 + _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = ( 1 - _H1 ) / ( 1 + _H1 );
+62967     +END;
+MPRINT(EM_DIAGRAM):   END;
+62968     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+62969     +    _H1 = EXP( 2 * _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = EXP( 2 * _H1 );
+62970     +    _H1 = ( _H1 - 1 ) / ( _H1 + 1 );
+MPRINT(EM_DIAGRAM):   _H1 = ( _H1 - 1 ) / ( _H1 + 1 );
+62971     +END;
+MPRINT(EM_DIAGRAM):   END;
+62972     +
+62973     +_H2 = 0.27269458000679
+62974     +    - 0.37393603916886 * _I1
+62975     +    - 0.25941359535405 * _I2
+62976     +    + 0.62526175885137 * _I3
+62977     +    - 0.00202265440395 * _I4_1
+62978     +    - 0.20462662330174 * _I5_0
+62979     +    + 0.20892072095624 * _I5_1
+62980     +    + 0.29252075115038 * _I5_2
+62981     +    + 0.31282151458404 * _I6_1
+62982     +    - 0.02664681492816 * _I7_0
+62983     +    + 0.18458481365908 * _I7_1
+62984     +    + 0.10555165008213 * _I7_2
+62985     +    + 0.63333863663479 * _I8_0
+62986     +    - 0.53578534409903 * _I8_1
+62987     +    + 0.19714493143079 * _I8_2
+62988     +    + 0.50121708020176 * _I9_0
+62989     +    - 0.39030324217518 * _I9_1
+62990     +    + 0.18492914346156 * _I9_2
+62991     +    + 0.05361590848458 * _I10_0
+62992     +    + 0.21144520599806 * _I10_1
+62993     +    + 0.05272567182708 * _I10_2
+62994     +    - 0.05878158698298 * _I11_0
+62995     +    + 0.20945329999917 * _I11_1
+62996     +    + 0.10681069547492 * _I11_2
+62997     +    - 0.30441452387528 * _I12_1
+62998     +    - 0.10822937198875 * _I13_1
+62999     +    - 0.03111626321667 * _I14_0
+63000     +    + 0.04967847014385 * _I14_1
+63001     +    - 0.14263772844362 * _I14_2
+63002     +    + 0.39510185442426 * _I14_3
+63003     +    + 0.68163177287446 * _I15_1
+63004     +    + 0.09887861019724 * _I16_0
+63005     +    + 0.18386002372271 * _I16_1
+63006     +    - 0.02152015834711 * _I16_2
+63007     +    + 0.12832295033685 * _I17_0
+63008     +    + 0.2142725238018 * _I17_1
+63009     +    - 0.0025621172345 * _I17_2
+63010     +    - 0.04139231873019 * _I18_0
+63011     +    + 0.21081501706483 * _I18_1
+63012     +    + 0.10404050187496 * _I18_2
+63013     +    - 0.06276902183196 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H2 = 0.27269458000679 - 0.37393603916886 * _I1 - 0.25941359535405 * _I2 + 0.62526175885137 * _I3 - 0.00202265440395 * _I4_1 - 0.20462662330174 * _I5_0 + 0.20892072095624 * _I5_1 + 0.29252075115038 * _I5_2 + 0.31282151458404 * _I6_1 
+- 0.02664681492816 * _I7_0 + 0.18458481365908 * _I7_1 + 0.10555165008213 * _I7_2 + 0.63333863663479 * _I8_0 - 0.53578534409903 * _I8_1 + 0.19714493143079 * _I8_2 + 0.50121708020176 * _I9_0 - 0.39030324217518 * _I9_1 + 0.18492914346156 * _I9_2 + 
+0.05361590848458 * _I10_0 + 0.21144520599806 * _I10_1 + 0.05272567182708 * _I10_2 - 0.05878158698298 * _I11_0 + 0.20945329999917 * _I11_1 + 0.10681069547492 * _I11_2 - 0.30441452387528 * _I12_1 - 0.10822937198875 * _I13_1 - 0.03111626321667 * _I14_0 + 
+0.04967847014385 * _I14_1 - 0.14263772844362 * _I14_2 + 0.39510185442426 * _I14_3 + 0.68163177287446 * _I15_1 + 0.09887861019724 * _I16_0 + 0.18386002372271 * _I16_1 - 0.02152015834711 * _I16_2 + 0.12832295033685 * _I17_0 + 0.2142725238018 * _I17_1 - 
+0.0025621172345 * _I17_2 - 0.04139231873019 * _I18_0 + 0.21081501706483 * _I18_1 + 0.10404050187496 * _I18_2 - 0.06276902183196 * _I19_1;
+63014     +IF ( _H2 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H2 GE 0 ) THEN DO;
+63015     +    _H2 = EXP( -2 * _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = EXP( -2 * _H2 );
+63016     +    _H2 = ( 1 - _H2 ) / ( 1 + _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = ( 1 - _H2 ) / ( 1 + _H2 );
+63017     +END;
+MPRINT(EM_DIAGRAM):   END;
+63018     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63019     +    _H2 = EXP( 2 * _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = EXP( 2 * _H2 );
+63020     +    _H2 = ( _H2 - 1 ) / ( _H2 + 1 );
+MPRINT(EM_DIAGRAM):   _H2 = ( _H2 - 1 ) / ( _H2 + 1 );
+63021     +END;
+MPRINT(EM_DIAGRAM):   END;
+63022     +
+63023     +_H3 = -0.04996293071357
+63024     +    + 0.26806193085645 * _I1
+63025     +    - 0.1834778736393 * _I2
+63026     +    + 0.60665990170286 * _I3
+63027     +    - 0.20511645893166 * _I4_1
+63028     +    - 0.58283848865092 * _I5_0
+63029     +    - 0.22357476046995 * _I5_1
+63030     +    + 0.78426519005249 * _I5_2
+63031     +    + 0.3209399969148 * _I6_1
+63032     +    - 0.08616378097505 * _I7_0
+63033     +    + 0.10508211512336 * _I7_1
+63034     +    - 0.07044357793408 * _I7_2
+63035     +    + 0.05123490444019 * _I8_0
+63036     +    - 0.19120538292573 * _I8_1
+63037     +    + 0.07587108870231 * _I8_2
+63038     +    + 0.00782853510941 * _I9_0
+63039     +    + 0.0399942632445 * _I9_1
+63040     +    - 0.16551053739116 * _I9_2
+63041     +    + 0.04948045178718 * _I10_0
+63042     +    + 0.08960697366642 * _I10_1
+63043     +    - 0.20288801709805 * _I10_2
+63044     +    - 0.18105746278433 * _I11_0
+63045     +    + 0.10420264740851 * _I11_1
+63046     +    + 0.01128107482907 * _I11_2
+63047     +    - 0.1101652993384 * _I12_1
+63048     +    - 0.32507059490503 * _I13_1
+63049     +    + 0.16357663858595 * _I14_0
+63050     +    - 0.01365532314068 * _I14_1
+63051     +    - 0.69610371922028 * _I14_2
+63052     +    + 0.49287393478544 * _I14_3
+63053     +    - 0.13976373000164 * _I15_1
+63054     +    + 0.19217707647806 * _I16_0
+63055     +    + 0.06761398322825 * _I16_1
+63056     +    - 0.37258724865695 * _I16_2
+63057     +    + 0.00321697729299 * _I17_0
+63058     +    + 0.06243232170746 * _I17_1
+63059     +    - 0.15856017464917 * _I17_2
+63060     +    - 0.19342665965522 * _I18_0
+63061     +    + 0.06655234169432 * _I18_1
+63062     +    + 0.06520402247044 * _I18_2
+63063     +    - 0.09706060011161 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H3 = -0.04996293071357 + 0.26806193085645 * _I1 - 0.1834778736393 * _I2 + 0.60665990170286 * _I3 - 0.20511645893166 * _I4_1 - 0.58283848865092 * _I5_0 - 0.22357476046995 * _I5_1 + 0.78426519005249 * _I5_2 + 0.3209399969148 * _I6_1 - 
+0.08616378097505 * _I7_0 + 0.10508211512336 * _I7_1 - 0.07044357793408 * _I7_2 + 0.05123490444019 * _I8_0 - 0.19120538292573 * _I8_1 + 0.07587108870231 * _I8_2 + 0.00782853510941 * _I9_0 + 0.0399942632445 * _I9_1 - 0.16551053739116 * _I9_2 + 
+0.04948045178718 * _I10_0 + 0.08960697366642 * _I10_1 - 0.20288801709805 * _I10_2 - 0.18105746278433 * _I11_0 + 0.10420264740851 * _I11_1 + 0.01128107482907 * _I11_2 - 0.1101652993384 * _I12_1 - 0.32507059490503 * _I13_1 + 0.16357663858595 * _I14_0 - 
+0.01365532314068 * _I14_1 - 0.69610371922028 * _I14_2 + 0.49287393478544 * _I14_3 - 0.13976373000164 * _I15_1 + 0.19217707647806 * _I16_0 + 0.06761398322825 * _I16_1 - 0.37258724865695 * _I16_2 + 0.00321697729299 * _I17_0 + 0.06243232170746 * _I17_1 - 
+0.15856017464917 * _I17_2 - 0.19342665965522 * _I18_0 + 0.06655234169432 * _I18_1 + 0.06520402247044 * _I18_2 - 0.09706060011161 * _I19_1;
+63064     +IF ( _H3 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H3 GE 0 ) THEN DO;
+63065     +    _H3 = EXP( -2 * _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = EXP( -2 * _H3 );
+63066     +    _H3 = ( 1 - _H3 ) / ( 1 + _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = ( 1 - _H3 ) / ( 1 + _H3 );
+63067     +END;
+MPRINT(EM_DIAGRAM):   END;
+63068     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63069     +    _H3 = EXP( 2 * _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = EXP( 2 * _H3 );
+63070     +    _H3 = ( _H3 - 1 ) / ( _H3 + 1 );
+MPRINT(EM_DIAGRAM):   _H3 = ( _H3 - 1 ) / ( _H3 + 1 );
+63071     +END;
+MPRINT(EM_DIAGRAM):   END;
+63072     +
+63073     +/******************************************************************************/
+63074     +/*                   Calculate Output of Hidden Layer 2                       */
+63075     +/******************************************************************************/
+63076     +
+63077     +_H4 = 0.24528586618005
+63078     +    + 1.09822650765164 * _H1
+63079     +    - 0.46859032126613 * _H2
+63080     +    - 0.5354955733719 * _H3;
+MPRINT(EM_DIAGRAM):   _H4 = 0.24528586618005 + 1.09822650765164 * _H1 - 0.46859032126613 * _H2 - 0.5354955733719 * _H3;
+63081     +IF ( _H4 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H4 GE 0 ) THEN DO;
+63082     +    _H4 = EXP( -2 * _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = EXP( -2 * _H4 );
+63083     +    _H4 = ( 1 - _H4 ) / ( 1 + _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = ( 1 - _H4 ) / ( 1 + _H4 );
+63084     +END;
+MPRINT(EM_DIAGRAM):   END;
+63085     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63086     +    _H4 = EXP( 2 * _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = EXP( 2 * _H4 );
+63087     +    _H4 = ( _H4 - 1 ) / ( _H4 + 1 );
+MPRINT(EM_DIAGRAM):   _H4 = ( _H4 - 1 ) / ( _H4 + 1 );
+63088     +END;
+MPRINT(EM_DIAGRAM):   END;
+63089     +
+63090     +_H5 = 0.30245967953877
+63091     +    + 0.42515088323539 * _H1
+63092     +    - 0.27053842987265 * _H2
+63093     +    - 0.68658573454017 * _H3;
+MPRINT(EM_DIAGRAM):   _H5 = 0.30245967953877 + 0.42515088323539 * _H1 - 0.27053842987265 * _H2 - 0.68658573454017 * _H3;
+63094     +IF ( _H5 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H5 GE 0 ) THEN DO;
+63095     +    _H5 = EXP( -2 * _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = EXP( -2 * _H5 );
+63096     +    _H5 = ( 1 - _H5 ) / ( 1 + _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = ( 1 - _H5 ) / ( 1 + _H5 );
+63097     +END;
+MPRINT(EM_DIAGRAM):   END;
+63098     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63099     +    _H5 = EXP( 2 * _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = EXP( 2 * _H5 );
+63100     +    _H5 = ( _H5 - 1 ) / ( _H5 + 1 );
+MPRINT(EM_DIAGRAM):   _H5 = ( _H5 - 1 ) / ( _H5 + 1 );
+63101     +END;
+MPRINT(EM_DIAGRAM):   END;
+63102     +
+63103     +_H6 = -0.28325921564659
+63104     +    - 0.6873062355094 * _H1
+63105     +    + 0.5101859155239 * _H2
+63106     +    + 0.23811970917163 * _H3;
+MPRINT(EM_DIAGRAM):   _H6 = -0.28325921564659 - 0.6873062355094 * _H1 + 0.5101859155239 * _H2 + 0.23811970917163 * _H3;
+63107     +IF ( _H6 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H6 GE 0 ) THEN DO;
+63108     +    _H6 = EXP( -2 * _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = EXP( -2 * _H6 );
+63109     +    _H6 = ( 1 - _H6 ) / ( 1 + _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = ( 1 - _H6 ) / ( 1 + _H6 );
+63110     +END;
+MPRINT(EM_DIAGRAM):   END;
+63111     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63112     +    _H6 = EXP( 2 * _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = EXP( 2 * _H6 );
+63113     +    _H6 = ( _H6 - 1 ) / ( _H6 + 1 );
+MPRINT(EM_DIAGRAM):   _H6 = ( _H6 - 1 ) / ( _H6 + 1 );
+63114     +END;
+MPRINT(EM_DIAGRAM):   END;
+63115     +
+63116     +/******************************************************************************/
+63117     +/*                   Calculate Output of Target Layer                         */
+63118     +/******************************************************************************/
+63119     +
+63120     +_T1_0 = -0.41535201514407
+63121     +    + 2.16940737514589 * _H4
+63122     +    + 2.00742349074743 * _H5
+63123     +    - 0.84971213230027 * _H6;
+MPRINT(EM_DIAGRAM):   _T1_0 = -0.41535201514407 + 2.16940737514589 * _H4 + 2.00742349074743 * _H5 - 0.84971213230027 * _H6;
+63124     +LABEL P_ChurnYES = "Predicted: Churn=YES";
+MPRINT(EM_DIAGRAM):   LABEL P_ChurnYES = "Predicted: Churn=YES";
+63125     +IF ABS(_T1_0) < 36 THEN
+63126     +    P_ChurnYES = 1.0 / (1.0 + EXP(-_T1_0));
+MPRINT(EM_DIAGRAM):   IF ABS(_T1_0) < 36 THEN P_ChurnYES = 1.0 / (1.0 + EXP(-_T1_0));
+63127     +ELSE
+63128     +    IF _T1_0 < 0 THEN
+63129     +        P_ChurnYES = 0;
+MPRINT(EM_DIAGRAM):   ELSE IF _T1_0 < 0 THEN P_ChurnYES = 0;
+63130     +    ELSE
+63131     +        P_ChurnYES = 1;
+MPRINT(EM_DIAGRAM):   ELSE P_ChurnYES = 1;
+63132     +LABEL P_ChurnNO = "Predicted: Churn=NO";
+MPRINT(EM_DIAGRAM):   LABEL P_ChurnNO = "Predicted: Churn=NO";
+63133     +P_ChurnNO = 1.0 - P_ChurnYES;
+MPRINT(EM_DIAGRAM):   P_ChurnNO = 1.0 - P_ChurnYES;
+63134     +
+63135     +/******************************************************************************/
+63136     +/*                        Drop temporary variables                            */
+63137     +/******************************************************************************/
+63138     +DROP _UFormat _nInputMiss _nInputOutRange;
+MPRINT(EM_DIAGRAM):   DROP _UFormat _nInputMiss _nInputOutRange;
+63139     +DROP _I1 _I2 _I3 _I4_1 _I5_0 _I5_1 _I5_2 _I6_1 _I7_0 _I7_1;
+MPRINT(EM_DIAGRAM):   DROP _I1 _I2 _I3 _I4_1 _I5_0 _I5_1 _I5_2 _I6_1 _I7_0 _I7_1;
+63140     +DROP _I7_2 _I8_0 _I8_1 _I8_2 _I9_0 _I9_1 _I9_2 _I10_0 _I10_1 _I10_2;
+MPRINT(EM_DIAGRAM):   DROP _I7_2 _I8_0 _I8_1 _I8_2 _I9_0 _I9_1 _I9_2 _I10_0 _I10_1 _I10_2;
+63141     +DROP _I11_0 _I11_1 _I11_2 _I12_1 _I13_1 _I14_0 _I14_1 _I14_2 _I14_3 _I15_1;
+MPRINT(EM_DIAGRAM):   DROP _I11_0 _I11_1 _I11_2 _I12_1 _I13_1 _I14_0 _I14_1 _I14_2 _I14_3 _I15_1;
+63142     +DROP _I16_0 _I16_1 _I16_2 _I17_0 _I17_1 _I17_2 _I18_0 _I18_1 _I18_2 _I19_1;
+MPRINT(EM_DIAGRAM):   DROP _I16_0 _I16_1 _I16_2 _I17_0 _I17_1 _I17_2 _I18_0 _I18_1 _I18_2 _I19_1;
+63143     +DROP _H1 _H2 _H3 _H4 _H5 _H6;
+MPRINT(EM_DIAGRAM):   DROP _H1 _H2 _H3 _H4 _H5 _H6;
+63144     +DROP _T1_0;
+MPRINT(EM_DIAGRAM):   DROP _T1_0;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(EM_DIAGRAM):   run;
+63145      run;
+
+NOTE: DATA STEP view saved on file WORK._SCORETRAIN.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_TRAIN.VIEW used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.11 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.12 seconds
+      cpu time            0.12 seconds
+      
+
+63146      filename _emscr;
+MPRINT(EM_DIAGRAM):   filename _emscr;
+NOTE: Fileref _EMSCR has been deassigned.
+63147      data _null_;
+MPRINT(EM_DIAGRAM):    data _null_;
+63148      set EMWS1.HPNNA_Churn_DM;
+MPRINT(EM_DIAGRAM):   set EMWS1.HPNNA_Churn_DM;
+63149      where _TYPE_ in('MATRIX', 'DECPRIOR');
+MPRINT(EM_DIAGRAM):   where _TYPE_ in('MATRIX', 'DECPRIOR');
+63150      select(_TYPE_);
+MPRINT(EM_DIAGRAM):   select(_TYPE_);
+63151      when('MATRIX') call symput('useDec', strip(use));
+MPRINT(EM_DIAGRAM):   when('MATRIX') call symput('useDec', strip(use));
+63152      when('DECPRIOR') call symput('usePrior', strip(use));
+MPRINT(EM_DIAGRAM):   when('DECPRIOR') call symput('usePrior', strip(use));
+63153      otherwise;
+MPRINT(EM_DIAGRAM):   otherwise;
+63154      end;
+MPRINT(EM_DIAGRAM):   end;
+63155      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.HPNNA_CHURN_DM.
+      WHERE _TYPE_ in ('DECPRIOR', 'MATRIX');
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63156      filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas" MOD;
+MPRINT(EM_DIAGRAM):    filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas" MOD;
+63157      %makeClassificationVars(target=Churn, data=_ScoreTrain, decmeta=EMWS1.HPNNA_Churn_DM, intoVar=Y, publish=N, fref=_emscr);
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set EMWS1.HPNNA_Churn_DM end=eof;
+The SAS System
+
+MPRINT(MAKECLASSIFICATIONVARS):   where _TYPE_='PREDICTED';
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('pred_vars'!!strip(put(_N_,BEST.)), strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('pred_levels'!!strip(put(_N_,BEST.)), strip(tranwrd(LEVEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   if eof then call symput('numLevels', strip(put(_N_,BEST.)));
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.HPNNA_CHURN_DM.
+      WHERE _TYPE_='PREDICTED';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set EMWS1.HPNNA_Churn_DM;
+MPRINT(MAKECLASSIFICATIONVARS):   where _TYPE_ in('INTO', 'FROM');
+MPRINT(MAKECLASSIFICATIONVARS):   if _TYPE_ = 'INTO' then do;
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('into_var', strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('into_label', strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   end;
+MPRINT(MAKECLASSIFICATIONVARS):   else do;
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('from_var', strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('from_label', strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   end;
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.HPNNA_CHURN_DM.
+      WHERE _TYPE_ in ('FROM', 'INTO');
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set sashelp.vformat;
+MPRINT(MAKECLASSIFICATIONVARS):   where upcase(fmtname)="$3";
+MPRINT(MAKECLASSIFICATIONVARS):   if libname ne '' and memname ne '' then call symput('_fmtcat', strip(libname)!!'.'!!memname);
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 0 observations read from the data set SASHELP.VFORMAT.
+      WHERE UPCASE(fmtname)='$3';
+NOTE: DATA statement used (Total process time):
+      real time           0.41 seconds
+      cpu time            0.40 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   length string $200 token $8 k len 8;
+MPRINT(MAKECLASSIFICATIONVARS):   file _emscr MOD;
+MPRINT(MAKECLASSIFICATIONVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "*Computing Classification Vars: Churn;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length I_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label  I_Churn = 'Into: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length _format200 $200;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "drop _format200;";
+MPRINT(MAKECLASSIFICATIONVARS):  ;
+MPRINT(MAKECLASSIFICATIONVARS):   put "length F_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label  F_Churn = 'From: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_format200= PUT( Churn, $3. );";
+MPRINT(MAKECLASSIFICATIONVARS):   put
+MPRINT(MAKECLASSIFICATIONVARS):   "F_Churn=dmnorm(_format200,32); ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_format200= ' ' ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length _p_ 8;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_p_= 0 ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "drop _p_ ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if P_ChurnYes - _p_ > 1E-8 then do ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _p_= P_ChurnYes ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _format200='YES';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "end;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if P_ChurnNo - _p_ > 1E-8 then do ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _p_= P_ChurnNo ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _format200='NO';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "end;";
+MPRINT(MAKECLASSIFICATIONVARS):   put
+MPRINT(MAKECLASSIFICATIONVARS):   "I_Churn=dmnorm(_format200,32); ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length U_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label U_Churn = 'Unnormalized Into: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "format U_Churn $3.;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if I_Churn='YES' then";
+MPRINT(MAKECLASSIFICATIONVARS):   put "U_Churn='YES';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if I_Churn='NO' then";
+MPRINT(MAKECLASSIFICATIONVARS):   put "U_Churn='NO';";
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: Variable string is uninitialized.
+NOTE: Variable token is uninitialized.
+NOTE: Variable k is uninitialized.
+NOTE: Variable len is uninitialized.
+NOTE: The file _EMSCR is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=15618,
+      Last Modified=30Nov2026:18:07:00,
+      Create Time=30Nov2026:18:01:29
+
+NOTE: 31 records were written to the file _EMSCR.
+      The minimum record length was 4.
+      The maximum record length was 63.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DIAGRAM):  ;
+63158      filename _emscr;
+MPRINT(EM_DIAGRAM):   filename _emscr;
+NOTE: Fileref _EMSCR has been deassigned.
+63159      filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMPUBLISHSCORE.sas" MOD;
+MPRINT(EM_DIAGRAM):    filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMPUBLISHSCORE.sas" MOD;
+63160      %makeClassificationVars(target=Churn, data=_ScoreTrain, decmeta=EMWS1.HPNNA_Churn_DM, intoVar=Y, publish=Y, fref=_emscr);
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set EMWS1.HPNNA_Churn_DM end=eof;
+MPRINT(MAKECLASSIFICATIONVARS):   where _TYPE_='PREDICTED';
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('pred_vars'!!strip(put(_N_,BEST.)), strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('pred_levels'!!strip(put(_N_,BEST.)), strip(tranwrd(LEVEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   if eof then call symput('numLevels', strip(put(_N_,BEST.)));
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.HPNNA_CHURN_DM.
+      WHERE _TYPE_='PREDICTED';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set EMWS1.HPNNA_Churn_DM;
+MPRINT(MAKECLASSIFICATIONVARS):   where _TYPE_ in('INTO', 'FROM');
+MPRINT(MAKECLASSIFICATIONVARS):   if _TYPE_ = 'INTO' then do;
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('into_var', strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('into_label', strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   end;
+MPRINT(MAKECLASSIFICATIONVARS):   else do;
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('from_var', strip(Variable));
+MPRINT(MAKECLASSIFICATIONVARS):   call symput('from_label', strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKECLASSIFICATIONVARS):   end;
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.HPNNA_CHURN_DM.
+      WHERE _TYPE_ in ('FROM', 'INTO');
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   set sashelp.vformat;
+MPRINT(MAKECLASSIFICATIONVARS):   where upcase(fmtname)="$3";
+MPRINT(MAKECLASSIFICATIONVARS):   if libname ne '' and memname ne '' then call symput('_fmtcat', strip(libname)!!'.'!!memname);
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: There were 0 observations read from the data set SASHELP.VFORMAT.
+      WHERE UPCASE(fmtname)='$3';
+NOTE: DATA statement used (Total process time):
+      real time           0.44 seconds
+      cpu time            0.42 seconds
+      
+
+MPRINT(MAKECLASSIFICATIONVARS):   data _null_;
+MPRINT(MAKECLASSIFICATIONVARS):   length string $200 token $8 k len 8;
+MPRINT(MAKECLASSIFICATIONVARS):   file _emscr MOD;
+MPRINT(MAKECLASSIFICATIONVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "*Computing Classification Vars: Churn;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length I_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label  I_Churn = 'Into: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length _format200 $200;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "drop _format200;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_format200= ' ' ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length _p_ 8;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "_p_= 0 ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "drop _p_ ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if P_ChurnYes - _p_ > 1E-8 then do ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _p_= P_ChurnYes ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _format200='YES';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "end;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if P_ChurnNo - _p_ > 1E-8 then do ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _p_= P_ChurnNo ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "   _format200='NO';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "end;";
+MPRINT(MAKECLASSIFICATIONVARS):   put
+MPRINT(MAKECLASSIFICATIONVARS):   "I_Churn=dmnorm(_format200,32); ;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "length U_Churn $3;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "label U_Churn = 'Unnormalized Into: Churn';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "format U_Churn $3.;";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if I_Churn='YES' then";
+MPRINT(MAKECLASSIFICATIONVARS):   put "U_Churn='YES';";
+MPRINT(MAKECLASSIFICATIONVARS):   put "if I_Churn='NO' then";
+MPRINT(MAKECLASSIFICATIONVARS):   put "U_Churn='NO';";
+MPRINT(MAKECLASSIFICATIONVARS):   run;
+
+NOTE: Variable string is uninitialized.
+NOTE: Variable token is uninitialized.
+NOTE: Variable k is uninitialized.
+NOTE: Variable len is uninitialized.
+NOTE: The file _EMSCR is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMPUBLISHSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=15650,
+      Last Modified=30Nov2026:18:07:00,
+      Create Time=30Nov2026:18:01:29
+
+NOTE: 27 records were written to the file _EMSCR.
+      The minimum record length was 4.
+      The maximum record length was 63.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DIAGRAM):  ;
+63161      filename _emscr;
+MPRINT(EM_DIAGRAM):   filename _emscr;
+NOTE: Fileref _EMSCR has been deassigned.
+63162      filename _f1 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\POSTEPSCORECODE.sas";
+MPRINT(EM_DIAGRAM):    filename _f1 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\POSTEPSCORECODE.sas";
+63163      filename _f2 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMPUBLISHSCORE.sas";
+MPRINT(EM_DIAGRAM):   filename _f2 "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMPUBLISHSCORE.sas";
+63164      %em_copyfile(infref=_f1, outfref=_f2, append=Y);
+MPRINT(EM_DIAGRAM):  ;
+63165      filename _f1;
+MPRINT(EM_DIAGRAM):   filename _f1;
+NOTE: Fileref _F1 has been deassigned.
+63166      filename _f2;
+MPRINT(EM_DIAGRAM):   filename _f2;
+NOTE: Fileref _F2 has been deassigned.
+63167      filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas" MOD;
+MPRINT(EM_DIAGRAM):    filename _emscr "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas" MOD;
+63168      %makeResidualVars(target=Churn, decmeta=EMWS1.HPNNA_Churn_DM, fref=_emscr);
+MPRINT(MAKERESIDUALVARS):   data _null_;
+MPRINT(MAKERESIDUALVARS):   set EMWS1.HPNNA_Churn_DM end=eof;
+MPRINT(MAKERESIDUALVARS):   where _TYPE_ in('TARGET', 'FROM');
+MPRINT(MAKERESIDUALVARS):   if _TYPE_='TARGET' then call symput('target_level', strip(LEVEL));
+MPRINT(MAKERESIDUALVARS):   else call symput('from_var', strip(VARIABLE));
+MPRINT(MAKERESIDUALVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.HPNNA_CHURN_DM.
+      WHERE _TYPE_ in ('FROM', 'TARGET');
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(MAKERESIDUALVARS):   data _null_;
+MPRINT(MAKERESIDUALVARS):   set EMWS1.HPNNA_Churn_DM;
+MPRINT(MAKERESIDUALVARS):   where _TYPE_ ='PREDICTED';
+MPRINT(MAKERESIDUALVARS):   call symput('pred_vars'!!strip(put(_N_,BEST.)), strip(Variable));
+MPRINT(MAKERESIDUALVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.HPNNA_CHURN_DM.
+      WHERE _TYPE_='PREDICTED';
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(MAKERESIDUALVARS):   data _null_;
+MPRINT(MAKERESIDUALVARS):   set EMWS1.HPNNA_Churn_DM end=eof;
+MPRINT(MAKERESIDUALVARS):   where _TYPE_ ='RESIDUAL';
+MPRINT(MAKERESIDUALVARS):   call symput('res_vars'!!strip(put(_N_,BEST.)), strip(Variable));
+MPRINT(MAKERESIDUALVARS):   call symput('res_labels'!!strip(put(_N_,BEST.)), strip(tranwrd(LABEL,"'","''")));
+MPRINT(MAKERESIDUALVARS):   call symput('res_levels'!!strip(put(_N_,BEST.)), strip(tranwrd(LEVEL,"'","''")));
+MPRINT(MAKERESIDUALVARS):   if eof then call symput('numLevels', strip(put(_N_,BEST.)));
+MPRINT(MAKERESIDUALVARS):   run;
+
+NOTE: There were 2 observations read from the data set EMWS1.HPNNA_CHURN_DM.
+      WHERE _TYPE_='RESIDUAL';
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(MAKERESIDUALVARS):   data _null_;
+MPRINT(MAKERESIDUALVARS):   file _emscr;
+MPRINT(MAKERESIDUALVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKERESIDUALVARS):   put "*Computing Residual Vars: Churn;";
+MPRINT(MAKERESIDUALVARS):   put "*------------------------------------------------------------*;";
+MPRINT(MAKERESIDUALVARS):   put "Length R_ChurnYes 8;";
+MPRINT(MAKERESIDUALVARS):   put "Label R_ChurnYes='Residual: Churn=Yes';";
+MPRINT(MAKERESIDUALVARS):   put "Length R_ChurnNo 8;";
+MPRINT(MAKERESIDUALVARS):   put "Label R_ChurnNo='Residual: Churn=No';";
+MPRINT(MAKERESIDUALVARS):   put "if ";
+MPRINT(MAKERESIDUALVARS):   put " F_Churn ne 'YES'";
+MPRINT(MAKERESIDUALVARS):   put "and F_Churn ne 'NO'";
+MPRINT(MAKERESIDUALVARS):   put " then do;";
+MPRINT(MAKERESIDUALVARS):   put "R_ChurnYes=.;";
+MPRINT(MAKERESIDUALVARS):   put "R_ChurnNo=.;";
+MPRINT(MAKERESIDUALVARS):   put "end;";
+MPRINT(MAKERESIDUALVARS):   put "else do;";
+MPRINT(MAKERESIDUALVARS):   put "R_ChurnYes= - P_ChurnYes;";
+MPRINT(MAKERESIDUALVARS):   put "R_ChurnNo= - P_ChurnNo;";
+MPRINT(MAKERESIDUALVARS):   put "select(F_Churn);";
+MPRINT(MAKERESIDUALVARS):   put "when('YES')R_ChurnYes= R_ChurnYes+1;";
+MPRINT(MAKERESIDUALVARS):   put "when('NO')R_ChurnNo= R_ChurnNo+1;";
+MPRINT(MAKERESIDUALVARS):   put 'otherwise;';
+MPRINT(MAKERESIDUALVARS):   put 'end;';
+MPRINT(MAKERESIDUALVARS):   put 'end;';
+MPRINT(MAKERESIDUALVARS):   run;
+
+NOTE: The file _EMSCR is:
+      Filename=C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas,
+      RECFM=V,LRECL=32767,File Size (bytes)=16428,
+      Last Modified=30Nov2026:18:07:02,
+      Create Time=30Nov2026:18:01:29
+
+NOTE: 23 records were written to the file _EMSCR.
+      The minimum record length was 3.
+      The maximum record length was 63.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DIAGRAM):  ;
+63169      filename _emscr;
+MPRINT(EM_DIAGRAM):   filename _emscr;
+NOTE: Fileref _EMSCR has been deassigned.
+63170      filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):    filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * HPNNA: Scoring DATA data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+63171      *------------------------------------------------------------*;
+63172      * HPNNA: Scoring DATA data;
+63173      *------------------------------------------------------------*;
+63174      data EMWS1.HPNNA_TRAIN
+63175      / view=EMWS1.HPNNA_TRAIN
+63176      ;
+MPRINT(EM_DIAGRAM):   data EMWS1.HPNNA_TRAIN / view=EMWS1.HPNNA_TRAIN ;
+63177      set EMWS1.Impt_TRAIN
+63178      ;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_TRAIN ;
+63179      %inc emflow;
+NOTE: %INCLUDE (level 1) file EMFLOW is file C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas.
+63180     +LENGTH _UFormat $ 32;
+MPRINT(EM_DIAGRAM):   LENGTH _UFormat $ 32;
+63181     +_UFormat = ' ';
+MPRINT(EM_DIAGRAM):   _UFormat = ' ';
+63182     +LENGTH _WARN_ $4;
+MPRINT(EM_DIAGRAM):   LENGTH _WARN_ $4;
+63183     +LABEL _WARN_ = 'Warnings';
+MPRINT(EM_DIAGRAM):   LABEL _WARN_ = 'Warnings';
+63184     +_WARN_ = '    ';
+MPRINT(EM_DIAGRAM):   _WARN_ = '    ';
+63185     +_nInputMiss = 0;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 0;
+63186     +_nInputOutRange = 0;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 0;
+63187     +
+63188     +/******************************************************************************/
+63189     +/*                    Calculate Standardized Inputs                           */
+63190     +/******************************************************************************/
+63191     +
+63192     +_I1 = IMP_TotalCharges;
+MPRINT(EM_DIAGRAM):   _I1 = IMP_TotalCharges;
+63193     +IF MISSING(IMP_TotalCharges) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(IMP_TotalCharges) THEN DO;
+63194     +    _I1 = 2283.27743298659; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I1 = 2283.27743298659;
+63195     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63196     +END;
+MPRINT(EM_DIAGRAM):   END;
+63197     +_I1 = 2 * ( _I1 - 18.8 ) / 8666 - 1;
+MPRINT(EM_DIAGRAM):   _I1 = 2 * ( _I1 - 18.8 ) / 8666 - 1;
+63198     +
+63199     +_I2 = MonthlyCharges;
+MPRINT(EM_DIAGRAM):   _I2 = MonthlyCharges;
+63200     +IF MISSING(MonthlyCharges) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(MonthlyCharges) THEN DO;
+63201     +    _I2 = 64.7616924605991; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I2 = 64.7616924605991;
+63202     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63203     +END;
+MPRINT(EM_DIAGRAM):   END;
+63204     +_I2 = 2 * ( _I2 - 18.25 ) / 100.5 - 1;
+MPRINT(EM_DIAGRAM):   _I2 = 2 * ( _I2 - 18.25 ) / 100.5 - 1;
+63205     +
+63206     +_I3 = tenure;
+MPRINT(EM_DIAGRAM):   _I3 = tenure;
+63207     +IF MISSING(tenure) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(tenure) THEN DO;
+63208     +    _I3 = 32.3711486582422; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I3 = 32.3711486582422;
+63209     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63210     +END;
+MPRINT(EM_DIAGRAM):   END;
+63211     +_I3 = 2 * ( _I3 ) / 72 - 1;
+MPRINT(EM_DIAGRAM):   _I3 = 2 * ( _I3 ) / 72 - 1;
+63212     +
+63213     +_I4_1 = 0;
+MPRINT(EM_DIAGRAM):   _I4_1 = 0;
+63214     +IF MISSING(SeniorCitizen) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(SeniorCitizen) THEN _nInputMiss = 1;
+63215     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63216     +    _UFormat = LEFT(UPCASE(PUT( SeniorCitizen, BEST. )));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE(PUT( SeniorCitizen, BEST. )));
+63217     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63218     +        WHEN ( "0" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "0" ) ;
+63219     +        WHEN ( "1" ) _I4_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "1" ) _I4_1 = 1;
+63220     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+63221     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63222     +END;
+MPRINT(EM_DIAGRAM):   END;
+63223     +
+63224     +_I5_0 = 0;
+MPRINT(EM_DIAGRAM):   _I5_0 = 0;
+63225     +_I5_1 = 0;
+MPRINT(EM_DIAGRAM):   _I5_1 = 0;
+63226     +_I5_2 = 0;
+MPRINT(EM_DIAGRAM):   _I5_2 = 0;
+63227     +IF MISSING(Contract) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(Contract) THEN DO;
+63228     +    _I5_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I5_0 = 1;
+63229     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63230     +END;
+MPRINT(EM_DIAGRAM):   END;
+63231     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63232     +    _UFormat = LEFT(UPCASE( Contract ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Contract ));
+63233     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63234     +        WHEN ( "MONTH-TO-MONTH" ) _I5_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MONTH-TO-MONTH" ) _I5_0 = 1;
+63235     +        WHEN ( "ONE YEAR" ) _I5_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "ONE YEAR" ) _I5_1 = 1;
+63236     +        WHEN ( "TWO YEAR" ) _I5_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "TWO YEAR" ) _I5_2 = 1;
+63237     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63238     +            _I5_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I5_0 = 1;
+63239     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63240     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63241     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63242     +END;
+MPRINT(EM_DIAGRAM):   END;
+63243     +
+63244     +_I6_1 = 0;
+MPRINT(EM_DIAGRAM):   _I6_1 = 0;
+63245     +IF MISSING(Dependents) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(Dependents) THEN _nInputMiss = 1;
+63246     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63247     +    _UFormat = LEFT(UPCASE( Dependents ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Dependents ));
+63248     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63249     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+63250     +        WHEN ( "YES" ) _I6_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I6_1 = 1;
+63251     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+63252     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63253     +END;
+MPRINT(EM_DIAGRAM):   END;
+63254     +
+63255     +_I7_0 = 0;
+MPRINT(EM_DIAGRAM):   _I7_0 = 0;
+63256     +_I7_1 = 0;
+MPRINT(EM_DIAGRAM):   _I7_1 = 0;
+63257     +_I7_2 = 0;
+MPRINT(EM_DIAGRAM):   _I7_2 = 0;
+63258     +IF MISSING(DeviceProtection) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(DeviceProtection) THEN DO;
+63259     +    _I7_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I7_0 = 1;
+63260     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63261     +END;
+MPRINT(EM_DIAGRAM):   END;
+63262     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63263     +    _UFormat = LEFT(UPCASE( DeviceProtection ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( DeviceProtection ));
+63264     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63265     +        WHEN ( "NO" ) _I7_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I7_0 = 1;
+63266     +        WHEN ( "NO INTERNET SERVICE" ) _I7_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I7_1 = 1;
+63267     +        WHEN ( "YES" ) _I7_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I7_2 = 1;
+63268     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63269     +            _I7_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I7_0 = 1;
+63270     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63271     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63272     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63273     +END;
+MPRINT(EM_DIAGRAM):   END;
+63274     +
+63275     +_I8_0 = 0;
+MPRINT(EM_DIAGRAM):   _I8_0 = 0;
+63276     +_I8_1 = 0;
+MPRINT(EM_DIAGRAM):   _I8_1 = 0;
+63277     +_I8_2 = 0;
+MPRINT(EM_DIAGRAM):   _I8_2 = 0;
+63278     +IF MISSING(InternetService) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(InternetService) THEN DO;
+63279     +    _I8_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I8_1 = 1;
+63280     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63281     +END;
+MPRINT(EM_DIAGRAM):   END;
+63282     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63283     +    _UFormat = LEFT(UPCASE( InternetService ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( InternetService ));
+63284     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63285     +        WHEN ( "DSL" ) _I8_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "DSL" ) _I8_0 = 1;
+63286     +        WHEN ( "FIBER OPTIC" ) _I8_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "FIBER OPTIC" ) _I8_1 = 1;
+63287     +        WHEN ( "NO" ) _I8_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I8_2 = 1;
+63288     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63289     +            _I8_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I8_1 = 1;
+63290     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63291     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63292     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63293     +END;
+MPRINT(EM_DIAGRAM):   END;
+63294     +
+63295     +_I9_0 = 0;
+MPRINT(EM_DIAGRAM):   _I9_0 = 0;
+63296     +_I9_1 = 0;
+MPRINT(EM_DIAGRAM):   _I9_1 = 0;
+63297     +_I9_2 = 0;
+MPRINT(EM_DIAGRAM):   _I9_2 = 0;
+63298     +IF MISSING(MultipleLines) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(MultipleLines) THEN DO;
+63299     +    _I9_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I9_0 = 1;
+63300     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63301     +END;
+MPRINT(EM_DIAGRAM):   END;
+63302     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63303     +    _UFormat = LEFT(UPCASE( MultipleLines ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( MultipleLines ));
+63304     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63305     +        WHEN ( "NO" ) _I9_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I9_0 = 1;
+63306     +        WHEN ( "NO PHONE SERVICE" ) _I9_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO PHONE SERVICE" ) _I9_1 = 1;
+63307     +        WHEN ( "YES" ) _I9_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I9_2 = 1;
+63308     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63309     +            _I9_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I9_0 = 1;
+63310     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63311     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63312     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63313     +END;
+MPRINT(EM_DIAGRAM):   END;
+63314     +
+63315     +_I10_0 = 0;
+MPRINT(EM_DIAGRAM):   _I10_0 = 0;
+63316     +_I10_1 = 0;
+MPRINT(EM_DIAGRAM):   _I10_1 = 0;
+63317     +_I10_2 = 0;
+MPRINT(EM_DIAGRAM):   _I10_2 = 0;
+63318     +IF MISSING(OnlineBackup) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(OnlineBackup) THEN DO;
+63319     +    _I10_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I10_0 = 1;
+63320     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63321     +END;
+MPRINT(EM_DIAGRAM):   END;
+63322     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63323     +    _UFormat = LEFT(UPCASE( OnlineBackup ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( OnlineBackup ));
+63324     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63325     +        WHEN ( "NO" ) _I10_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I10_0 = 1;
+63326     +        WHEN ( "NO INTERNET SERVICE" ) _I10_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I10_1 = 1;
+63327     +        WHEN ( "YES" ) _I10_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I10_2 = 1;
+63328     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63329     +            _I10_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I10_0 = 1;
+63330     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63331     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63332     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63333     +END;
+MPRINT(EM_DIAGRAM):   END;
+63334     +
+63335     +_I11_0 = 0;
+MPRINT(EM_DIAGRAM):   _I11_0 = 0;
+63336     +_I11_1 = 0;
+MPRINT(EM_DIAGRAM):   _I11_1 = 0;
+63337     +_I11_2 = 0;
+MPRINT(EM_DIAGRAM):   _I11_2 = 0;
+63338     +IF MISSING(OnlineSecurity) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(OnlineSecurity) THEN DO;
+63339     +    _I11_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I11_0 = 1;
+63340     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63341     +END;
+MPRINT(EM_DIAGRAM):   END;
+63342     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63343     +    _UFormat = LEFT(UPCASE( OnlineSecurity ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( OnlineSecurity ));
+63344     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63345     +        WHEN ( "NO" ) _I11_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I11_0 = 1;
+63346     +        WHEN ( "NO INTERNET SERVICE" ) _I11_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I11_1 = 1;
+63347     +        WHEN ( "YES" ) _I11_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I11_2 = 1;
+63348     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63349     +            _I11_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I11_0 = 1;
+63350     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63351     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63352     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63353     +END;
+MPRINT(EM_DIAGRAM):   END;
+63354     +
+63355     +_I12_1 = 0;
+MPRINT(EM_DIAGRAM):   _I12_1 = 0;
+63356     +IF MISSING(PaperlessBilling) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PaperlessBilling) THEN DO;
+63357     +    _I12_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I12_1 = 1;
+63358     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63359     +END;
+MPRINT(EM_DIAGRAM):   END;
+63360     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63361     +    _UFormat = LEFT(UPCASE( PaperlessBilling ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PaperlessBilling ));
+63362     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63363     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+63364     +        WHEN ( "YES" ) _I12_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I12_1 = 1;
+63365     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63366     +            _I12_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I12_1 = 1;
+63367     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63368     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63369     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63370     +END;
+MPRINT(EM_DIAGRAM):   END;
+63371     +
+63372     +_I13_1 = 0;
+MPRINT(EM_DIAGRAM):   _I13_1 = 0;
+63373     +IF MISSING(Partner) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(Partner) THEN _nInputMiss = 1;
+63374     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63375     +    _UFormat = LEFT(UPCASE( Partner ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Partner ));
+63376     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63377     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+63378     +        WHEN ( "YES" ) _I13_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I13_1 = 1;
+63379     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+63380     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63381     +END;
+MPRINT(EM_DIAGRAM):   END;
+63382     +
+63383     +_I14_0 = 0;
+MPRINT(EM_DIAGRAM):   _I14_0 = 0;
+63384     +_I14_1 = 0;
+MPRINT(EM_DIAGRAM):   _I14_1 = 0;
+63385     +_I14_2 = 0;
+MPRINT(EM_DIAGRAM):   _I14_2 = 0;
+63386     +_I14_3 = 0;
+MPRINT(EM_DIAGRAM):   _I14_3 = 0;
+63387     +IF MISSING(PaymentMethod) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PaymentMethod) THEN DO;
+63388     +    _I14_2 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I14_2 = 1;
+63389     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63390     +END;
+MPRINT(EM_DIAGRAM):   END;
+63391     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63392     +    _UFormat = LEFT(UPCASE( PaymentMethod ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PaymentMethod ));
+63393     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63394     +        WHEN ( "BANK TRANSFER (AUTOMATIC)" ) _I14_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "BANK TRANSFER (AUTOMATIC)" ) _I14_0 = 1;
+63395     +        WHEN ( "CREDIT CARD (AUTOMATIC)" ) _I14_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "CREDIT CARD (AUTOMATIC)" ) _I14_1 = 1;
+63396     +        WHEN ( "ELECTRONIC CHECK" ) _I14_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "ELECTRONIC CHECK" ) _I14_2 = 1;
+63397     +        WHEN ( "MAILED CHECK" ) _I14_3 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MAILED CHECK" ) _I14_3 = 1;
+63398     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63399     +            _I14_2 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I14_2 = 1;
+63400     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63401     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63402     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63403     +END;
+MPRINT(EM_DIAGRAM):   END;
+63404     +
+63405     +_I15_1 = 0;
+MPRINT(EM_DIAGRAM):   _I15_1 = 0;
+63406     +IF MISSING(PhoneService) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PhoneService) THEN DO;
+63407     +    _I15_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I15_1 = 1;
+63408     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63409     +END;
+MPRINT(EM_DIAGRAM):   END;
+63410     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63411     +    _UFormat = LEFT(UPCASE( PhoneService ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PhoneService ));
+63412     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63413     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+63414     +        WHEN ( "YES" ) _I15_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I15_1 = 1;
+63415     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63416     +            _I15_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I15_1 = 1;
+63417     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63418     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63419     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63420     +END;
+MPRINT(EM_DIAGRAM):   END;
+63421     +
+63422     +_I16_0 = 0;
+MPRINT(EM_DIAGRAM):   _I16_0 = 0;
+63423     +_I16_1 = 0;
+MPRINT(EM_DIAGRAM):   _I16_1 = 0;
+63424     +_I16_2 = 0;
+MPRINT(EM_DIAGRAM):   _I16_2 = 0;
+63425     +IF MISSING(StreamingMovies) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(StreamingMovies) THEN DO;
+63426     +    _I16_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I16_0 = 1;
+63427     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63428     +END;
+MPRINT(EM_DIAGRAM):   END;
+63429     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63430     +    _UFormat = LEFT(UPCASE( StreamingMovies ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( StreamingMovies ));
+63431     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63432     +        WHEN ( "NO" ) _I16_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I16_0 = 1;
+63433     +        WHEN ( "NO INTERNET SERVICE" ) _I16_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I16_1 = 1;
+63434     +        WHEN ( "YES" ) _I16_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I16_2 = 1;
+63435     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63436     +            _I16_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I16_0 = 1;
+63437     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63438     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63439     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63440     +END;
+MPRINT(EM_DIAGRAM):   END;
+63441     +
+63442     +_I17_0 = 0;
+MPRINT(EM_DIAGRAM):   _I17_0 = 0;
+63443     +_I17_1 = 0;
+MPRINT(EM_DIAGRAM):   _I17_1 = 0;
+63444     +_I17_2 = 0;
+MPRINT(EM_DIAGRAM):   _I17_2 = 0;
+63445     +IF MISSING(StreamingTV) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(StreamingTV) THEN DO;
+63446     +    _I17_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I17_0 = 1;
+63447     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63448     +END;
+MPRINT(EM_DIAGRAM):   END;
+63449     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63450     +    _UFormat = LEFT(UPCASE( StreamingTV ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( StreamingTV ));
+63451     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63452     +        WHEN ( "NO" ) _I17_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I17_0 = 1;
+63453     +        WHEN ( "NO INTERNET SERVICE" ) _I17_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I17_1 = 1;
+63454     +        WHEN ( "YES" ) _I17_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I17_2 = 1;
+63455     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63456     +            _I17_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I17_0 = 1;
+63457     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63458     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63459     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63460     +END;
+MPRINT(EM_DIAGRAM):   END;
+63461     +
+63462     +_I18_0 = 0;
+MPRINT(EM_DIAGRAM):   _I18_0 = 0;
+63463     +_I18_1 = 0;
+MPRINT(EM_DIAGRAM):   _I18_1 = 0;
+63464     +_I18_2 = 0;
+MPRINT(EM_DIAGRAM):   _I18_2 = 0;
+63465     +IF MISSING(TechSupport) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(TechSupport) THEN DO;
+63466     +    _I18_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I18_0 = 1;
+63467     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63468     +END;
+MPRINT(EM_DIAGRAM):   END;
+63469     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63470     +    _UFormat = LEFT(UPCASE( TechSupport ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( TechSupport ));
+63471     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63472     +        WHEN ( "NO" ) _I18_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I18_0 = 1;
+63473     +        WHEN ( "NO INTERNET SERVICE" ) _I18_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I18_1 = 1;
+63474     +        WHEN ( "YES" ) _I18_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I18_2 = 1;
+63475     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63476     +            _I18_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I18_0 = 1;
+63477     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63478     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63479     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63480     +END;
+MPRINT(EM_DIAGRAM):   END;
+63481     +
+63482     +_I19_1 = 0;
+MPRINT(EM_DIAGRAM):   _I19_1 = 0;
+63483     +IF MISSING(gender) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(gender) THEN DO;
+63484     +    _I19_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I19_1 = 1;
+63485     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63486     +END;
+MPRINT(EM_DIAGRAM):   END;
+63487     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63488     +    _UFormat = LEFT(UPCASE( gender ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( gender ));
+63489     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63490     +        WHEN ( "FEMALE" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "FEMALE" ) ;
+63491     +        WHEN ( "MALE" ) _I19_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MALE" ) _I19_1 = 1;
+63492     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63493     +            _I19_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I19_1 = 1;
+63494     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63495     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63496     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63497     +END;
+MPRINT(EM_DIAGRAM):   END;
+63498     +
+63499     +/******************************************************************************/
+63500     +/*                              Set _WARN_ Value                              */
+63501     +/******************************************************************************/
+63502     +IF ( _nInputMiss GT 0) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _nInputMiss GT 0) THEN DO;
+63503     +    SUBSTR( _WARN_, 1, 1) = 'M';
+MPRINT(EM_DIAGRAM):   SUBSTR( _WARN_, 1, 1) = 'M';
+63504     +END;
+MPRINT(EM_DIAGRAM):   END;
+63505     +IF ( _nInputOutRange GT 0) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _nInputOutRange GT 0) THEN DO;
+63506     +    SUBSTR( _WARN_, 2, 1) = 'U';
+MPRINT(EM_DIAGRAM):   SUBSTR( _WARN_, 2, 1) = 'U';
+63507     +END;
+MPRINT(EM_DIAGRAM):   END;
+63508     +
+63509     +/******************************************************************************/
+63510     +/*                   Calculate Output of Hidden Layer 1                       */
+63511     +/******************************************************************************/
+63512     +
+63513     +_H1 = -0.52674732870981
+63514     +    + 0.53883525893695 * _I1
+63515     +    + 0.18648282523763 * _I2
+63516     +    - 1.91432710238913 * _I3
+63517     +    + 0.08745664161457 * _I4_1
+63518     +    + 0.29702378981015 * _I5_0
+63519     +    - 0.20687142755492 * _I5_1
+63520     +    - 0.6251633406293 * _I5_2
+63521     +    + 0.18401699177793 * _I6_1
+63522     +    - 0.26013497176515 * _I7_0
+63523     +    - 0.16504157378242 * _I7_1
+63524     +    - 0.13891240673382 * _I7_2
+63525     +    - 0.12447781482386 * _I8_0
+63526     +    - 0.2608562228595 * _I8_1
+63527     +    - 0.13518240982502 * _I8_2
+63528     +    - 0.07251676169244 * _I9_0
+63529     +    - 0.37991044721387 * _I9_1
+63530     +    - 0.10842449347296 * _I9_2
+63531     +    - 0.09655199194371 * _I10_0
+63532     +    - 0.13719730987844 * _I10_1
+63533     +    - 0.28905590339606 * _I10_2
+63534     +    - 0.07522677428476 * _I11_0
+63535     +    - 0.13194129022764 * _I11_1
+63536     +    - 0.32646931430115 * _I11_2
+63537     +    + 0.03161548903531 * _I12_1
+63538     +    - 0.06210867565024 * _I13_1
+63539     +    - 0.07993786360561 * _I14_0
+63540     +    - 0.2510827189838 * _I14_1
+63541     +    - 0.21929771168712 * _I14_2
+63542     +    + 0.03465409526018 * _I14_3
+63543     +    - 0.17890243124317 * _I15_1
+63544     +    - 0.17928524119761 * _I16_0
+63545     +    - 0.13001312965181 * _I16_1
+63546     +    - 0.23024409520181 * _I16_2
+63547     +    - 0.18873655813598 * _I17_0
+63548     +    - 0.15325828949733 * _I17_1
+63549     +    - 0.21839163708621 * _I17_2
+63550     +    - 0.13247332963084 * _I18_0
+63551     +    - 0.16447444863498 * _I18_1
+63552     +    - 0.28575452533373 * _I18_2
+63553     +    - 0.09943934759088 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H1 = -0.52674732870981 + 0.53883525893695 * _I1 + 0.18648282523763 * _I2 - 1.91432710238913 * _I3 + 0.08745664161457 * _I4_1 + 0.29702378981015 * _I5_0 - 0.20687142755492 * _I5_1 - 0.6251633406293 * _I5_2 + 0.18401699177793 * _I6_1 
+- 0.26013497176515 * _I7_0 - 0.16504157378242 * _I7_1 - 0.13891240673382 * _I7_2 - 0.12447781482386 * _I8_0 - 0.2608562228595 * _I8_1 - 0.13518240982502 * _I8_2 - 0.07251676169244 * _I9_0 - 0.37991044721387 * _I9_1 - 0.10842449347296 * _I9_2 - 
+0.09655199194371 * _I10_0 - 0.13719730987844 * _I10_1 - 0.28905590339606 * _I10_2 - 0.07522677428476 * _I11_0 - 0.13194129022764 * _I11_1 - 0.32646931430115 * _I11_2 + 0.03161548903531 * _I12_1 - 0.06210867565024 * _I13_1 - 0.07993786360561 * _I14_0 - 
+0.2510827189838 * _I14_1 - 0.21929771168712 * _I14_2 + 0.03465409526018 * _I14_3 - 0.17890243124317 * _I15_1 - 0.17928524119761 * _I16_0 - 0.13001312965181 * _I16_1 - 0.23024409520181 * _I16_2 - 0.18873655813598 * _I17_0 - 0.15325828949733 * _I17_1 - 
+0.21839163708621 * _I17_2 - 0.13247332963084 * _I18_0 - 0.16447444863498 * _I18_1 - 0.28575452533373 * _I18_2 - 0.09943934759088 * _I19_1;
+63554     +IF ( _H1 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H1 GE 0 ) THEN DO;
+63555     +    _H1 = EXP( -2 * _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = EXP( -2 * _H1 );
+63556     +    _H1 = ( 1 - _H1 ) / ( 1 + _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = ( 1 - _H1 ) / ( 1 + _H1 );
+63557     +END;
+MPRINT(EM_DIAGRAM):   END;
+63558     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63559     +    _H1 = EXP( 2 * _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = EXP( 2 * _H1 );
+63560     +    _H1 = ( _H1 - 1 ) / ( _H1 + 1 );
+MPRINT(EM_DIAGRAM):   _H1 = ( _H1 - 1 ) / ( _H1 + 1 );
+63561     +END;
+MPRINT(EM_DIAGRAM):   END;
+63562     +
+63563     +_H2 = 0.27269458000679
+63564     +    - 0.37393603916886 * _I1
+63565     +    - 0.25941359535405 * _I2
+63566     +    + 0.62526175885137 * _I3
+63567     +    - 0.00202265440395 * _I4_1
+63568     +    - 0.20462662330174 * _I5_0
+63569     +    + 0.20892072095624 * _I5_1
+63570     +    + 0.29252075115038 * _I5_2
+63571     +    + 0.31282151458404 * _I6_1
+63572     +    - 0.02664681492816 * _I7_0
+63573     +    + 0.18458481365908 * _I7_1
+63574     +    + 0.10555165008213 * _I7_2
+63575     +    + 0.63333863663479 * _I8_0
+63576     +    - 0.53578534409903 * _I8_1
+63577     +    + 0.19714493143079 * _I8_2
+63578     +    + 0.50121708020176 * _I9_0
+63579     +    - 0.39030324217518 * _I9_1
+63580     +    + 0.18492914346156 * _I9_2
+63581     +    + 0.05361590848458 * _I10_0
+63582     +    + 0.21144520599806 * _I10_1
+63583     +    + 0.05272567182708 * _I10_2
+63584     +    - 0.05878158698298 * _I11_0
+63585     +    + 0.20945329999917 * _I11_1
+63586     +    + 0.10681069547492 * _I11_2
+63587     +    - 0.30441452387528 * _I12_1
+63588     +    - 0.10822937198875 * _I13_1
+63589     +    - 0.03111626321667 * _I14_0
+63590     +    + 0.04967847014385 * _I14_1
+63591     +    - 0.14263772844362 * _I14_2
+63592     +    + 0.39510185442426 * _I14_3
+63593     +    + 0.68163177287446 * _I15_1
+63594     +    + 0.09887861019724 * _I16_0
+63595     +    + 0.18386002372271 * _I16_1
+63596     +    - 0.02152015834711 * _I16_2
+63597     +    + 0.12832295033685 * _I17_0
+63598     +    + 0.2142725238018 * _I17_1
+63599     +    - 0.0025621172345 * _I17_2
+63600     +    - 0.04139231873019 * _I18_0
+63601     +    + 0.21081501706483 * _I18_1
+63602     +    + 0.10404050187496 * _I18_2
+63603     +    - 0.06276902183196 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H2 = 0.27269458000679 - 0.37393603916886 * _I1 - 0.25941359535405 * _I2 + 0.62526175885137 * _I3 - 0.00202265440395 * _I4_1 - 0.20462662330174 * _I5_0 + 0.20892072095624 * _I5_1 + 0.29252075115038 * _I5_2 + 0.31282151458404 * _I6_1 
+- 0.02664681492816 * _I7_0 + 0.18458481365908 * _I7_1 + 0.10555165008213 * _I7_2 + 0.63333863663479 * _I8_0 - 0.53578534409903 * _I8_1 + 0.19714493143079 * _I8_2 + 0.50121708020176 * _I9_0 - 0.39030324217518 * _I9_1 + 0.18492914346156 * _I9_2 + 
+0.05361590848458 * _I10_0 + 0.21144520599806 * _I10_1 + 0.05272567182708 * _I10_2 - 0.05878158698298 * _I11_0 + 0.20945329999917 * _I11_1 + 0.10681069547492 * _I11_2 - 0.30441452387528 * _I12_1 - 0.10822937198875 * _I13_1 - 0.03111626321667 * _I14_0 + 
+0.04967847014385 * _I14_1 - 0.14263772844362 * _I14_2 + 0.39510185442426 * _I14_3 + 0.68163177287446 * _I15_1 + 0.09887861019724 * _I16_0 + 0.18386002372271 * _I16_1 - 0.02152015834711 * _I16_2 + 0.12832295033685 * _I17_0 + 0.2142725238018 * _I17_1 - 
+0.0025621172345 * _I17_2 - 0.04139231873019 * _I18_0 + 0.21081501706483 * _I18_1 + 0.10404050187496 * _I18_2 - 0.06276902183196 * _I19_1;
+63604     +IF ( _H2 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H2 GE 0 ) THEN DO;
+63605     +    _H2 = EXP( -2 * _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = EXP( -2 * _H2 );
+63606     +    _H2 = ( 1 - _H2 ) / ( 1 + _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = ( 1 - _H2 ) / ( 1 + _H2 );
+63607     +END;
+MPRINT(EM_DIAGRAM):   END;
+63608     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63609     +    _H2 = EXP( 2 * _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = EXP( 2 * _H2 );
+63610     +    _H2 = ( _H2 - 1 ) / ( _H2 + 1 );
+MPRINT(EM_DIAGRAM):   _H2 = ( _H2 - 1 ) / ( _H2 + 1 );
+63611     +END;
+MPRINT(EM_DIAGRAM):   END;
+63612     +
+63613     +_H3 = -0.04996293071357
+63614     +    + 0.26806193085645 * _I1
+63615     +    - 0.1834778736393 * _I2
+63616     +    + 0.60665990170286 * _I3
+63617     +    - 0.20511645893166 * _I4_1
+63618     +    - 0.58283848865092 * _I5_0
+63619     +    - 0.22357476046995 * _I5_1
+63620     +    + 0.78426519005249 * _I5_2
+63621     +    + 0.3209399969148 * _I6_1
+63622     +    - 0.08616378097505 * _I7_0
+63623     +    + 0.10508211512336 * _I7_1
+63624     +    - 0.07044357793408 * _I7_2
+63625     +    + 0.05123490444019 * _I8_0
+63626     +    - 0.19120538292573 * _I8_1
+63627     +    + 0.07587108870231 * _I8_2
+63628     +    + 0.00782853510941 * _I9_0
+63629     +    + 0.0399942632445 * _I9_1
+63630     +    - 0.16551053739116 * _I9_2
+63631     +    + 0.04948045178718 * _I10_0
+63632     +    + 0.08960697366642 * _I10_1
+63633     +    - 0.20288801709805 * _I10_2
+63634     +    - 0.18105746278433 * _I11_0
+63635     +    + 0.10420264740851 * _I11_1
+63636     +    + 0.01128107482907 * _I11_2
+63637     +    - 0.1101652993384 * _I12_1
+63638     +    - 0.32507059490503 * _I13_1
+63639     +    + 0.16357663858595 * _I14_0
+63640     +    - 0.01365532314068 * _I14_1
+63641     +    - 0.69610371922028 * _I14_2
+63642     +    + 0.49287393478544 * _I14_3
+63643     +    - 0.13976373000164 * _I15_1
+63644     +    + 0.19217707647806 * _I16_0
+63645     +    + 0.06761398322825 * _I16_1
+63646     +    - 0.37258724865695 * _I16_2
+63647     +    + 0.00321697729299 * _I17_0
+63648     +    + 0.06243232170746 * _I17_1
+63649     +    - 0.15856017464917 * _I17_2
+63650     +    - 0.19342665965522 * _I18_0
+63651     +    + 0.06655234169432 * _I18_1
+63652     +    + 0.06520402247044 * _I18_2
+63653     +    - 0.09706060011161 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H3 = -0.04996293071357 + 0.26806193085645 * _I1 - 0.1834778736393 * _I2 + 0.60665990170286 * _I3 - 0.20511645893166 * _I4_1 - 0.58283848865092 * _I5_0 - 0.22357476046995 * _I5_1 + 0.78426519005249 * _I5_2 + 0.3209399969148 * _I6_1 - 
+0.08616378097505 * _I7_0 + 0.10508211512336 * _I7_1 - 0.07044357793408 * _I7_2 + 0.05123490444019 * _I8_0 - 0.19120538292573 * _I8_1 + 0.07587108870231 * _I8_2 + 0.00782853510941 * _I9_0 + 0.0399942632445 * _I9_1 - 0.16551053739116 * _I9_2 + 
+0.04948045178718 * _I10_0 + 0.08960697366642 * _I10_1 - 0.20288801709805 * _I10_2 - 0.18105746278433 * _I11_0 + 0.10420264740851 * _I11_1 + 0.01128107482907 * _I11_2 - 0.1101652993384 * _I12_1 - 0.32507059490503 * _I13_1 + 0.16357663858595 * _I14_0 - 
+0.01365532314068 * _I14_1 - 0.69610371922028 * _I14_2 + 0.49287393478544 * _I14_3 - 0.13976373000164 * _I15_1 + 0.19217707647806 * _I16_0 + 0.06761398322825 * _I16_1 - 0.37258724865695 * _I16_2 + 0.00321697729299 * _I17_0 + 0.06243232170746 * _I17_1 - 
+0.15856017464917 * _I17_2 - 0.19342665965522 * _I18_0 + 0.06655234169432 * _I18_1 + 0.06520402247044 * _I18_2 - 0.09706060011161 * _I19_1;
+63654     +IF ( _H3 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H3 GE 0 ) THEN DO;
+63655     +    _H3 = EXP( -2 * _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = EXP( -2 * _H3 );
+63656     +    _H3 = ( 1 - _H3 ) / ( 1 + _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = ( 1 - _H3 ) / ( 1 + _H3 );
+63657     +END;
+MPRINT(EM_DIAGRAM):   END;
+63658     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63659     +    _H3 = EXP( 2 * _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = EXP( 2 * _H3 );
+63660     +    _H3 = ( _H3 - 1 ) / ( _H3 + 1 );
+MPRINT(EM_DIAGRAM):   _H3 = ( _H3 - 1 ) / ( _H3 + 1 );
+63661     +END;
+MPRINT(EM_DIAGRAM):   END;
+63662     +
+63663     +/******************************************************************************/
+63664     +/*                   Calculate Output of Hidden Layer 2                       */
+63665     +/******************************************************************************/
+63666     +
+63667     +_H4 = 0.24528586618005
+63668     +    + 1.09822650765164 * _H1
+63669     +    - 0.46859032126613 * _H2
+63670     +    - 0.5354955733719 * _H3;
+MPRINT(EM_DIAGRAM):   _H4 = 0.24528586618005 + 1.09822650765164 * _H1 - 0.46859032126613 * _H2 - 0.5354955733719 * _H3;
+63671     +IF ( _H4 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H4 GE 0 ) THEN DO;
+63672     +    _H4 = EXP( -2 * _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = EXP( -2 * _H4 );
+63673     +    _H4 = ( 1 - _H4 ) / ( 1 + _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = ( 1 - _H4 ) / ( 1 + _H4 );
+63674     +END;
+MPRINT(EM_DIAGRAM):   END;
+63675     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63676     +    _H4 = EXP( 2 * _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = EXP( 2 * _H4 );
+63677     +    _H4 = ( _H4 - 1 ) / ( _H4 + 1 );
+MPRINT(EM_DIAGRAM):   _H4 = ( _H4 - 1 ) / ( _H4 + 1 );
+63678     +END;
+MPRINT(EM_DIAGRAM):   END;
+63679     +
+63680     +_H5 = 0.30245967953877
+63681     +    + 0.42515088323539 * _H1
+63682     +    - 0.27053842987265 * _H2
+63683     +    - 0.68658573454017 * _H3;
+MPRINT(EM_DIAGRAM):   _H5 = 0.30245967953877 + 0.42515088323539 * _H1 - 0.27053842987265 * _H2 - 0.68658573454017 * _H3;
+63684     +IF ( _H5 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H5 GE 0 ) THEN DO;
+63685     +    _H5 = EXP( -2 * _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = EXP( -2 * _H5 );
+63686     +    _H5 = ( 1 - _H5 ) / ( 1 + _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = ( 1 - _H5 ) / ( 1 + _H5 );
+63687     +END;
+MPRINT(EM_DIAGRAM):   END;
+63688     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63689     +    _H5 = EXP( 2 * _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = EXP( 2 * _H5 );
+63690     +    _H5 = ( _H5 - 1 ) / ( _H5 + 1 );
+MPRINT(EM_DIAGRAM):   _H5 = ( _H5 - 1 ) / ( _H5 + 1 );
+63691     +END;
+MPRINT(EM_DIAGRAM):   END;
+63692     +
+63693     +_H6 = -0.28325921564659
+63694     +    - 0.6873062355094 * _H1
+63695     +    + 0.5101859155239 * _H2
+63696     +    + 0.23811970917163 * _H3;
+MPRINT(EM_DIAGRAM):   _H6 = -0.28325921564659 - 0.6873062355094 * _H1 + 0.5101859155239 * _H2 + 0.23811970917163 * _H3;
+63697     +IF ( _H6 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H6 GE 0 ) THEN DO;
+63698     +    _H6 = EXP( -2 * _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = EXP( -2 * _H6 );
+63699     +    _H6 = ( 1 - _H6 ) / ( 1 + _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = ( 1 - _H6 ) / ( 1 + _H6 );
+63700     +END;
+MPRINT(EM_DIAGRAM):   END;
+63701     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63702     +    _H6 = EXP( 2 * _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = EXP( 2 * _H6 );
+63703     +    _H6 = ( _H6 - 1 ) / ( _H6 + 1 );
+MPRINT(EM_DIAGRAM):   _H6 = ( _H6 - 1 ) / ( _H6 + 1 );
+63704     +END;
+MPRINT(EM_DIAGRAM):   END;
+63705     +
+63706     +/******************************************************************************/
+63707     +/*                   Calculate Output of Target Layer                         */
+63708     +/******************************************************************************/
+63709     +
+63710     +_T1_0 = -0.41535201514407
+63711     +    + 2.16940737514589 * _H4
+63712     +    + 2.00742349074743 * _H5
+63713     +    - 0.84971213230027 * _H6;
+MPRINT(EM_DIAGRAM):   _T1_0 = -0.41535201514407 + 2.16940737514589 * _H4 + 2.00742349074743 * _H5 - 0.84971213230027 * _H6;
+63714     +LABEL P_ChurnYES = "Predicted: Churn=YES";
+MPRINT(EM_DIAGRAM):   LABEL P_ChurnYES = "Predicted: Churn=YES";
+63715     +IF ABS(_T1_0) < 36 THEN
+63716     +    P_ChurnYES = 1.0 / (1.0 + EXP(-_T1_0));
+MPRINT(EM_DIAGRAM):   IF ABS(_T1_0) < 36 THEN P_ChurnYES = 1.0 / (1.0 + EXP(-_T1_0));
+63717     +ELSE
+63718     +    IF _T1_0 < 0 THEN
+63719     +        P_ChurnYES = 0;
+MPRINT(EM_DIAGRAM):   ELSE IF _T1_0 < 0 THEN P_ChurnYES = 0;
+63720     +    ELSE
+63721     +        P_ChurnYES = 1;
+MPRINT(EM_DIAGRAM):   ELSE P_ChurnYES = 1;
+63722     +LABEL P_ChurnNO = "Predicted: Churn=NO";
+MPRINT(EM_DIAGRAM):   LABEL P_ChurnNO = "Predicted: Churn=NO";
+63723     +P_ChurnNO = 1.0 - P_ChurnYES;
+MPRINT(EM_DIAGRAM):   P_ChurnNO = 1.0 - P_ChurnYES;
+63724     +
+63725     +/******************************************************************************/
+63726     +/*                        Drop temporary variables                            */
+63727     +/******************************************************************************/
+63728     +DROP _UFormat _nInputMiss _nInputOutRange;
+MPRINT(EM_DIAGRAM):   DROP _UFormat _nInputMiss _nInputOutRange;
+63729     +DROP _I1 _I2 _I3 _I4_1 _I5_0 _I5_1 _I5_2 _I6_1 _I7_0 _I7_1;
+MPRINT(EM_DIAGRAM):   DROP _I1 _I2 _I3 _I4_1 _I5_0 _I5_1 _I5_2 _I6_1 _I7_0 _I7_1;
+63730     +DROP _I7_2 _I8_0 _I8_1 _I8_2 _I9_0 _I9_1 _I9_2 _I10_0 _I10_1 _I10_2;
+MPRINT(EM_DIAGRAM):   DROP _I7_2 _I8_0 _I8_1 _I8_2 _I9_0 _I9_1 _I9_2 _I10_0 _I10_1 _I10_2;
+63731     +DROP _I11_0 _I11_1 _I11_2 _I12_1 _I13_1 _I14_0 _I14_1 _I14_2 _I14_3 _I15_1;
+MPRINT(EM_DIAGRAM):   DROP _I11_0 _I11_1 _I11_2 _I12_1 _I13_1 _I14_0 _I14_1 _I14_2 _I14_3 _I15_1;
+63732     +DROP _I16_0 _I16_1 _I16_2 _I17_0 _I17_1 _I17_2 _I18_0 _I18_1 _I18_2 _I19_1;
+MPRINT(EM_DIAGRAM):   DROP _I16_0 _I16_1 _I16_2 _I17_0 _I17_1 _I17_2 _I18_0 _I18_1 _I18_2 _I19_1;
+63733     +DROP _H1 _H2 _H3 _H4 _H5 _H6;
+MPRINT(EM_DIAGRAM):   DROP _H1 _H2 _H3 _H4 _H5 _H6;
+63734     +DROP _T1_0;
+MPRINT(EM_DIAGRAM):   DROP _T1_0;
+63735     +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+63736     +*Computing Classification Vars: Churn;
+MPRINT(EM_DIAGRAM):   *Computing Classification Vars: Churn;
+63737     +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+63738     +length I_Churn $3;
+MPRINT(EM_DIAGRAM):   length I_Churn $3;
+63739     +label  I_Churn = 'Into: Churn';
+MPRINT(EM_DIAGRAM):   label I_Churn = 'Into: Churn';
+63740     +length _format200 $200;
+MPRINT(EM_DIAGRAM):   length _format200 $200;
+63741     +drop _format200;
+MPRINT(EM_DIAGRAM):   drop _format200;
+63742     +length F_Churn $3;
+MPRINT(EM_DIAGRAM):   length F_Churn $3;
+63743     +label  F_Churn = 'From: Churn';
+MPRINT(EM_DIAGRAM):   label F_Churn = 'From: Churn';
+63744     +_format200= PUT( Churn, $3. );
+MPRINT(EM_DIAGRAM):   _format200= PUT( Churn, $3. );
+63745     +F_Churn=dmnorm(_format200,32); ;
+MPRINT(EM_DIAGRAM):   F_Churn=dmnorm(_format200,32);
+MPRINT(EM_DIAGRAM):   ;
+63746     +_format200= ' ' ;
+MPRINT(EM_DIAGRAM):   _format200= ' ' ;
+63747     +length _p_ 8;
+MPRINT(EM_DIAGRAM):   length _p_ 8;
+63748     +_p_= 0 ;
+MPRINT(EM_DIAGRAM):   _p_= 0 ;
+63749     +drop _p_ ;
+MPRINT(EM_DIAGRAM):   drop _p_ ;
+63750     +if P_ChurnYes - _p_ > 1E-8 then do ;
+MPRINT(EM_DIAGRAM):   if P_ChurnYes - _p_ > 1E-8 then do ;
+63751     +   _p_= P_ChurnYes ;
+MPRINT(EM_DIAGRAM):   _p_= P_ChurnYes ;
+63752     +   _format200='YES';
+MPRINT(EM_DIAGRAM):   _format200='YES';
+63753     +end;
+MPRINT(EM_DIAGRAM):   end;
+63754     +if P_ChurnNo - _p_ > 1E-8 then do ;
+MPRINT(EM_DIAGRAM):   if P_ChurnNo - _p_ > 1E-8 then do ;
+63755     +   _p_= P_ChurnNo ;
+MPRINT(EM_DIAGRAM):   _p_= P_ChurnNo ;
+63756     +   _format200='NO';
+MPRINT(EM_DIAGRAM):   _format200='NO';
+63757     +end;
+MPRINT(EM_DIAGRAM):   end;
+63758     +I_Churn=dmnorm(_format200,32); ;
+MPRINT(EM_DIAGRAM):   I_Churn=dmnorm(_format200,32);
+MPRINT(EM_DIAGRAM):   ;
+63759     +length U_Churn $3;
+MPRINT(EM_DIAGRAM):   length U_Churn $3;
+63760     +label U_Churn = 'Unnormalized Into: Churn';
+MPRINT(EM_DIAGRAM):   label U_Churn = 'Unnormalized Into: Churn';
+63761     +format U_Churn $3.;
+MPRINT(EM_DIAGRAM):   format U_Churn $3.;
+63762     +if I_Churn='YES' then
+63763     +U_Churn='YES';
+MPRINT(EM_DIAGRAM):   if I_Churn='YES' then U_Churn='YES';
+63764     +if I_Churn='NO' then
+63765     +U_Churn='NO';
+MPRINT(EM_DIAGRAM):   if I_Churn='NO' then U_Churn='NO';
+63766     +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+63767     +*Computing Residual Vars: Churn;
+MPRINT(EM_DIAGRAM):   *Computing Residual Vars: Churn;
+63768     +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+63769     +Length R_ChurnYes 8;
+MPRINT(EM_DIAGRAM):   Length R_ChurnYes 8;
+63770     +Label R_ChurnYes='Residual: Churn=Yes';
+MPRINT(EM_DIAGRAM):   Label R_ChurnYes= 'Residual: Churn=Yes';
+63771     +Length R_ChurnNo 8;
+MPRINT(EM_DIAGRAM):   Length R_ChurnNo 8;
+63772     +Label R_ChurnNo='Residual: Churn=No';
+MPRINT(EM_DIAGRAM):   Label R_ChurnNo= 'Residual: Churn=No';
+63773     +if
+63774     + F_Churn ne 'YES'
+63775     +and F_Churn ne 'NO'
+63776     + then do;
+MPRINT(EM_DIAGRAM):   if F_Churn ne 'YES' and F_Churn ne 'NO' then do;
+63777     +R_ChurnYes=.;
+MPRINT(EM_DIAGRAM):   R_ChurnYes=.;
+63778     +R_ChurnNo=.;
+MPRINT(EM_DIAGRAM):   R_ChurnNo=.;
+63779     +end;
+MPRINT(EM_DIAGRAM):   end;
+63780     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+63781     +R_ChurnYes= - P_ChurnYes;
+MPRINT(EM_DIAGRAM):   R_ChurnYes= - P_ChurnYes;
+63782     +R_ChurnNo= - P_ChurnNo;
+MPRINT(EM_DIAGRAM):   R_ChurnNo= - P_ChurnNo;
+63783     +select(F_Churn);
+MPRINT(EM_DIAGRAM):   select(F_Churn);
+63784     +when('YES')R_ChurnYes= R_ChurnYes+1;
+MPRINT(EM_DIAGRAM):   when('YES')R_ChurnYes= R_ChurnYes+1;
+63785     +when('NO')R_ChurnNo= R_ChurnNo+1;
+MPRINT(EM_DIAGRAM):   when('NO')R_ChurnNo= R_ChurnNo+1;
+63786     +otherwise;
+MPRINT(EM_DIAGRAM):   otherwise;
+63787     +end;
+MPRINT(EM_DIAGRAM):   end;
+63788     +end;
+MPRINT(EM_DIAGRAM):   end;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(EM_DIAGRAM):   run;
+63789      run;
+
+NOTE: DATA STEP view saved on file EMWS1.HPNNA_TRAIN.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_TRAIN.VIEW used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.09 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.11 seconds
+      
+
+MPRINT(EM_DIAGRAM):   quit;
+63790      quit;
+63791      filename emflow;
+MPRINT(EM_DIAGRAM):   filename emflow;
+NOTE: Fileref EMFLOW has been deassigned.
+63792      filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):    filename emflow "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas";
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * HPNNA: Scoring VALIDATE data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+63793      *------------------------------------------------------------*;
+63794      * HPNNA: Scoring VALIDATE data;
+63795      *------------------------------------------------------------*;
+63796      data EMWS1.HPNNA_VALIDATE
+63797      / view=EMWS1.HPNNA_VALIDATE
+63798      ;
+MPRINT(EM_DIAGRAM):   data EMWS1.HPNNA_VALIDATE / view=EMWS1.HPNNA_VALIDATE ;
+63799      set EMWS1.Impt_VALIDATE
+63800      ;
+MPRINT(EM_DIAGRAM):   set EMWS1.Impt_VALIDATE ;
+63801      %inc emflow;
+NOTE: %INCLUDE (level 1) file EMFLOW is file C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\EMFLOWSCORE.sas.
+63802     +LENGTH _UFormat $ 32;
+MPRINT(EM_DIAGRAM):   LENGTH _UFormat $ 32;
+63803     +_UFormat = ' ';
+MPRINT(EM_DIAGRAM):   _UFormat = ' ';
+63804     +LENGTH _WARN_ $4;
+MPRINT(EM_DIAGRAM):   LENGTH _WARN_ $4;
+63805     +LABEL _WARN_ = 'Warnings';
+MPRINT(EM_DIAGRAM):   LABEL _WARN_ = 'Warnings';
+63806     +_WARN_ = '    ';
+MPRINT(EM_DIAGRAM):   _WARN_ = '    ';
+63807     +_nInputMiss = 0;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 0;
+63808     +_nInputOutRange = 0;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 0;
+63809     +
+63810     +/******************************************************************************/
+63811     +/*                    Calculate Standardized Inputs                           */
+63812     +/******************************************************************************/
+63813     +
+63814     +_I1 = IMP_TotalCharges;
+MPRINT(EM_DIAGRAM):   _I1 = IMP_TotalCharges;
+63815     +IF MISSING(IMP_TotalCharges) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(IMP_TotalCharges) THEN DO;
+63816     +    _I1 = 2283.27743298659; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I1 = 2283.27743298659;
+63817     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63818     +END;
+MPRINT(EM_DIAGRAM):   END;
+63819     +_I1 = 2 * ( _I1 - 18.8 ) / 8666 - 1;
+MPRINT(EM_DIAGRAM):   _I1 = 2 * ( _I1 - 18.8 ) / 8666 - 1;
+63820     +
+63821     +_I2 = MonthlyCharges;
+MPRINT(EM_DIAGRAM):   _I2 = MonthlyCharges;
+63822     +IF MISSING(MonthlyCharges) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(MonthlyCharges) THEN DO;
+63823     +    _I2 = 64.7616924605991; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I2 = 64.7616924605991;
+63824     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63825     +END;
+MPRINT(EM_DIAGRAM):   END;
+63826     +_I2 = 2 * ( _I2 - 18.25 ) / 100.5 - 1;
+MPRINT(EM_DIAGRAM):   _I2 = 2 * ( _I2 - 18.25 ) / 100.5 - 1;
+63827     +
+63828     +_I3 = tenure;
+MPRINT(EM_DIAGRAM):   _I3 = tenure;
+63829     +IF MISSING(tenure) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(tenure) THEN DO;
+63830     +    _I3 = 32.3711486582422; /* impute average value */
+MPRINT(EM_DIAGRAM):   _I3 = 32.3711486582422;
+63831     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63832     +END;
+MPRINT(EM_DIAGRAM):   END;
+63833     +_I3 = 2 * ( _I3 ) / 72 - 1;
+MPRINT(EM_DIAGRAM):   _I3 = 2 * ( _I3 ) / 72 - 1;
+63834     +
+63835     +_I4_1 = 0;
+MPRINT(EM_DIAGRAM):   _I4_1 = 0;
+63836     +IF MISSING(SeniorCitizen) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(SeniorCitizen) THEN _nInputMiss = 1;
+63837     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63838     +    _UFormat = LEFT(UPCASE(PUT( SeniorCitizen, BEST. )));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE(PUT( SeniorCitizen, BEST. )));
+63839     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63840     +        WHEN ( "0" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "0" ) ;
+63841     +        WHEN ( "1" ) _I4_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "1" ) _I4_1 = 1;
+63842     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+63843     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63844     +END;
+MPRINT(EM_DIAGRAM):   END;
+63845     +
+63846     +_I5_0 = 0;
+MPRINT(EM_DIAGRAM):   _I5_0 = 0;
+63847     +_I5_1 = 0;
+MPRINT(EM_DIAGRAM):   _I5_1 = 0;
+63848     +_I5_2 = 0;
+MPRINT(EM_DIAGRAM):   _I5_2 = 0;
+63849     +IF MISSING(Contract) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(Contract) THEN DO;
+63850     +    _I5_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I5_0 = 1;
+63851     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63852     +END;
+MPRINT(EM_DIAGRAM):   END;
+63853     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63854     +    _UFormat = LEFT(UPCASE( Contract ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Contract ));
+63855     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63856     +        WHEN ( "MONTH-TO-MONTH" ) _I5_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MONTH-TO-MONTH" ) _I5_0 = 1;
+63857     +        WHEN ( "ONE YEAR" ) _I5_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "ONE YEAR" ) _I5_1 = 1;
+63858     +        WHEN ( "TWO YEAR" ) _I5_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "TWO YEAR" ) _I5_2 = 1;
+63859     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63860     +            _I5_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I5_0 = 1;
+63861     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63862     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63863     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63864     +END;
+MPRINT(EM_DIAGRAM):   END;
+63865     +
+63866     +_I6_1 = 0;
+MPRINT(EM_DIAGRAM):   _I6_1 = 0;
+63867     +IF MISSING(Dependents) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(Dependents) THEN _nInputMiss = 1;
+63868     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63869     +    _UFormat = LEFT(UPCASE( Dependents ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Dependents ));
+63870     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63871     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+63872     +        WHEN ( "YES" ) _I6_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I6_1 = 1;
+63873     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+63874     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63875     +END;
+MPRINT(EM_DIAGRAM):   END;
+63876     +
+63877     +_I7_0 = 0;
+MPRINT(EM_DIAGRAM):   _I7_0 = 0;
+63878     +_I7_1 = 0;
+MPRINT(EM_DIAGRAM):   _I7_1 = 0;
+63879     +_I7_2 = 0;
+MPRINT(EM_DIAGRAM):   _I7_2 = 0;
+63880     +IF MISSING(DeviceProtection) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(DeviceProtection) THEN DO;
+63881     +    _I7_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I7_0 = 1;
+63882     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63883     +END;
+MPRINT(EM_DIAGRAM):   END;
+63884     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63885     +    _UFormat = LEFT(UPCASE( DeviceProtection ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( DeviceProtection ));
+63886     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63887     +        WHEN ( "NO" ) _I7_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I7_0 = 1;
+63888     +        WHEN ( "NO INTERNET SERVICE" ) _I7_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I7_1 = 1;
+63889     +        WHEN ( "YES" ) _I7_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I7_2 = 1;
+63890     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63891     +            _I7_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I7_0 = 1;
+63892     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63893     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63894     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63895     +END;
+MPRINT(EM_DIAGRAM):   END;
+63896     +
+63897     +_I8_0 = 0;
+MPRINT(EM_DIAGRAM):   _I8_0 = 0;
+63898     +_I8_1 = 0;
+MPRINT(EM_DIAGRAM):   _I8_1 = 0;
+63899     +_I8_2 = 0;
+MPRINT(EM_DIAGRAM):   _I8_2 = 0;
+63900     +IF MISSING(InternetService) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(InternetService) THEN DO;
+63901     +    _I8_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I8_1 = 1;
+63902     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63903     +END;
+MPRINT(EM_DIAGRAM):   END;
+63904     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63905     +    _UFormat = LEFT(UPCASE( InternetService ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( InternetService ));
+63906     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63907     +        WHEN ( "DSL" ) _I8_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "DSL" ) _I8_0 = 1;
+63908     +        WHEN ( "FIBER OPTIC" ) _I8_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "FIBER OPTIC" ) _I8_1 = 1;
+63909     +        WHEN ( "NO" ) _I8_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I8_2 = 1;
+63910     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63911     +            _I8_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I8_1 = 1;
+63912     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63913     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63914     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63915     +END;
+MPRINT(EM_DIAGRAM):   END;
+63916     +
+63917     +_I9_0 = 0;
+MPRINT(EM_DIAGRAM):   _I9_0 = 0;
+63918     +_I9_1 = 0;
+MPRINT(EM_DIAGRAM):   _I9_1 = 0;
+63919     +_I9_2 = 0;
+MPRINT(EM_DIAGRAM):   _I9_2 = 0;
+63920     +IF MISSING(MultipleLines) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(MultipleLines) THEN DO;
+63921     +    _I9_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I9_0 = 1;
+63922     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63923     +END;
+MPRINT(EM_DIAGRAM):   END;
+63924     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63925     +    _UFormat = LEFT(UPCASE( MultipleLines ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( MultipleLines ));
+63926     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63927     +        WHEN ( "NO" ) _I9_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I9_0 = 1;
+63928     +        WHEN ( "NO PHONE SERVICE" ) _I9_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO PHONE SERVICE" ) _I9_1 = 1;
+63929     +        WHEN ( "YES" ) _I9_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I9_2 = 1;
+63930     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63931     +            _I9_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I9_0 = 1;
+63932     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63933     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63934     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63935     +END;
+MPRINT(EM_DIAGRAM):   END;
+63936     +
+63937     +_I10_0 = 0;
+MPRINT(EM_DIAGRAM):   _I10_0 = 0;
+63938     +_I10_1 = 0;
+MPRINT(EM_DIAGRAM):   _I10_1 = 0;
+63939     +_I10_2 = 0;
+MPRINT(EM_DIAGRAM):   _I10_2 = 0;
+63940     +IF MISSING(OnlineBackup) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(OnlineBackup) THEN DO;
+63941     +    _I10_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I10_0 = 1;
+63942     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63943     +END;
+MPRINT(EM_DIAGRAM):   END;
+63944     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63945     +    _UFormat = LEFT(UPCASE( OnlineBackup ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( OnlineBackup ));
+63946     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63947     +        WHEN ( "NO" ) _I10_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I10_0 = 1;
+63948     +        WHEN ( "NO INTERNET SERVICE" ) _I10_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I10_1 = 1;
+63949     +        WHEN ( "YES" ) _I10_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I10_2 = 1;
+63950     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63951     +            _I10_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I10_0 = 1;
+63952     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63953     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63954     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63955     +END;
+MPRINT(EM_DIAGRAM):   END;
+63956     +
+63957     +_I11_0 = 0;
+MPRINT(EM_DIAGRAM):   _I11_0 = 0;
+63958     +_I11_1 = 0;
+MPRINT(EM_DIAGRAM):   _I11_1 = 0;
+63959     +_I11_2 = 0;
+MPRINT(EM_DIAGRAM):   _I11_2 = 0;
+63960     +IF MISSING(OnlineSecurity) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(OnlineSecurity) THEN DO;
+63961     +    _I11_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I11_0 = 1;
+63962     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63963     +END;
+MPRINT(EM_DIAGRAM):   END;
+63964     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63965     +    _UFormat = LEFT(UPCASE( OnlineSecurity ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( OnlineSecurity ));
+63966     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63967     +        WHEN ( "NO" ) _I11_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I11_0 = 1;
+63968     +        WHEN ( "NO INTERNET SERVICE" ) _I11_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I11_1 = 1;
+63969     +        WHEN ( "YES" ) _I11_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I11_2 = 1;
+63970     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63971     +            _I11_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I11_0 = 1;
+63972     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63973     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63974     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63975     +END;
+MPRINT(EM_DIAGRAM):   END;
+63976     +
+63977     +_I12_1 = 0;
+MPRINT(EM_DIAGRAM):   _I12_1 = 0;
+63978     +IF MISSING(PaperlessBilling) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PaperlessBilling) THEN DO;
+63979     +    _I12_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I12_1 = 1;
+63980     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+63981     +END;
+MPRINT(EM_DIAGRAM):   END;
+63982     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63983     +    _UFormat = LEFT(UPCASE( PaperlessBilling ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PaperlessBilling ));
+63984     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63985     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+63986     +        WHEN ( "YES" ) _I12_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I12_1 = 1;
+63987     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+63988     +            _I12_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I12_1 = 1;
+63989     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+63990     +        END;
+MPRINT(EM_DIAGRAM):   END;
+63991     +    END;
+MPRINT(EM_DIAGRAM):   END;
+63992     +END;
+MPRINT(EM_DIAGRAM):   END;
+63993     +
+63994     +_I13_1 = 0;
+MPRINT(EM_DIAGRAM):   _I13_1 = 0;
+63995     +IF MISSING(Partner) THEN _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   IF MISSING(Partner) THEN _nInputMiss = 1;
+63996     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+63997     +    _UFormat = LEFT(UPCASE( Partner ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( Partner ));
+63998     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+63999     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+64000     +        WHEN ( "YES" ) _I13_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I13_1 = 1;
+64001     +        OTHERWISE _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   OTHERWISE _nInputOutRange = 1;
+64002     +    END;
+MPRINT(EM_DIAGRAM):   END;
+64003     +END;
+MPRINT(EM_DIAGRAM):   END;
+64004     +
+64005     +_I14_0 = 0;
+MPRINT(EM_DIAGRAM):   _I14_0 = 0;
+64006     +_I14_1 = 0;
+MPRINT(EM_DIAGRAM):   _I14_1 = 0;
+64007     +_I14_2 = 0;
+MPRINT(EM_DIAGRAM):   _I14_2 = 0;
+64008     +_I14_3 = 0;
+MPRINT(EM_DIAGRAM):   _I14_3 = 0;
+64009     +IF MISSING(PaymentMethod) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PaymentMethod) THEN DO;
+64010     +    _I14_2 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I14_2 = 1;
+64011     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+64012     +END;
+MPRINT(EM_DIAGRAM):   END;
+64013     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64014     +    _UFormat = LEFT(UPCASE( PaymentMethod ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PaymentMethod ));
+64015     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+64016     +        WHEN ( "BANK TRANSFER (AUTOMATIC)" ) _I14_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "BANK TRANSFER (AUTOMATIC)" ) _I14_0 = 1;
+64017     +        WHEN ( "CREDIT CARD (AUTOMATIC)" ) _I14_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "CREDIT CARD (AUTOMATIC)" ) _I14_1 = 1;
+64018     +        WHEN ( "ELECTRONIC CHECK" ) _I14_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "ELECTRONIC CHECK" ) _I14_2 = 1;
+64019     +        WHEN ( "MAILED CHECK" ) _I14_3 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MAILED CHECK" ) _I14_3 = 1;
+64020     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+64021     +            _I14_2 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I14_2 = 1;
+64022     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+64023     +        END;
+MPRINT(EM_DIAGRAM):   END;
+64024     +    END;
+MPRINT(EM_DIAGRAM):   END;
+64025     +END;
+MPRINT(EM_DIAGRAM):   END;
+64026     +
+64027     +_I15_1 = 0;
+MPRINT(EM_DIAGRAM):   _I15_1 = 0;
+64028     +IF MISSING(PhoneService) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(PhoneService) THEN DO;
+64029     +    _I15_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I15_1 = 1;
+64030     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+64031     +END;
+MPRINT(EM_DIAGRAM):   END;
+64032     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64033     +    _UFormat = LEFT(UPCASE( PhoneService ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( PhoneService ));
+64034     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+64035     +        WHEN ( "NO" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) ;
+64036     +        WHEN ( "YES" ) _I15_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I15_1 = 1;
+64037     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+64038     +            _I15_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I15_1 = 1;
+64039     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+64040     +        END;
+MPRINT(EM_DIAGRAM):   END;
+64041     +    END;
+MPRINT(EM_DIAGRAM):   END;
+64042     +END;
+MPRINT(EM_DIAGRAM):   END;
+64043     +
+64044     +_I16_0 = 0;
+MPRINT(EM_DIAGRAM):   _I16_0 = 0;
+64045     +_I16_1 = 0;
+MPRINT(EM_DIAGRAM):   _I16_1 = 0;
+64046     +_I16_2 = 0;
+MPRINT(EM_DIAGRAM):   _I16_2 = 0;
+64047     +IF MISSING(StreamingMovies) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(StreamingMovies) THEN DO;
+64048     +    _I16_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I16_0 = 1;
+64049     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+64050     +END;
+MPRINT(EM_DIAGRAM):   END;
+64051     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64052     +    _UFormat = LEFT(UPCASE( StreamingMovies ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( StreamingMovies ));
+64053     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+64054     +        WHEN ( "NO" ) _I16_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I16_0 = 1;
+64055     +        WHEN ( "NO INTERNET SERVICE" ) _I16_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I16_1 = 1;
+64056     +        WHEN ( "YES" ) _I16_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I16_2 = 1;
+64057     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+64058     +            _I16_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I16_0 = 1;
+64059     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+64060     +        END;
+MPRINT(EM_DIAGRAM):   END;
+64061     +    END;
+MPRINT(EM_DIAGRAM):   END;
+64062     +END;
+MPRINT(EM_DIAGRAM):   END;
+64063     +
+64064     +_I17_0 = 0;
+MPRINT(EM_DIAGRAM):   _I17_0 = 0;
+64065     +_I17_1 = 0;
+MPRINT(EM_DIAGRAM):   _I17_1 = 0;
+64066     +_I17_2 = 0;
+MPRINT(EM_DIAGRAM):   _I17_2 = 0;
+64067     +IF MISSING(StreamingTV) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(StreamingTV) THEN DO;
+64068     +    _I17_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I17_0 = 1;
+64069     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+64070     +END;
+MPRINT(EM_DIAGRAM):   END;
+64071     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64072     +    _UFormat = LEFT(UPCASE( StreamingTV ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( StreamingTV ));
+64073     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+64074     +        WHEN ( "NO" ) _I17_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I17_0 = 1;
+64075     +        WHEN ( "NO INTERNET SERVICE" ) _I17_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I17_1 = 1;
+64076     +        WHEN ( "YES" ) _I17_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I17_2 = 1;
+64077     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+64078     +            _I17_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I17_0 = 1;
+64079     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+64080     +        END;
+MPRINT(EM_DIAGRAM):   END;
+64081     +    END;
+MPRINT(EM_DIAGRAM):   END;
+64082     +END;
+MPRINT(EM_DIAGRAM):   END;
+64083     +
+64084     +_I18_0 = 0;
+MPRINT(EM_DIAGRAM):   _I18_0 = 0;
+64085     +_I18_1 = 0;
+MPRINT(EM_DIAGRAM):   _I18_1 = 0;
+64086     +_I18_2 = 0;
+MPRINT(EM_DIAGRAM):   _I18_2 = 0;
+64087     +IF MISSING(TechSupport) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(TechSupport) THEN DO;
+64088     +    _I18_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I18_0 = 1;
+64089     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+64090     +END;
+MPRINT(EM_DIAGRAM):   END;
+64091     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64092     +    _UFormat = LEFT(UPCASE( TechSupport ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( TechSupport ));
+64093     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+64094     +        WHEN ( "NO" ) _I18_0 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO" ) _I18_0 = 1;
+64095     +        WHEN ( "NO INTERNET SERVICE" ) _I18_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "NO INTERNET SERVICE" ) _I18_1 = 1;
+64096     +        WHEN ( "YES" ) _I18_2 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "YES" ) _I18_2 = 1;
+64097     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+64098     +            _I18_0 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I18_0 = 1;
+64099     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+64100     +        END;
+MPRINT(EM_DIAGRAM):   END;
+64101     +    END;
+MPRINT(EM_DIAGRAM):   END;
+64102     +END;
+MPRINT(EM_DIAGRAM):   END;
+64103     +
+64104     +_I19_1 = 0;
+MPRINT(EM_DIAGRAM):   _I19_1 = 0;
+64105     +IF MISSING(gender) THEN DO;
+MPRINT(EM_DIAGRAM):   IF MISSING(gender) THEN DO;
+64106     +    _I19_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I19_1 = 1;
+64107     +    _nInputMiss = 1;
+MPRINT(EM_DIAGRAM):   _nInputMiss = 1;
+64108     +END;
+MPRINT(EM_DIAGRAM):   END;
+64109     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64110     +    _UFormat = LEFT(UPCASE( gender ));
+MPRINT(EM_DIAGRAM):   _UFormat = LEFT(UPCASE( gender ));
+64111     +    SELECT ( _UFormat );
+MPRINT(EM_DIAGRAM):   SELECT ( _UFormat );
+64112     +        WHEN ( "FEMALE" ) ;
+MPRINT(EM_DIAGRAM):   WHEN ( "FEMALE" ) ;
+64113     +        WHEN ( "MALE" ) _I19_1 = 1;
+MPRINT(EM_DIAGRAM):   WHEN ( "MALE" ) _I19_1 = 1;
+64114     +        OTHERWISE DO;
+MPRINT(EM_DIAGRAM):   OTHERWISE DO;
+64115     +            _I19_1 = 1; /* impute most frequent level */
+MPRINT(EM_DIAGRAM):   _I19_1 = 1;
+64116     +            _nInputOutRange = 1;
+MPRINT(EM_DIAGRAM):   _nInputOutRange = 1;
+64117     +        END;
+MPRINT(EM_DIAGRAM):   END;
+64118     +    END;
+MPRINT(EM_DIAGRAM):   END;
+64119     +END;
+MPRINT(EM_DIAGRAM):   END;
+64120     +
+64121     +/******************************************************************************/
+64122     +/*                              Set _WARN_ Value                              */
+64123     +/******************************************************************************/
+64124     +IF ( _nInputMiss GT 0) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _nInputMiss GT 0) THEN DO;
+64125     +    SUBSTR( _WARN_, 1, 1) = 'M';
+MPRINT(EM_DIAGRAM):   SUBSTR( _WARN_, 1, 1) = 'M';
+64126     +END;
+MPRINT(EM_DIAGRAM):   END;
+64127     +IF ( _nInputOutRange GT 0) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _nInputOutRange GT 0) THEN DO;
+64128     +    SUBSTR( _WARN_, 2, 1) = 'U';
+MPRINT(EM_DIAGRAM):   SUBSTR( _WARN_, 2, 1) = 'U';
+64129     +END;
+MPRINT(EM_DIAGRAM):   END;
+64130     +
+64131     +/******************************************************************************/
+64132     +/*                   Calculate Output of Hidden Layer 1                       */
+64133     +/******************************************************************************/
+64134     +
+64135     +_H1 = -0.52674732870981
+64136     +    + 0.53883525893695 * _I1
+64137     +    + 0.18648282523763 * _I2
+64138     +    - 1.91432710238913 * _I3
+64139     +    + 0.08745664161457 * _I4_1
+64140     +    + 0.29702378981015 * _I5_0
+64141     +    - 0.20687142755492 * _I5_1
+64142     +    - 0.6251633406293 * _I5_2
+64143     +    + 0.18401699177793 * _I6_1
+64144     +    - 0.26013497176515 * _I7_0
+64145     +    - 0.16504157378242 * _I7_1
+64146     +    - 0.13891240673382 * _I7_2
+64147     +    - 0.12447781482386 * _I8_0
+64148     +    - 0.2608562228595 * _I8_1
+64149     +    - 0.13518240982502 * _I8_2
+64150     +    - 0.07251676169244 * _I9_0
+64151     +    - 0.37991044721387 * _I9_1
+64152     +    - 0.10842449347296 * _I9_2
+64153     +    - 0.09655199194371 * _I10_0
+64154     +    - 0.13719730987844 * _I10_1
+64155     +    - 0.28905590339606 * _I10_2
+64156     +    - 0.07522677428476 * _I11_0
+64157     +    - 0.13194129022764 * _I11_1
+64158     +    - 0.32646931430115 * _I11_2
+64159     +    + 0.03161548903531 * _I12_1
+64160     +    - 0.06210867565024 * _I13_1
+64161     +    - 0.07993786360561 * _I14_0
+64162     +    - 0.2510827189838 * _I14_1
+64163     +    - 0.21929771168712 * _I14_2
+64164     +    + 0.03465409526018 * _I14_3
+64165     +    - 0.17890243124317 * _I15_1
+64166     +    - 0.17928524119761 * _I16_0
+64167     +    - 0.13001312965181 * _I16_1
+64168     +    - 0.23024409520181 * _I16_2
+64169     +    - 0.18873655813598 * _I17_0
+64170     +    - 0.15325828949733 * _I17_1
+64171     +    - 0.21839163708621 * _I17_2
+64172     +    - 0.13247332963084 * _I18_0
+64173     +    - 0.16447444863498 * _I18_1
+64174     +    - 0.28575452533373 * _I18_2
+64175     +    - 0.09943934759088 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H1 = -0.52674732870981 + 0.53883525893695 * _I1 + 0.18648282523763 * _I2 - 1.91432710238913 * _I3 + 0.08745664161457 * _I4_1 + 0.29702378981015 * _I5_0 - 0.20687142755492 * _I5_1 - 0.6251633406293 * _I5_2 + 0.18401699177793 * _I6_1 
+- 0.26013497176515 * _I7_0 - 0.16504157378242 * _I7_1 - 0.13891240673382 * _I7_2 - 0.12447781482386 * _I8_0 - 0.2608562228595 * _I8_1 - 0.13518240982502 * _I8_2 - 0.07251676169244 * _I9_0 - 0.37991044721387 * _I9_1 - 0.10842449347296 * _I9_2 - 
+0.09655199194371 * _I10_0 - 0.13719730987844 * _I10_1 - 0.28905590339606 * _I10_2 - 0.07522677428476 * _I11_0 - 0.13194129022764 * _I11_1 - 0.32646931430115 * _I11_2 + 0.03161548903531 * _I12_1 - 0.06210867565024 * _I13_1 - 0.07993786360561 * _I14_0 - 
+0.2510827189838 * _I14_1 - 0.21929771168712 * _I14_2 + 0.03465409526018 * _I14_3 - 0.17890243124317 * _I15_1 - 0.17928524119761 * _I16_0 - 0.13001312965181 * _I16_1 - 0.23024409520181 * _I16_2 - 0.18873655813598 * _I17_0 - 0.15325828949733 * _I17_1 - 
+0.21839163708621 * _I17_2 - 0.13247332963084 * _I18_0 - 0.16447444863498 * _I18_1 - 0.28575452533373 * _I18_2 - 0.09943934759088 * _I19_1;
+64176     +IF ( _H1 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H1 GE 0 ) THEN DO;
+64177     +    _H1 = EXP( -2 * _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = EXP( -2 * _H1 );
+64178     +    _H1 = ( 1 - _H1 ) / ( 1 + _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = ( 1 - _H1 ) / ( 1 + _H1 );
+64179     +END;
+MPRINT(EM_DIAGRAM):   END;
+64180     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64181     +    _H1 = EXP( 2 * _H1 );
+MPRINT(EM_DIAGRAM):   _H1 = EXP( 2 * _H1 );
+64182     +    _H1 = ( _H1 - 1 ) / ( _H1 + 1 );
+MPRINT(EM_DIAGRAM):   _H1 = ( _H1 - 1 ) / ( _H1 + 1 );
+64183     +END;
+MPRINT(EM_DIAGRAM):   END;
+64184     +
+64185     +_H2 = 0.27269458000679
+64186     +    - 0.37393603916886 * _I1
+64187     +    - 0.25941359535405 * _I2
+64188     +    + 0.62526175885137 * _I3
+64189     +    - 0.00202265440395 * _I4_1
+64190     +    - 0.20462662330174 * _I5_0
+64191     +    + 0.20892072095624 * _I5_1
+64192     +    + 0.29252075115038 * _I5_2
+64193     +    + 0.31282151458404 * _I6_1
+64194     +    - 0.02664681492816 * _I7_0
+64195     +    + 0.18458481365908 * _I7_1
+64196     +    + 0.10555165008213 * _I7_2
+64197     +    + 0.63333863663479 * _I8_0
+64198     +    - 0.53578534409903 * _I8_1
+64199     +    + 0.19714493143079 * _I8_2
+64200     +    + 0.50121708020176 * _I9_0
+64201     +    - 0.39030324217518 * _I9_1
+64202     +    + 0.18492914346156 * _I9_2
+64203     +    + 0.05361590848458 * _I10_0
+64204     +    + 0.21144520599806 * _I10_1
+64205     +    + 0.05272567182708 * _I10_2
+64206     +    - 0.05878158698298 * _I11_0
+64207     +    + 0.20945329999917 * _I11_1
+64208     +    + 0.10681069547492 * _I11_2
+64209     +    - 0.30441452387528 * _I12_1
+64210     +    - 0.10822937198875 * _I13_1
+64211     +    - 0.03111626321667 * _I14_0
+64212     +    + 0.04967847014385 * _I14_1
+64213     +    - 0.14263772844362 * _I14_2
+64214     +    + 0.39510185442426 * _I14_3
+64215     +    + 0.68163177287446 * _I15_1
+64216     +    + 0.09887861019724 * _I16_0
+64217     +    + 0.18386002372271 * _I16_1
+64218     +    - 0.02152015834711 * _I16_2
+64219     +    + 0.12832295033685 * _I17_0
+64220     +    + 0.2142725238018 * _I17_1
+64221     +    - 0.0025621172345 * _I17_2
+64222     +    - 0.04139231873019 * _I18_0
+64223     +    + 0.21081501706483 * _I18_1
+64224     +    + 0.10404050187496 * _I18_2
+64225     +    - 0.06276902183196 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H2 = 0.27269458000679 - 0.37393603916886 * _I1 - 0.25941359535405 * _I2 + 0.62526175885137 * _I3 - 0.00202265440395 * _I4_1 - 0.20462662330174 * _I5_0 + 0.20892072095624 * _I5_1 + 0.29252075115038 * _I5_2 + 0.31282151458404 * _I6_1 
+- 0.02664681492816 * _I7_0 + 0.18458481365908 * _I7_1 + 0.10555165008213 * _I7_2 + 0.63333863663479 * _I8_0 - 0.53578534409903 * _I8_1 + 0.19714493143079 * _I8_2 + 0.50121708020176 * _I9_0 - 0.39030324217518 * _I9_1 + 0.18492914346156 * _I9_2 + 
+0.05361590848458 * _I10_0 + 0.21144520599806 * _I10_1 + 0.05272567182708 * _I10_2 - 0.05878158698298 * _I11_0 + 0.20945329999917 * _I11_1 + 0.10681069547492 * _I11_2 - 0.30441452387528 * _I12_1 - 0.10822937198875 * _I13_1 - 0.03111626321667 * _I14_0 + 
+0.04967847014385 * _I14_1 - 0.14263772844362 * _I14_2 + 0.39510185442426 * _I14_3 + 0.68163177287446 * _I15_1 + 0.09887861019724 * _I16_0 + 0.18386002372271 * _I16_1 - 0.02152015834711 * _I16_2 + 0.12832295033685 * _I17_0 + 0.2142725238018 * _I17_1 - 
+0.0025621172345 * _I17_2 - 0.04139231873019 * _I18_0 + 0.21081501706483 * _I18_1 + 0.10404050187496 * _I18_2 - 0.06276902183196 * _I19_1;
+64226     +IF ( _H2 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H2 GE 0 ) THEN DO;
+64227     +    _H2 = EXP( -2 * _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = EXP( -2 * _H2 );
+64228     +    _H2 = ( 1 - _H2 ) / ( 1 + _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = ( 1 - _H2 ) / ( 1 + _H2 );
+64229     +END;
+MPRINT(EM_DIAGRAM):   END;
+64230     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64231     +    _H2 = EXP( 2 * _H2 );
+MPRINT(EM_DIAGRAM):   _H2 = EXP( 2 * _H2 );
+64232     +    _H2 = ( _H2 - 1 ) / ( _H2 + 1 );
+MPRINT(EM_DIAGRAM):   _H2 = ( _H2 - 1 ) / ( _H2 + 1 );
+64233     +END;
+MPRINT(EM_DIAGRAM):   END;
+64234     +
+64235     +_H3 = -0.04996293071357
+64236     +    + 0.26806193085645 * _I1
+64237     +    - 0.1834778736393 * _I2
+64238     +    + 0.60665990170286 * _I3
+64239     +    - 0.20511645893166 * _I4_1
+64240     +    - 0.58283848865092 * _I5_0
+64241     +    - 0.22357476046995 * _I5_1
+64242     +    + 0.78426519005249 * _I5_2
+64243     +    + 0.3209399969148 * _I6_1
+64244     +    - 0.08616378097505 * _I7_0
+64245     +    + 0.10508211512336 * _I7_1
+64246     +    - 0.07044357793408 * _I7_2
+64247     +    + 0.05123490444019 * _I8_0
+64248     +    - 0.19120538292573 * _I8_1
+64249     +    + 0.07587108870231 * _I8_2
+64250     +    + 0.00782853510941 * _I9_0
+64251     +    + 0.0399942632445 * _I9_1
+64252     +    - 0.16551053739116 * _I9_2
+64253     +    + 0.04948045178718 * _I10_0
+64254     +    + 0.08960697366642 * _I10_1
+64255     +    - 0.20288801709805 * _I10_2
+64256     +    - 0.18105746278433 * _I11_0
+64257     +    + 0.10420264740851 * _I11_1
+64258     +    + 0.01128107482907 * _I11_2
+64259     +    - 0.1101652993384 * _I12_1
+64260     +    - 0.32507059490503 * _I13_1
+64261     +    + 0.16357663858595 * _I14_0
+64262     +    - 0.01365532314068 * _I14_1
+64263     +    - 0.69610371922028 * _I14_2
+64264     +    + 0.49287393478544 * _I14_3
+64265     +    - 0.13976373000164 * _I15_1
+64266     +    + 0.19217707647806 * _I16_0
+64267     +    + 0.06761398322825 * _I16_1
+64268     +    - 0.37258724865695 * _I16_2
+64269     +    + 0.00321697729299 * _I17_0
+64270     +    + 0.06243232170746 * _I17_1
+64271     +    - 0.15856017464917 * _I17_2
+64272     +    - 0.19342665965522 * _I18_0
+64273     +    + 0.06655234169432 * _I18_1
+64274     +    + 0.06520402247044 * _I18_2
+64275     +    - 0.09706060011161 * _I19_1;
+MPRINT(EM_DIAGRAM):   _H3 = -0.04996293071357 + 0.26806193085645 * _I1 - 0.1834778736393 * _I2 + 0.60665990170286 * _I3 - 0.20511645893166 * _I4_1 - 0.58283848865092 * _I5_0 - 0.22357476046995 * _I5_1 + 0.78426519005249 * _I5_2 + 0.3209399969148 * _I6_1 - 
+0.08616378097505 * _I7_0 + 0.10508211512336 * _I7_1 - 0.07044357793408 * _I7_2 + 0.05123490444019 * _I8_0 - 0.19120538292573 * _I8_1 + 0.07587108870231 * _I8_2 + 0.00782853510941 * _I9_0 + 0.0399942632445 * _I9_1 - 0.16551053739116 * _I9_2 + 
+0.04948045178718 * _I10_0 + 0.08960697366642 * _I10_1 - 0.20288801709805 * _I10_2 - 0.18105746278433 * _I11_0 + 0.10420264740851 * _I11_1 + 0.01128107482907 * _I11_2 - 0.1101652993384 * _I12_1 - 0.32507059490503 * _I13_1 + 0.16357663858595 * _I14_0 - 
+0.01365532314068 * _I14_1 - 0.69610371922028 * _I14_2 + 0.49287393478544 * _I14_3 - 0.13976373000164 * _I15_1 + 0.19217707647806 * _I16_0 + 0.06761398322825 * _I16_1 - 0.37258724865695 * _I16_2 + 0.00321697729299 * _I17_0 + 0.06243232170746 * _I17_1 - 
+0.15856017464917 * _I17_2 - 0.19342665965522 * _I18_0 + 0.06655234169432 * _I18_1 + 0.06520402247044 * _I18_2 - 0.09706060011161 * _I19_1;
+64276     +IF ( _H3 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H3 GE 0 ) THEN DO;
+64277     +    _H3 = EXP( -2 * _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = EXP( -2 * _H3 );
+64278     +    _H3 = ( 1 - _H3 ) / ( 1 + _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = ( 1 - _H3 ) / ( 1 + _H3 );
+64279     +END;
+MPRINT(EM_DIAGRAM):   END;
+64280     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64281     +    _H3 = EXP( 2 * _H3 );
+MPRINT(EM_DIAGRAM):   _H3 = EXP( 2 * _H3 );
+64282     +    _H3 = ( _H3 - 1 ) / ( _H3 + 1 );
+MPRINT(EM_DIAGRAM):   _H3 = ( _H3 - 1 ) / ( _H3 + 1 );
+64283     +END;
+MPRINT(EM_DIAGRAM):   END;
+64284     +
+64285     +/******************************************************************************/
+64286     +/*                   Calculate Output of Hidden Layer 2                       */
+64287     +/******************************************************************************/
+64288     +
+64289     +_H4 = 0.24528586618005
+64290     +    + 1.09822650765164 * _H1
+64291     +    - 0.46859032126613 * _H2
+64292     +    - 0.5354955733719 * _H3;
+MPRINT(EM_DIAGRAM):   _H4 = 0.24528586618005 + 1.09822650765164 * _H1 - 0.46859032126613 * _H2 - 0.5354955733719 * _H3;
+64293     +IF ( _H4 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H4 GE 0 ) THEN DO;
+64294     +    _H4 = EXP( -2 * _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = EXP( -2 * _H4 );
+64295     +    _H4 = ( 1 - _H4 ) / ( 1 + _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = ( 1 - _H4 ) / ( 1 + _H4 );
+64296     +END;
+MPRINT(EM_DIAGRAM):   END;
+64297     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64298     +    _H4 = EXP( 2 * _H4 );
+MPRINT(EM_DIAGRAM):   _H4 = EXP( 2 * _H4 );
+64299     +    _H4 = ( _H4 - 1 ) / ( _H4 + 1 );
+MPRINT(EM_DIAGRAM):   _H4 = ( _H4 - 1 ) / ( _H4 + 1 );
+64300     +END;
+MPRINT(EM_DIAGRAM):   END;
+64301     +
+64302     +_H5 = 0.30245967953877
+64303     +    + 0.42515088323539 * _H1
+64304     +    - 0.27053842987265 * _H2
+64305     +    - 0.68658573454017 * _H3;
+MPRINT(EM_DIAGRAM):   _H5 = 0.30245967953877 + 0.42515088323539 * _H1 - 0.27053842987265 * _H2 - 0.68658573454017 * _H3;
+64306     +IF ( _H5 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H5 GE 0 ) THEN DO;
+64307     +    _H5 = EXP( -2 * _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = EXP( -2 * _H5 );
+64308     +    _H5 = ( 1 - _H5 ) / ( 1 + _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = ( 1 - _H5 ) / ( 1 + _H5 );
+64309     +END;
+MPRINT(EM_DIAGRAM):   END;
+64310     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64311     +    _H5 = EXP( 2 * _H5 );
+MPRINT(EM_DIAGRAM):   _H5 = EXP( 2 * _H5 );
+64312     +    _H5 = ( _H5 - 1 ) / ( _H5 + 1 );
+MPRINT(EM_DIAGRAM):   _H5 = ( _H5 - 1 ) / ( _H5 + 1 );
+64313     +END;
+MPRINT(EM_DIAGRAM):   END;
+64314     +
+64315     +_H6 = -0.28325921564659
+64316     +    - 0.6873062355094 * _H1
+64317     +    + 0.5101859155239 * _H2
+64318     +    + 0.23811970917163 * _H3;
+MPRINT(EM_DIAGRAM):   _H6 = -0.28325921564659 - 0.6873062355094 * _H1 + 0.5101859155239 * _H2 + 0.23811970917163 * _H3;
+64319     +IF ( _H6 GE 0 ) THEN DO;
+MPRINT(EM_DIAGRAM):   IF ( _H6 GE 0 ) THEN DO;
+64320     +    _H6 = EXP( -2 * _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = EXP( -2 * _H6 );
+64321     +    _H6 = ( 1 - _H6 ) / ( 1 + _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = ( 1 - _H6 ) / ( 1 + _H6 );
+64322     +END;
+MPRINT(EM_DIAGRAM):   END;
+64323     +ELSE DO;
+MPRINT(EM_DIAGRAM):   ELSE DO;
+64324     +    _H6 = EXP( 2 * _H6 );
+MPRINT(EM_DIAGRAM):   _H6 = EXP( 2 * _H6 );
+64325     +    _H6 = ( _H6 - 1 ) / ( _H6 + 1 );
+MPRINT(EM_DIAGRAM):   _H6 = ( _H6 - 1 ) / ( _H6 + 1 );
+64326     +END;
+MPRINT(EM_DIAGRAM):   END;
+64327     +
+64328     +/******************************************************************************/
+64329     +/*                   Calculate Output of Target Layer                         */
+64330     +/******************************************************************************/
+64331     +
+64332     +_T1_0 = -0.41535201514407
+64333     +    + 2.16940737514589 * _H4
+64334     +    + 2.00742349074743 * _H5
+64335     +    - 0.84971213230027 * _H6;
+MPRINT(EM_DIAGRAM):   _T1_0 = -0.41535201514407 + 2.16940737514589 * _H4 + 2.00742349074743 * _H5 - 0.84971213230027 * _H6;
+64336     +LABEL P_ChurnYES = "Predicted: Churn=YES";
+MPRINT(EM_DIAGRAM):   LABEL P_ChurnYES = "Predicted: Churn=YES";
+64337     +IF ABS(_T1_0) < 36 THEN
+64338     +    P_ChurnYES = 1.0 / (1.0 + EXP(-_T1_0));
+MPRINT(EM_DIAGRAM):   IF ABS(_T1_0) < 36 THEN P_ChurnYES = 1.0 / (1.0 + EXP(-_T1_0));
+64339     +ELSE
+64340     +    IF _T1_0 < 0 THEN
+64341     +        P_ChurnYES = 0;
+MPRINT(EM_DIAGRAM):   ELSE IF _T1_0 < 0 THEN P_ChurnYES = 0;
+64342     +    ELSE
+64343     +        P_ChurnYES = 1;
+MPRINT(EM_DIAGRAM):   ELSE P_ChurnYES = 1;
+64344     +LABEL P_ChurnNO = "Predicted: Churn=NO";
+MPRINT(EM_DIAGRAM):   LABEL P_ChurnNO = "Predicted: Churn=NO";
+64345     +P_ChurnNO = 1.0 - P_ChurnYES;
+MPRINT(EM_DIAGRAM):   P_ChurnNO = 1.0 - P_ChurnYES;
+64346     +
+64347     +/******************************************************************************/
+64348     +/*                        Drop temporary variables                            */
+64349     +/******************************************************************************/
+64350     +DROP _UFormat _nInputMiss _nInputOutRange;
+MPRINT(EM_DIAGRAM):   DROP _UFormat _nInputMiss _nInputOutRange;
+64351     +DROP _I1 _I2 _I3 _I4_1 _I5_0 _I5_1 _I5_2 _I6_1 _I7_0 _I7_1;
+MPRINT(EM_DIAGRAM):   DROP _I1 _I2 _I3 _I4_1 _I5_0 _I5_1 _I5_2 _I6_1 _I7_0 _I7_1;
+64352     +DROP _I7_2 _I8_0 _I8_1 _I8_2 _I9_0 _I9_1 _I9_2 _I10_0 _I10_1 _I10_2;
+MPRINT(EM_DIAGRAM):   DROP _I7_2 _I8_0 _I8_1 _I8_2 _I9_0 _I9_1 _I9_2 _I10_0 _I10_1 _I10_2;
+64353     +DROP _I11_0 _I11_1 _I11_2 _I12_1 _I13_1 _I14_0 _I14_1 _I14_2 _I14_3 _I15_1;
+MPRINT(EM_DIAGRAM):   DROP _I11_0 _I11_1 _I11_2 _I12_1 _I13_1 _I14_0 _I14_1 _I14_2 _I14_3 _I15_1;
+64354     +DROP _I16_0 _I16_1 _I16_2 _I17_0 _I17_1 _I17_2 _I18_0 _I18_1 _I18_2 _I19_1;
+MPRINT(EM_DIAGRAM):   DROP _I16_0 _I16_1 _I16_2 _I17_0 _I17_1 _I17_2 _I18_0 _I18_1 _I18_2 _I19_1;
+64355     +DROP _H1 _H2 _H3 _H4 _H5 _H6;
+MPRINT(EM_DIAGRAM):   DROP _H1 _H2 _H3 _H4 _H5 _H6;
+64356     +DROP _T1_0;
+MPRINT(EM_DIAGRAM):   DROP _T1_0;
+64357     +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+64358     +*Computing Classification Vars: Churn;
+MPRINT(EM_DIAGRAM):   *Computing Classification Vars: Churn;
+64359     +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+64360     +length I_Churn $3;
+MPRINT(EM_DIAGRAM):   length I_Churn $3;
+64361     +label  I_Churn = 'Into: Churn';
+MPRINT(EM_DIAGRAM):   label I_Churn = 'Into: Churn';
+64362     +length _format200 $200;
+MPRINT(EM_DIAGRAM):   length _format200 $200;
+64363     +drop _format200;
+MPRINT(EM_DIAGRAM):   drop _format200;
+64364     +length F_Churn $3;
+MPRINT(EM_DIAGRAM):   length F_Churn $3;
+64365     +label  F_Churn = 'From: Churn';
+MPRINT(EM_DIAGRAM):   label F_Churn = 'From: Churn';
+64366     +_format200= PUT( Churn, $3. );
+MPRINT(EM_DIAGRAM):   _format200= PUT( Churn, $3. );
+64367     +F_Churn=dmnorm(_format200,32); ;
+MPRINT(EM_DIAGRAM):   F_Churn=dmnorm(_format200,32);
+MPRINT(EM_DIAGRAM):   ;
+64368     +_format200= ' ' ;
+MPRINT(EM_DIAGRAM):   _format200= ' ' ;
+64369     +length _p_ 8;
+MPRINT(EM_DIAGRAM):   length _p_ 8;
+64370     +_p_= 0 ;
+MPRINT(EM_DIAGRAM):   _p_= 0 ;
+64371     +drop _p_ ;
+MPRINT(EM_DIAGRAM):   drop _p_ ;
+64372     +if P_ChurnYes - _p_ > 1E-8 then do ;
+MPRINT(EM_DIAGRAM):   if P_ChurnYes - _p_ > 1E-8 then do ;
+64373     +   _p_= P_ChurnYes ;
+MPRINT(EM_DIAGRAM):   _p_= P_ChurnYes ;
+64374     +   _format200='YES';
+MPRINT(EM_DIAGRAM):   _format200='YES';
+64375     +end;
+MPRINT(EM_DIAGRAM):   end;
+64376     +if P_ChurnNo - _p_ > 1E-8 then do ;
+MPRINT(EM_DIAGRAM):   if P_ChurnNo - _p_ > 1E-8 then do ;
+64377     +   _p_= P_ChurnNo ;
+MPRINT(EM_DIAGRAM):   _p_= P_ChurnNo ;
+64378     +   _format200='NO';
+MPRINT(EM_DIAGRAM):   _format200='NO';
+64379     +end;
+MPRINT(EM_DIAGRAM):   end;
+64380     +I_Churn=dmnorm(_format200,32); ;
+MPRINT(EM_DIAGRAM):   I_Churn=dmnorm(_format200,32);
+MPRINT(EM_DIAGRAM):   ;
+64381     +length U_Churn $3;
+MPRINT(EM_DIAGRAM):   length U_Churn $3;
+64382     +label U_Churn = 'Unnormalized Into: Churn';
+MPRINT(EM_DIAGRAM):   label U_Churn = 'Unnormalized Into: Churn';
+64383     +format U_Churn $3.;
+MPRINT(EM_DIAGRAM):   format U_Churn $3.;
+64384     +if I_Churn='YES' then
+64385     +U_Churn='YES';
+MPRINT(EM_DIAGRAM):   if I_Churn='YES' then U_Churn='YES';
+64386     +if I_Churn='NO' then
+64387     +U_Churn='NO';
+MPRINT(EM_DIAGRAM):   if I_Churn='NO' then U_Churn='NO';
+64388     +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+64389     +*Computing Residual Vars: Churn;
+MPRINT(EM_DIAGRAM):   *Computing Residual Vars: Churn;
+64390     +*------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+64391     +Length R_ChurnYes 8;
+MPRINT(EM_DIAGRAM):   Length R_ChurnYes 8;
+64392     +Label R_ChurnYes='Residual: Churn=Yes';
+MPRINT(EM_DIAGRAM):   Label R_ChurnYes= 'Residual: Churn=Yes';
+64393     +Length R_ChurnNo 8;
+MPRINT(EM_DIAGRAM):   Length R_ChurnNo 8;
+64394     +Label R_ChurnNo='Residual: Churn=No';
+MPRINT(EM_DIAGRAM):   Label R_ChurnNo= 'Residual: Churn=No';
+64395     +if
+64396     + F_Churn ne 'YES'
+64397     +and F_Churn ne 'NO'
+64398     + then do;
+MPRINT(EM_DIAGRAM):   if F_Churn ne 'YES' and F_Churn ne 'NO' then do;
+64399     +R_ChurnYes=.;
+MPRINT(EM_DIAGRAM):   R_ChurnYes=.;
+64400     +R_ChurnNo=.;
+MPRINT(EM_DIAGRAM):   R_ChurnNo=.;
+64401     +end;
+MPRINT(EM_DIAGRAM):   end;
+64402     +else do;
+MPRINT(EM_DIAGRAM):   else do;
+64403     +R_ChurnYes= - P_ChurnYes;
+MPRINT(EM_DIAGRAM):   R_ChurnYes= - P_ChurnYes;
+64404     +R_ChurnNo= - P_ChurnNo;
+MPRINT(EM_DIAGRAM):   R_ChurnNo= - P_ChurnNo;
+64405     +select(F_Churn);
+MPRINT(EM_DIAGRAM):   select(F_Churn);
+64406     +when('YES')R_ChurnYes= R_ChurnYes+1;
+MPRINT(EM_DIAGRAM):   when('YES')R_ChurnYes= R_ChurnYes+1;
+64407     +when('NO')R_ChurnNo= R_ChurnNo+1;
+MPRINT(EM_DIAGRAM):   when('NO')R_ChurnNo= R_ChurnNo+1;
+64408     +otherwise;
+MPRINT(EM_DIAGRAM):   otherwise;
+64409     +end;
+MPRINT(EM_DIAGRAM):   end;
+64410     +end;
+MPRINT(EM_DIAGRAM):   end;
+NOTE: %INCLUDE (level 1) ending.
+MPRINT(EM_DIAGRAM):   run;
+64411      run;
+
+NOTE: DATA STEP view saved on file EMWS1.HPNNA_VALIDATE.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: View EMWS1.IMPT_VALIDATE.VIEW used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.10 seconds
+      
+NOTE: DATA statement used (Total process time):
+      real time           0.12 seconds
+      cpu time            0.12 seconds
+      
+
+MPRINT(EM_DIAGRAM):   quit;
+64412      quit;
+64413      filename emflow;
+MPRINT(EM_DIAGRAM):   filename emflow;
+NOTE: Fileref EMFLOW has been deassigned.
+NOTE: View EMWS1.HPNNA_TRAIN.VIEW used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.11 seconds
+      
+MPRINT(EM_DIAGRAM):    
+MPRINT(CALFITSTATSNOMINAL):   data _tmpTrainFitTable(keep=_TARGET_ _ASE_ _DIV_ _MAX_ _NOBS_ _RASE_ _SSE_ _DISF_ _MISC_ _WRONG_ rename=(_TARGET_=TARGET));
+MPRINT(CALFITSTATSNOMINAL):   set EMWS1.HPNNA_TRAIN end=eof;
+MPRINT(CALFITSTATSNOMINAL):   length _TARGET_ $32;
+MPRINT(CALFITSTATSNOMINAL):   length _ASE_ _DIV_ _MAX_ _NOBS_ _RASE_ _SSE_ _DISF_ _MISC_ _WRONG_ 8;
+MPRINT(CALFITSTATSNOMINAL):   label _TARGET_ = "Train: Target Variable" _NOBS_= "Train: Sum of Frequencies" _SSE_= "Train: Sum of Squared Errors" _MAX_= "Train: Maximum Absolute Error" _DIV_ = "Train: Divisor for ASE" _WRONG_= "Train: Number of Wrong 
+Classifications" _DISF_= "Train: Frequency of Classified Cases" _MISC_= "Train: Misclassification Rate" _ASE_ = "Train: Average Squared Error" _RASE_ = "Train: Root Average Squared Error";
+MPRINT(CALFITSTATSNOMINAL):   retain _TARGET_ _WRONG_ _DIV_ _MAX_ _SSE_ _DISF_ _MISC_ _ASE_ _RASE_ ;
+MPRINT(CALFITSTATSNOMINAL):   if R_ChurnYes ne . then do;
+MPRINT(CALFITSTATSNOMINAL):   _SSE_ +(R_ChurnYes)*(R_ChurnYes);
+MPRINT(CALFITSTATSNOMINAL):   _DIV_ +1;
+MPRINT(CALFITSTATSNOMINAL):   _MAX_ =max(_MAX_ ,abs(R_ChurnYes));
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if R_ChurnNo ne . then do;
+MPRINT(CALFITSTATSNOMINAL):   _SSE_ +(R_ChurnNo)*(R_ChurnNo);
+MPRINT(CALFITSTATSNOMINAL):   _DIV_ +1;
+MPRINT(CALFITSTATSNOMINAL):   _MAX_ =max(_MAX_ ,abs(R_ChurnNo));
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if trim(F_Churn) ^in("", ".") then do;
+MPRINT(CALFITSTATSNOMINAL):   _DISF_+ 1;
+MPRINT(CALFITSTATSNOMINAL):   _WRONG_+(F_Churn ne I_Churn);
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if eof then do;
+MPRINT(CALFITSTATSNOMINAL):   _TARGET_ = "Churn";
+MPRINT(CALFITSTATSNOMINAL):   _MAX = 0;
+MPRINT(CALFITSTATSNOMINAL):   if _DISF_ ne 0 then do;
+MPRINT(CALFITSTATSNOMINAL):   _MISC_=_WRONG_/_DISF_;
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   _NOBS_ = _DIV_/2;
+MPRINT(CALFITSTATSNOMINAL):   _ASE_=_SSE_/_DIV_;
+MPRINT(CALFITSTATSNOMINAL):   _RASE_=sqrt(_ASE_);
+MPRINT(CALFITSTATSNOMINAL):   output;
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   run;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   data WORK.OUTFITDATA;
+MPRINT(EM_DIAGRAM):   set _tmpTrainFitTable;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   
+MPRINT(CALFITSTATSNOMINAL):   data _tmpValidFitTable(keep=_TARGET_ _ASE_ _DIV_ _MAX_ _NOBS_ _RASE_ _SSE_ _DISF_ _MISC_ _WRONG_ rename=(_TARGET_=TARGET));
+MPRINT(CALFITSTATSNOMINAL):   set EMWS1.HPNNA_VALIDATE end=eof;
+MPRINT(CALFITSTATSNOMINAL):   length _TARGET_ $32;
+MPRINT(CALFITSTATSNOMINAL):   length _ASE_ _DIV_ _MAX_ _NOBS_ _RASE_ _SSE_ _DISF_ _MISC_ _WRONG_ 8;
+MPRINT(CALFITSTATSNOMINAL):   label _TARGET_ = "Valid: Target Variable" _NOBS_= "Valid: Sum of Frequencies" _SSE_= "Valid: Sum of Squared Errors" _MAX_= "Valid: Maximum Absolute Error" _DIV_ = "Valid: Divisor for ASE" _WRONG_= "Valid: Number of Wrong 
+Classifications" _DISF_= "Valid: Frequency of Classified Cases" _MISC_= "Valid: Misclassification Rate" _ASE_ = "Valid: Average Squared Error" _RASE_ = "Valid: Root Average Squared Error";
+MPRINT(CALFITSTATSNOMINAL):   retain _TARGET_ _WRONG_ _DIV_ _MAX_ _SSE_ _DISF_ _MISC_ _ASE_ _RASE_ ;
+MPRINT(CALFITSTATSNOMINAL):   if R_ChurnYes ne . then do;
+MPRINT(CALFITSTATSNOMINAL):   _SSE_ +(R_ChurnYes)*(R_ChurnYes);
+MPRINT(CALFITSTATSNOMINAL):   _DIV_ +1;
+MPRINT(CALFITSTATSNOMINAL):   _MAX_ =max(_MAX_ ,abs(R_ChurnYes));
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if R_ChurnNo ne . then do;
+MPRINT(CALFITSTATSNOMINAL):   _SSE_ +(R_ChurnNo)*(R_ChurnNo);
+MPRINT(CALFITSTATSNOMINAL):   _DIV_ +1;
+MPRINT(CALFITSTATSNOMINAL):   _MAX_ =max(_MAX_ ,abs(R_ChurnNo));
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if trim(F_Churn) ^in("", ".") then do;
+MPRINT(CALFITSTATSNOMINAL):   _DISF_+ 1;
+MPRINT(CALFITSTATSNOMINAL):   _WRONG_+(F_Churn ne I_Churn);
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   if eof then do;
+MPRINT(CALFITSTATSNOMINAL):   _TARGET_ = "Churn";
+MPRINT(CALFITSTATSNOMINAL):   _MAX = 0;
+MPRINT(CALFITSTATSNOMINAL):   if _DISF_ ne 0 then do;
+MPRINT(CALFITSTATSNOMINAL):   _MISC_=_WRONG_/_DISF_;
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   _NOBS_ = _DIV_/2;
+MPRINT(CALFITSTATSNOMINAL):   _ASE_=_SSE_/_DIV_;
+MPRINT(CALFITSTATSNOMINAL):   _RASE_=sqrt(_ASE_);
+MPRINT(CALFITSTATSNOMINAL):   output;
+MPRINT(CALFITSTATSNOMINAL):   end;
+MPRINT(CALFITSTATSNOMINAL):   run;
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   data _tmpdata_(DROP= TARGET);
+MPRINT(EM_DIAGRAM):   set _tmpValidFitTable;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):    data _tmpdata_;
+MPRINT(EM_DIAGRAM):   set _tmpdata_;
+MPRINT(EM_DIAGRAM):   rename _ASE_=_VASE_;
+MPRINT(EM_DIAGRAM):   rename _DIV_=_VDIV_;
+MPRINT(EM_DIAGRAM):   rename _MAX_=_VMAX_;
+MPRINT(EM_DIAGRAM):   rename _NOBS_=_VNOBS_;
+MPRINT(EM_DIAGRAM):   rename _RASE_=_VRASE_;
+MPRINT(EM_DIAGRAM):   rename _SSE_=_VSSE_;
+MPRINT(EM_DIAGRAM):   rename _DISF_=_VDISF_;
+MPRINT(EM_DIAGRAM):   rename _MISC_=_VMISC_;
+MPRINT(EM_DIAGRAM):   rename _WRONG_=_VWRONG_;
+MPRINT(EM_DIAGRAM):   data WORK.OUTFITDATA;
+MPRINT(EM_DIAGRAM):   merge WORK.OUTFITDATA _tmpdata_;
+MPRINT(EM_DIAGRAM):   run;
+64474      proc append base=EMWS1.HPNNA_EMOUTFIT data=WORK.OUTFITDATA force;
+MPRINT(EM_DIAGRAM):    proc append base=EMWS1.HPNNA_EMOUTFIT data=WORK.OUTFITDATA force;
+64475      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: Appending WORK.OUTFITDATA to EMWS1.HPNNA_EMOUTFIT.
+NOTE: BASE data set does not exist. DATA file is being copied to BASE file.
+NOTE: There were 1 observations read from the data set WORK.OUTFITDATA.
+NOTE: The data set EMWS1.HPNNA_EMOUTFIT has 1 observations and 19 variables.
+NOTE: PROCEDURE APPEND used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+64476      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+64477      * HPNNA: Computing metadata for TRAIN data;
+MPRINT(EM_DIAGRAM):   * HPNNA: Computing metadata for TRAIN data;
+64478      *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+
+NOTE: View EMWS1.HPNNA_TRAIN.VIEW used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.14 seconds
+      
+MPRINT(EM_DIAGRAM):    *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * &nodeid: Computing Metadata for TRAIN data;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   filename _delta "C:\Users\student\OneDrive - Bryant University\Documents\GitHub\Projects_in_R\Assignments\Assignment 9\Workspaces\EMWS1\HPNNA\CDELTA_TRAIN.sas";
+MPRINT(EMADVISECOLUMNS):   proc display c=sashelp.emmeta.advisecolumns.scl;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    options validvarname=any;
+MPRINT(EMADVISECOLUMNS):   proc contents data=EMWS1.HPNNA_TRAIN out=_tempAdvisor noprint;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   options validvarname=V7;
+MPRINT(EMADVISECOLUMNS):    data _null_;
+MPRINT(EMADVISECOLUMNS):   dsid = open('EMWS1.HPNNA_TRAIN');
+MPRINT(EMADVISECOLUMNS):   call symput('_dsidTable', strip(put(dsid, best.)));
+MPRINT(EMADVISECOLUMNS):   if dsid then do;
+MPRINT(EMADVISECOLUMNS):   call symput('_engineTable', attrc(dsid, 'ENGINE'));
+MPRINT(EMADVISECOLUMNS):   dsid = close(dsid);
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    proc contents data=EMWS1.HPNNA_TRAIN out=WORK.M28EG9JK noprint;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M28EG9JK;
+MPRINT(EMADVISECOLUMNS):   length NAME $ 64 TYPE $ 1 LABEL $ 200 FORMAT $ 36 INFORMAT $36 INDEX $ 1 INDEXTYPE $ 9;
+MPRINT(EMADVISECOLUMNS):   label NAME =;
+MPRINT(EMADVISECOLUMNS):   set WORK.M28EG9JK(keep=name type length label format formatl formatd informat informl informd idxusage rename=(type=itype));
+MPRINT(EMADVISECOLUMNS):   if itype = 1 then type = 'N';
+MPRINT(EMADVISECOLUMNS):   else type = 'C';
+MPRINT(EMADVISECOLUMNS):   if formatl > 0 then do;
+MPRINT(EMADVISECOLUMNS):   if format ne '' then do;
+MPRINT(EMADVISECOLUMNS):   if type='N' then format = strip(format)!!strip(put(formatl, best12.))!!'.'!!strip(put(formatd, best12.));
+MPRINT(EMADVISECOLUMNS):   else format = strip(format)!!strip(put(formatl, best12.))!!'.';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else format = strip(put(formatl, best12.))!!'.'!!strip(put(formatd, best12.));
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if format ne '' then format = strip(format)!!'.';
+MPRINT(EMADVISECOLUMNS):   if informl > 0 then do;
+MPRINT(EMADVISECOLUMNS):   if informat ne ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if type='N' then informat = strip(informat)!!strip(put(informl, best12.))!!'.'!!strip(put(informd, best12.));
+MPRINT(EMADVISECOLUMNS):   else informat = strip(informat)!!strip(put(informl, best12.))!!'.';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else informat = strip(put(informl, best12.))!!'.'!!strip(put(informd, best12.));
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if informat ne '' then informat = strip(informat)!!'.';
+MPRINT(EMADVISECOLUMNS):   if idxusage = 'NONE' then index ="N";
+MPRINT(EMADVISECOLUMNS):   else index = "Y";
+MPRINT(EMADVISECOLUMNS):   indextype = idxusage;
+MPRINT(EMADVISECOLUMNS):   drop idxusage itype formatl formatd informl informd;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M28EG9JK;
+MPRINT(EMADVISECOLUMNS):   length UNAME $64;
+MPRINT(EMADVISECOLUMNS):   set WORK.M28EG9JK;
+MPRINT(EMADVISECOLUMNS):   UNAME = upcase(NAME);
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    proc sort data=WORK.M033ZEJA NOTHREADS;
+MPRINT(EMADVISECOLUMNS):   by UNAME;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M033ZEJA;
+MPRINT(EMADVISECOLUMNS):   drop UNAME;
+MPRINT(EMADVISECOLUMNS):   set WORK.M033ZEJA;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M164N3MY(keep=NAME ATTR);
+MPRINT(EMADVISECOLUMNS):   length ATTR $ 20;
+MPRINT(EMADVISECOLUMNS):   set WORK.M033ZEJA;
+MPRINT(EMADVISECOLUMNS):   if level ne "INTERVAL" then do;
+MPRINT(EMADVISECOLUMNS):   if order = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'ORDER';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if format ne ' ' and formattype = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'FORMATTYPE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'ROLE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if level = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'LEVEL';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if type = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'TYPE';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if index = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'INDEX';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if report = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   attr = 'REPORT';
+MPRINT(EMADVISECOLUMNS):   output;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   proc sort NOTHREADS;
+MPRINT(EMADVISECOLUMNS):   by attr;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M033ZEJA;
+MPRINT(EMADVISECOLUMNS):   length NAME $64 ROLE $ 32 LEVEL $ 10 ORDER $ 8 CREATOR $32 FORMATTYPE $ 10 FAMILY $ 10 LOWERLIMIT 8 UPPERLIMIT 8 REPORT $1 DISTRIBUTION $ 20 COMMENT $64;
+MPRINT(EMADVISECOLUMNS):   length levelAssigned 8 roleAssigned 8 PRICE 8;
+MPRINT(EMADVISECOLUMNS):   set WORK.M033ZEJA;
+MPRINT(EMADVISECOLUMNS):   if formattype = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if format ne ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if type = 'N' then do;
+MPRINT(EMADVISECOLUMNS):   pos = indexc(format,'.1234567890');
+MPRINT(EMADVISECOLUMNS):   if pos > 1 then tempfmt = substr(format,1, pos-1);
+MPRINT(EMADVISECOLUMNS):   else tempfmt = ' ';
+MPRINT(EMADVISECOLUMNS):   flen = length(tempfmt);
+MPRINT(EMADVISECOLUMNS):   select;
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("DATE" "DAY" "DDMMYY" "DOWNAME" "JULDAY" "JULIAN" "MMDDYY" "MMDDYYD" "MMDDYYC" "MMDDYYN" "MMDDYYP" "MMDDYYS" "MONNAME" "MONTH" "MONYY" "NENGO" "QTR" "QTRR" "WEEKDATE" "WEEKDATX" "WEEKDAY" "WORDDATE" "WORDDATX" 
+"YEAR" "YYMMDD" "YYMON" "YYMMDDC" "YYMMDDD" "YYMMDDN" "YYMMDDP" "YYMMDDS" "EURDFDE" "NJDATE" "NLDATE" "EURDFDD" "EURDFDWN" "EURDFMN" "EURDFMY" "EURDFWK" "EURDFWKX" "EURDFWDX" "EURDFDN" "EURDFDE" )) formattype = 'DATE';
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("DATETIME" "EURDFDT" "TOD" )) formattype = "DATETIME";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("HHMM" "HOUR" "MMSS" "TIME" "TIMEAMPM" )) formattype = "TIME";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("COMMA" "COMMAX" "DOLLAR" "DOLLARX" "E" "FRACT" "NEGPAREN" "PERCENT")) formattype="QUANTITY";
+MPRINT(EMADVISECOLUMNS):   when(tempfmt in ("BINARY" "HEX" "IB" "OCTAL" "PD" "PIB" "PK" "RB" "SSN" "Z" "ZD")) formattype = "CODING";
+MPRINT(EMADVISECOLUMNS):   otherwise do;
+MPRINT(EMADVISECOLUMNS):   formattype = "USER";
+MPRINT(EMADVISECOLUMNS):   if compress(tempfmt, '0123456789.', '') = '' then formattype='NUM';
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 6)='NLDATE' then formattype = "DATE";
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 6)='NLDATM' then formattype = "DATETIME";
+MPRINT(EMADVISECOLUMNS):   else if substr(tempfmt, 1, 4)='NLTIM' then formattype = "TIME";
+MPRINT(EMADVISECOLUMNS):   else if flen >= 4 then do;
+MPRINT(EMADVISECOLUMNS):   str = substr(tempfmt,1,4);
+MPRINT(EMADVISECOLUMNS):   if str in ("MMYY" "YYMM" "YYQR") then formattype ="DATE";
+MPRINT(EMADVISECOLUMNS):   else if str = "S370" then formattype = "CODING";
+MPRINT(EMADVISECOLUMNS):   else if str = "BEST" then formattype = "NUM";
+MPRINT(EMADVISECOLUMNS):   drop str;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if flen >=3 and substr(tempfmt,1,3) = "YYQ" then formatType = "DATE";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   drop flen tempfmt pos;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   formatType = "CATEGORY";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if formatType = "NUM" then do;
+MPRINT(EMADVISECOLUMNS):   if index = "Y" then formatType = "DISCRETE";
+MPRINT(EMADVISECOLUMNS):   else formatType = "QUANTITY";
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if level = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if formatType in ("CATEGORY", "CODING", "ID") or type = "C" then level = "NOMINAL";
+MPRINT(EMADVISECOLUMNS):   else level = "INTERVAL";
+MPRINT(EMADVISECOLUMNS):   levelAssigned = 1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else level = upcase(level);
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   length name_prefix $8 _uname $64;
+MPRINT(EMADVISECOLUMNS):   drop name_prefix _uname _freqflag;
+MPRINT(EMADVISECOLUMNS):   retain _freqflag;
+MPRINT(EMADVISECOLUMNS):   if LENGTH> 80 then ROLE = 'TEXT';
+MPRINT(EMADVISECOLUMNS):   _uname = upcase(NAME);
+MPRINT(EMADVISECOLUMNS):   select(_uname);
+MPRINT(EMADVISECOLUMNS):   when('_PARTIND_') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'ID';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('_WARN_') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_SEGMENT') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('_NODE_') do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   when('EM_CLASSTARGET') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_VALUETARGET') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_PREDICTION') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_PROBABILITY') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_EVENTPROBABILITY') ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   when('EM_CLASSIFICATION') ROLE = 'CLASSIFICATION';
+MPRINT(EMADVISECOLUMNS):   when('EM_DECISION') ROLE = 'DECISION';
+MPRINT(EMADVISECOLUMNS):   when('EM_PROFIT') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_LOSS') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('EM_ROI') ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   when('URI') ROLE = 'URL';
+MPRINT(EMADVISECOLUMNS):   when('FILTERED') ROLE = 'TEXTLOC';
+MPRINT(EMADVISECOLUMNS):   otherwise do;
+MPRINT(EMADVISECOLUMNS):   if upcase(NAME) =: 'ZIP' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'REJECTED';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   COMMENT = 'Rejected by: Exceed the maximum class level of %s';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if upcase(NAME) in('FREQ', 'FREQUENCY') then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'FREQ';
+MPRINT(EMADVISECOLUMNS):   if TYPE = 'C' then ROLE = 'INPUT';
+MPRINT(EMADVISECOLUMNS):   else if _freqflag =1 then ROLE='REJECTED';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   name_prefix = scan(_uname, 1, '_');
+MPRINT(EMADVISECOLUMNS):   if scan(_uname, 2, '_') = '' then name_prefix='';
+MPRINT(EMADVISECOLUMNS):   if name_prefix in('F', 'I', 'U') then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'CLASSIFICATION';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('Q') then ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('P', 'V') then ROLE = 'PREDICT';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('R', 'RS', 'RT', 'RD', 'RDS', 'RDT', 'RA', 'RAS', 'RAT') then ROLE = 'RESIDUAL';
+MPRINT(EMADVISECOLUMNS):   else if name_prefix ='D' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'DECISION';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix ='B' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'SEGMENT';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else if name_prefix in('EP', 'BP', 'CP', 'EL', 'CL', 'BL', 'ROI', 'IC') then ROLE = 'ASSESS';
+MPRINT(EMADVISECOLUMNS):   else do;
+MPRINT(EMADVISECOLUMNS):   array _ROLE_ (19) $32 _TEMPORARY_ ('ASSESS','CLASSIFICATION','CENSOR', 'COST', 'CROSSID', 'DECISION', 'ID','INPUT', 'LABEL', 'MISSING','PREDICT','REFERRER','REJECTED', 'RESIDUAL','SEGMENT', 'SEQUENCE','TARGET', 'TEXT', 'TIMEID');
+MPRINT(EMADVISECOLUMNS):   drop _found_ i;
+MPRINT(EMADVISECOLUMNS):   _found_=0;
+MPRINT(EMADVISECOLUMNS):   do i=1 to 19 until(_found_=1);
+MPRINT(EMADVISECOLUMNS):   if index(_uname, trim(_ROLE_{i}))=1 then do;
+MPRINT(EMADVISECOLUMNS):   ROLE=_ROLE_{i};
+MPRINT(EMADVISECOLUMNS):   if ROLE = 'ID' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'SEGMENT' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'TIMEID' and TYPE='N' then LEVEL = 'INTERVAL';
+MPRINT(EMADVISECOLUMNS):   _found_=1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if length(_uname)>2 then do;
+MPRINT(EMADVISECOLUMNS):   if substr(reverse(trim(_uname)), 1, 3) = 'DI_' then do;
+MPRINT(EMADVISECOLUMNS):   ROLE = 'ID';
+MPRINT(EMADVISECOLUMNS):   LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if ROLE='FREQ' then _freqflag=1;
+MPRINT(EMADVISECOLUMNS):   else if ROLE = 'CLASSIFICATION' then LEVEL = 'NOMINAL';
+MPRINT(EMADVISECOLUMNS):   if symexist('RATEMKG_ROLE') then do;
+MPRINT(EMADVISECOLUMNS):   if upcase(symget('RATEMKG_ROLE')) in('Y', 'YES') then do;
+MPRINT(EMADVISECOLUMNS):   if _uname =: 'POLICY' then ROLE = 'POLICYID';
+MPRINT(EMADVISECOLUMNS):   else if _uname in ('PARTITION', '_PARTIND_') then ROLE = 'PARTITION';
+MPRINT(EMADVISECOLUMNS):   else if type = 'N' then do;
+MPRINT(EMADVISECOLUMNS):   if _uname = 'EXPOSURE' then ROLE = 'EXPOSURE';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'YEAR' then ROLE = 'YEAR';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'WEIGHT' then ROLE = 'WEIGHT';
+MPRINT(EMADVISECOLUMNS):   else if _uname = 'OFFSET' then ROLE = 'OFFSET';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   if role = ' ' then do;
+MPRINT(EMADVISECOLUMNS):   if formattype in('DATE', 'DATETIME', 'TIME') then role = 'TIMEID';
+MPRINT(EMADVISECOLUMNS):   else role = 'INPUT';
+MPRINT(EMADVISECOLUMNS):   roleAssigned = 1;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   else role = upcase(role);
+MPRINT(EMADVISECOLUMNS):   if REPORT = '' then REPORT = 'N';
+MPRINT(EMADVISECOLUMNS):   if symexist('dmwb_product') then do;
+MPRINT(EMADVISECOLUMNS):   if upcase(symget('dmwb_product')) = 'FACTORYMINER_DATASOURCE' then do;
+MPRINT(EMADVISECOLUMNS):   if ROLE ^in('INPUT', 'TARGET', 'REJECTED', 'SEGMENT', 'FREQ', 'ID', 'KEY') then ROLE='REJECTED';
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   end;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):    data WORK.M033ZEJA;
+MPRINT(EMADVISECOLUMNS):   set WORK.M033ZEJA;
+MPRINT(EMADVISECOLUMNS):   label NAME = "Variable Name" TYPE = "Type" ROLE = "Role" LEVEL= "Measurement Level" ORDER= "Order" CREATOR= "Creator" FORMATTYPE= "Format Type" FAMILY= "Family" DISTRIBUTION= "Distribution" PRICE= "Price" LOWERLIMIT= "Lower 
+limit" UPPERLIMIT= "Upper Limit" REPORT= "Report" COMMENT= "Comment" INDEX= "Index" INDEXTYPE= "IndexType" LABEL= "Label" LENGTH= "Length";
+MPRINT(EMADVISECOLUMNS):   drop levelAssigned roleAssigned;
+MPRINT(EMADVISECOLUMNS):   run;
+MPRINT(EMADVISECOLUMNS):   
+MPRINT(EM_DIAGRAM):  ;
+MPRINT(EM_DIAGRAM):   proc sort data=WORK.COLUMNMETA;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * &nodeid: Merge incoming metadata;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   proc contents data=EMWS1.Impt_TRAIN noprint out=_temp2(keep=NAME);
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   proc sort data=_temp2;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   proc sort data=EMWS1.Impt_CMeta_TRAIN out=_temp;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   data EMWS1.HPNNA_CMeta_TRAIN;
+MPRINT(EM_DIAGRAM):   merge WORK.COLUMNMETA(in=_a) _temp2(in=_b) _temp(drop=FORMAT INFORMAT LENGTH INDEX INDEXTYPE in=_c) end=_eof_;
+MPRINT(EM_DIAGRAM):   by NAME;
+MPRINT(EM_DIAGRAM):   if (^_a and _b) or (^_c and _a and _b) then delete;
+MPRINT(EM_DIAGRAM):   if ^_b then CREATOR = "HPNNA";
+MPRINT(EM_DIAGRAM):   length model $200;
+MPRINT(EM_DIAGRAM):   label MODEL = "Model Node";
+MPRINT(EM_DIAGRAM):   select(upcase(name));
+MPRINT(EM_DIAGRAM):   when("CHURN") model = "HPNNA";
+MPRINT(EM_DIAGRAM):   when('');
+MPRINT(EM_DIAGRAM):   otherwise;
+MPRINT(EM_DIAGRAM):   end;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   * HPNNA: Apply Delta Code;
+MPRINT(EM_DIAGRAM):   *------------------------------------------------------------*;
+MPRINT(EM_DIAGRAM):   run;
+MPRINT(EM_DIAGRAM):   filename _delta;
+64823      data EMWS1.HPNNA_EMINFO;
+MPRINT(EM_DIAGRAM):    data EMWS1.HPNNA_EMINFO;
+64824      length TARGET KEY $32 DATA $43;
+MPRINT(EM_DIAGRAM):   length TARGET KEY $32 DATA $43;
+64825      input TARGET KEY DATA $;
+MPRINT(EM_DIAGRAM):   input TARGET KEY DATA $;
+64826      cards;
+MPRINT(EM_DIAGRAM):   cards;
+
+NOTE: The data set EMWS1.HPNNA_EMINFO has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+MPRINT(EM_DIAGRAM):   run;
+64830      run;
+64831      proc sort data = EMWS1.HPNNA_EMINFO NOTHREADS;
+MPRINT(EM_DIAGRAM):   proc sort data = EMWS1.HPNNA_EMINFO NOTHREADS;
+64832      by TARGET KEY;
+MPRINT(EM_DIAGRAM):   by TARGET KEY;
+64833      run;
+MPRINT(EM_DIAGRAM):   run;
+
+NOTE: There were 3 observations read from the data set EMWS1.HPNNA_EMINFO.
+NOTE: The data set EMWS1.HPNNA_EMINFO has 3 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: View EMWS1.HPNNA_TRAIN.VIEW used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.10 seconds
+      
+NOTE: View EMWS1.HPNNA_VALIDATE.VIEW used (Total process time):
+      real time           0.12 seconds
+      cpu time            0.10 seconds
+      
+MPRINT(EM_DIAGRAM):    proc printto;
+MPRINT(EM_DIAGRAM):   run;
