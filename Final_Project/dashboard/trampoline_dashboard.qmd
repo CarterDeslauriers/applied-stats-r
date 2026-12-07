@@ -1,0 +1,159 @@
+---
+title: "Trampoline Injuries in U.S. Emergency Rooms, 2019-2025"
+format:
+  dashboard:
+    embed-resources: true
+---
+
+```{r}
+#| include: false
+# Load packages and the data (topic.rds is made by the notebook)
+library(tidyverse)
+library(plotly)
+library(knitr)
+
+topic    <- read_rds("topic.rds")
+products <- read_csv("products.csv", col_types = cols(.default = "c"))
+
+# Only the rows where admitted is "yes" or "no"
+adm <- filter(topic, !is.na(admitted))
+
+# Numbers used in the value boxes and the sidebar
+total        <- sum(topic$Weight)
+pct_admitted <- 100 * sum(adm$Weight[adm$admitted == "yes"]) / sum(adm$Weight)
+```
+
+# {.sidebar}
+
+**Key findings**
+
+- About **`r round(total / 7)`** trampoline ER visits a year.
+- Kids get hurt the most, especially ages **5-14**.
+- **Broken bones** are the most common injury.
+- Most visits happen in **spring**, peaking in **May**, at home or at trampoline parks.
+- **`r round(pct_admitted, 1)`%** of visits end in admission.
+
+---
+
+All numbers are **national estimates** (sum of the weights), not counts of rows. They are ER visits, not a measure of risk.
+
+**Data:** NEISS 2019-2025, trampolines (code 1233).
+
+# Overview
+
+## Row {height=25%}
+
+```{r}
+#| content: valuebox
+#| title: "Estimated ER visits"
+list(icon = "hospital", color = "primary",
+     value = format(round(total), big.mark = ","))
+```
+
+```{r}
+#| content: valuebox
+#| title: "NEISS cases"
+list(icon = "clipboard-data", color = "secondary",
+     value = format(nrow(topic), big.mark = ","))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Admitted"
+list(icon = "heart-pulse", color = "danger",
+     value = paste0(round(pct_admitted, 1), "%"))
+```
+
+## Row
+
+```{r}
+#| title: "Trampoline ER visits dropped in 2020"
+p <- topic %>%
+  group_by(year) %>%
+  summarise(estimate = round(sum(Weight))) %>%
+  ggplot(aes(x = year, y = estimate)) +
+  geom_line() + geom_point() +
+  labs(x = "Year", y = "Estimated ER visits")
+ggplotly(p)
+```
+
+```{r}
+#| title: "Trampoline ER visits peak in spring, with May the busiest month"
+p <- topic %>%
+  group_by(month) %>%
+  summarise(estimate = round(sum(Weight) / 7)) %>%
+  ggplot(aes(x = month, y = estimate)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Month", y = "Average estimated ER visits per year")
+ggplotly(p)
+```
+
+# Who is hurt
+
+## Row
+
+```{r}
+#| title: "Most patients are young kids, with similar visits for boys and girls"
+p <- topic %>%
+  filter(sex %in% c("Male", "Female")) %>%
+  ggplot(aes(x = age, weight = Weight, fill = sex)) +
+  geom_histogram(binwidth = 2, position = "dodge") +
+  labs(x = "Age", y = "Estimated ER visits")
+ggplotly(p)
+```
+
+```{r}
+#| title: "Patients 65 and older are admitted most often (but there are very few of them)"
+p <- adm %>%
+  filter(!is.na(age_group), sex %in% c("Male", "Female")) %>%
+  group_by(age_group, sex) %>%
+  summarise(percent = round(100 * sum(Weight[admitted == "yes"]) / sum(Weight), 1)) %>%
+  ggplot(aes(x = age_group, y = percent, fill = sex)) +
+  geom_col(position = "dodge") +
+  labs(x = "Age group", y = "% admitted")
+ggplotly(p)
+```
+
+# How it happens
+
+## Row
+
+```{r}
+#| title: "Broken bones are most common in the youngest kids; sprains in teens and adults"
+p <- topic %>%
+  filter(!is.na(age_group)) %>%
+  mutate(diagnosis = fct_lump_n(diagnosis, 5, w = Weight)) %>%
+  group_by(age_group, diagnosis) %>%
+  summarise(estimate = sum(Weight)) %>%
+  ggplot(aes(x = age_group, y = estimate, fill = diagnosis)) +
+  geom_col(position = "fill") +
+  labs(x = "Age group", y = "Share of ER visits")
+ggplotly(p)
+```
+
+```{r}
+#| title: "Floors are the most common other product in trampoline ER visits"
+p <- topic %>%
+  pivot_longer(c(Product_1, Product_2, Product_3), names_to = "slot", values_to = "Product") %>%
+  filter(Product != "0", Product != "1233") %>%
+  left_join(products, by = "Product") %>%
+  group_by(product) %>%
+  summarise(estimate = round(sum(Weight))) %>%
+  slice_max(estimate, n = 10) %>%
+  ggplot(aes(x = estimate, y = reorder(product, estimate))) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Estimated ER visits", y = NULL)
+ggplotly(p)
+```
+
+## Row {height=35%}
+
+```{r}
+#| title: "Top 5 diagnoses"
+topic %>%
+  group_by(Diagnosis = diagnosis) %>%
+  summarise(Estimate = round(sum(Weight))) %>%
+  mutate(Percent = round(100 * Estimate / sum(Estimate), 1)) %>%
+  slice_max(Estimate, n = 5) %>%
+  kable(format.args = list(big.mark = ","))
+```

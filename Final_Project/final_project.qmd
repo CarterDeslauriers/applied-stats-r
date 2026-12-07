@@ -1,0 +1,559 @@
+---
+title: "What Sends Americans to the ER? Trampoline Injuries, 2019-2025"
+subtitle: "M421 - Final Project"
+format:
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+**How to use this file:** put the 7 data files (`neiss2019.tsv` ... `neiss2025.tsv`) in the `data` folder, then click **Render** in RStudio. It runs from top to bottom.
+
+```{r}
+# Load the packages (tools) we need
+library(tidyverse)   # reading, cleaning and plotting data
+library(lubridate)   # working with dates
+```
+
+# Part 1: Understand the Data (2025 only)
+
+**Read the 2025 file.** Every column is read as text, because most columns are codes. Then we turn `Weight` into a number.
+
+```{r}
+df <- read_tsv("data/neiss2025.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  mutate(Weight = as.numeric(Weight))
+
+nrow(df)   # number of rows (ER visits in the sample)
+```
+
+## Question 1: Dates
+
+**Turn the date text into a real date**, and make a month column and a weekday column.
+
+```{r}
+df <- df %>%
+  mutate(date    = mdy(Treatment_Date),
+         month   = month(date, label = TRUE),
+         weekday = wday(date, label = TRUE))
+```
+
+**Remove broken rows**, which have no date or no weight.
+
+```{r}
+df <- df %>% filter(!is.na(date), !is.na(Weight))
+nrow(df)
+```
+
+## Question 2: Age
+
+Ages above 200 are in months (215 = 15 months, so 15/12 years). Age 0 means "not recorded", so it becomes NA (missing).
+
+```{r}
+df <- df %>%
+  mutate(Age = as.numeric(Age),
+         age = case_when(Age == 0  ~ NA,
+                         Age > 200 ~ (Age - 200) / 12,
+                         TRUE      ~ Age))
+```
+
+**Put each age into an age group.**
+
+```{r}
+df <- df %>%
+  mutate(age_group = cut(age, breaks = c(-Inf, 4, 14, 24, 44, 64, Inf),
+                         labels = c("0-4", "5-14", "15-24", "25-44", "45-64", "65+")))
+
+df %>% count(age_group)
+```
+
+## Question 3: Labels
+
+**Read the lookup files.** Each file turns a code into a word, for example Body_Part 75 = Head.
+
+```{r}
+body_lab <- read_csv("data/body_part.csv",   col_types = cols(.default = "c"))
+sex_lab  <- read_csv("data/sex.csv",         col_types = cols(.default = "c"))
+diag_lab <- read_csv("data/diagnosis.csv",   col_types = cols(.default = "c"))
+disp_lab <- read_csv("data/disposition.csv", col_types = cols(.default = "c"))
+loc_lab  <- read_csv("data/location.csv",    col_types = cols(.default = "c"))
+```
+
+**Add the words to our data** with `left_join()`. The number of rows must not change.
+
+```{r}
+nrow(df)
+
+df <- df %>%
+  left_join(body_lab, by = "Body_Part") %>%
+  left_join(sex_lab,  by = "Sex") %>%
+  left_join(diag_lab, by = "Diagnosis") %>%
+  left_join(disp_lab, by = "Disposition") %>%
+  left_join(loc_lab,  by = "Location")
+
+nrow(df)   # same as above
+
+df %>% select(Body_Part, body_part, Sex, sex) %>% head()
+```
+
+## Question 4: Hidden missing values
+
+"Not recorded" looks like a real value, but it means missing, so we change it to NA.
+
+```{r}
+df <- df %>%
+  mutate(sex         = na_if(sex, "Not recorded"),
+         Race        = na_if(Race, "0"),
+         location    = na_if(location, "Not recorded"),
+         disposition = na_if(disposition, "Not recorded"),
+         body_part   = na_if(body_part, "Not recorded"))
+```
+
+## Question 5: National estimate
+
+Each row stands for `Weight` U.S. ER visits. Adding up the weights gives the U.S. total.
+
+```{r}
+sum(df$Weight)
+```
+
+## Question 6: Month
+
+```{r}
+df %>%
+  group_by(month) %>%
+  summarise(estimate = sum(Weight)) %>%
+  arrange(desc(estimate))
+```
+
+## Question 7: Products per visit
+
+Each check like `Product_1 != "0"` gives TRUE (1) if the slot has a product and FALSE (0) if it is empty, so adding the three checks counts the products.
+
+```{r}
+df %>%
+  mutate(n_products = (Product_1 != "0") + (Product_2 != "0") + (Product_3 != "0")) %>%
+  count(n_products) %>%
+  mutate(percent = 100 * n / sum(n))
+```
+
+# Part 2: My Topic, Trampolines
+
+## Question 8: Find the codes
+
+```{r}
+products <- read_csv("data/products.csv", col_types = cols(.default = "c"))
+
+products %>% filter(str_detect(product, "Trampoline|trampoline"))
+```
+
+Code **1233** is Trampolines. Code 1272 (gymnastics) says "excluding trampolines", so I do not use it.
+
+```{r}
+codes <- c("1233")
+```
+
+## Question 9: Get each year, keep only trampolines, then stack the years
+
+A trampoline can be in any of the three product columns, so we check all three.
+
+```{r}
+d19 <- read_tsv("data/neiss2019.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d20 <- read_tsv("data/neiss2020.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d21 <- read_tsv("data/neiss2021.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d22 <- read_tsv("data/neiss2022.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d23 <- read_tsv("data/neiss2023.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d24 <- read_tsv("data/neiss2024.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d25 <- read_tsv("data/neiss2025.tsv", col_types = cols(.default = "c"), quote = "") %>%
+  rename_with(~ str_remove_all(.x, '"')) %>%
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+topic <- bind_rows(d19, d20, d21, d22, d23, d24, d25)
+nrow(topic)
+```
+
+**Read a few stories** to check that these really are trampoline injuries.
+
+```{r}
+set.seed(421)
+topic %>% slice_sample(n = 5) %>% pull(Narrative_1)
+```
+
+## Question 10: Clean (the same steps as Part 1)
+
+```{r}
+topic <- topic %>%
+  # weight as a number, and dates
+  mutate(Weight  = as.numeric(Weight),
+         date    = mdy(Treatment_Date),
+         month   = month(date, label = TRUE)) %>%
+  # remove broken rows
+  filter(!is.na(date), !is.na(Weight)) %>%
+  # age and age group
+  mutate(Age = as.numeric(Age),
+         age = case_when(Age == 0  ~ NA,
+                         Age > 200 ~ (Age - 200) / 12,
+                         TRUE      ~ Age),
+         age_group = cut(age, breaks = c(-Inf, 4, 14, 24, 44, 64, Inf),
+                         labels = c("0-4", "5-14", "15-24", "25-44", "45-64", "65+"))) %>%
+  # labels
+  left_join(body_lab, by = "Body_Part") %>%
+  left_join(sex_lab,  by = "Sex") %>%
+  left_join(diag_lab, by = "Diagnosis") %>%
+  left_join(disp_lab, by = "Disposition") %>%
+  left_join(loc_lab,  by = "Location") %>%
+  # hidden missing values
+  mutate(sex         = na_if(sex, "Not recorded"),
+         Race        = na_if(Race, "0"),
+         location    = na_if(location, "Not recorded"),
+         disposition = na_if(disposition, "Not recorded"),
+         body_part   = na_if(body_part, "Not recorded"))
+```
+
+**Add the year, and whether the patient was admitted.** "yes" = admitted, transferred or kept for observation (Disposition 2, 4, 5). "no" = treated and released (1). Anything else becomes NA.
+
+```{r}
+topic <- topic %>%
+  mutate(year     = year(date),
+         admitted = case_when(Disposition %in% c("2", "4", "5") ~ "yes",
+                              Disposition == "1" ~ "no"))
+```
+
+## Question 11: Check
+
+We need at least 200 admitted cases.
+
+```{r}
+sum(topic$admitted == "yes", na.rm = TRUE)
+```
+
+## Question 12: Save
+
+```{r}
+write_rds(topic, "topic.rds")
+write_rds(topic, "dashboard/topic.rds")   # a copy for the dashboard
+```
+
+From now on, I read only this small file.
+
+```{r}
+topic <- read_rds("topic.rds")
+```
+
+# Calculations
+
+Every number here is a national estimate (`sum(Weight)`), not a count of rows.
+
+## Question 13: Over the years
+
+```{r}
+topic %>%
+  group_by(year) %>%
+  summarise(cases = n(), estimate = sum(Weight))
+```
+
+## Question 14: Male and female
+
+```{r}
+topic %>%
+  group_by(sex) %>%
+  summarise(estimate = sum(Weight)) %>%
+  mutate(percent = 100 * estimate / sum(estimate))
+```
+
+## Question 15: Top 5 diagnoses
+
+```{r}
+topic %>%
+  group_by(diagnosis) %>%
+  summarise(estimate = sum(Weight)) %>%
+  mutate(percent = 100 * estimate / sum(estimate)) %>%
+  slice_max(estimate, n = 5)
+```
+
+## Question 16: Location
+
+The NA row means "not recorded". I keep it.
+
+```{r}
+topic %>%
+  group_by(location) %>%
+  summarise(estimate = sum(Weight)) %>%
+  mutate(percent = 100 * estimate / sum(estimate)) %>%
+  arrange(desc(estimate))
+```
+
+## Question 17: Month
+
+There are 7 years, so dividing by 7 gives the average per year.
+
+```{r}
+topic %>%
+  group_by(month) %>%
+  summarise(average_per_year = sum(Weight) / 7) %>%
+  arrange(desc(average_per_year))
+```
+
+## Question 18: Admission
+
+```{r}
+topic %>%
+  filter(!is.na(admitted)) %>%
+  summarise(percent_admitted = 100 * sum(Weight[admitted == "yes"]) / sum(Weight))
+```
+
+**This number is also on the dashboard** (the third value box).
+
+## Question 19: Summary
+
+Kids get hurt the most, specifically kids in the 5-14 age range. Injuries tend to be broken bones, which makes sense. This tends to happen most around May, most likely because kids are going outside in the spring and summer.
+
+# Plots
+
+Every plot uses estimated ER visits, with a title, axis labels and a caption.
+
+## Question 20: Trend
+
+```{r}
+p20 <- topic %>%
+  group_by(year) %>%
+  summarise(estimate = sum(Weight)) %>%
+  ggplot(aes(x = year, y = estimate)) +
+  geom_line() +
+  geom_point() +
+  labs(title = "Trampoline ER visits dropped in 2020",
+       subtitle = "Likely fewer trips to trampoline parks and friends' houses during COVID",
+       x = "Year", y = "Estimated ER visits",
+       caption = "Source: NEISS 2019-2025, trampolines")
+p20
+ggsave("images/q20_trend.png", p20, width = 8, height = 4.5)
+```
+
+## Question 21: Season
+
+```{r}
+p21 <- topic %>%
+  group_by(month) %>%
+  summarise(estimate = sum(Weight) / 7) %>%
+  ggplot(aes(x = month, y = estimate)) +
+  geom_col(fill = "steelblue") +
+  labs(title = "Trampoline ER visits peak in spring, with May the busiest month",
+       subtitle = "Kids are likely outside on trampolines more in warmer months",
+       x = "Month", y = "Average estimated ER visits per year",
+       caption = "Source: NEISS 2019-2025, trampolines")
+p21
+ggsave("images/q21_season.png", p21, width = 8, height = 4.5)
+```
+
+## Question 22: Age, male and female
+
+`weight = Weight` makes each case count as the number of visits it stands for.
+
+```{r}
+p22 <- topic %>%
+  filter(sex %in% c("Male", "Female")) %>%
+  ggplot(aes(x = age, weight = Weight)) +
+  geom_histogram(binwidth = 2, fill = "steelblue") +
+  facet_wrap(~ sex, ncol = 1) +
+  labs(title = "Most patients are young kids, with similar visits for boys and girls",
+       x = "Age", y = "Estimated ER visits",
+       caption = "Source: NEISS 2019-2025, trampolines")
+p22
+ggsave("images/q22_age.png", p22, width = 8, height = 5.5)
+```
+
+## Question 23: Heatmap, age group and body part
+
+The percentages add up to 100 within each age group.
+
+```{r}
+p23 <- topic %>%
+  filter(!is.na(age_group), !is.na(body_part)) %>%
+  group_by(age_group, body_part) %>%
+  summarise(estimate = sum(Weight)) %>%
+  group_by(age_group) %>%
+  mutate(percent = 100 * estimate / sum(estimate)) %>%
+  ggplot(aes(x = age_group, y = body_part, fill = percent)) +
+  geom_tile() +
+  labs(title = "Toddlers (0-4) tend to hurt their lower legs,\nwhile teens and adults hurt their ankles and knees",
+       x = "Age group", y = "Body part", fill = "%",
+       caption = "Source: NEISS 2019-2025, trampolines")
+p23
+ggsave("images/q23_heatmap.png", p23, width = 8, height = 7)
+```
+
+## Question 24: Top 5 diagnoses by age group
+
+`fct_lump_n()` keeps the 5 biggest diagnoses and calls the rest "Other". `position = "fill"` makes each bar 100%.
+
+```{r}
+p24 <- topic %>%
+  filter(!is.na(age_group)) %>%
+  mutate(diagnosis = fct_lump_n(diagnosis, 5, w = Weight)) %>%
+  group_by(age_group, diagnosis) %>%
+  summarise(estimate = sum(Weight)) %>%
+  ggplot(aes(x = age_group, y = estimate, fill = diagnosis)) +
+  geom_col(position = "fill") +
+  labs(title = "Broken bones are most common in the youngest kids,\nwhile sprains are more common in teens and adults",
+       x = "Age group", y = "Share of estimated ER visits",
+       caption = "Source: NEISS 2019-2025, trampolines")
+p24
+ggsave("images/q24_diagnosis.png", p24, width = 8, height = 5)
+```
+
+## Question 25: Percent admitted by age group and sex
+
+```{r}
+p25 <- topic %>%
+  filter(!is.na(admitted), !is.na(age_group), sex %in% c("Male", "Female")) %>%
+  group_by(age_group, sex) %>%
+  summarise(percent = 100 * sum(Weight[admitted == "yes"]) / sum(Weight)) %>%
+  ggplot(aes(x = age_group, y = percent, fill = sex)) +
+  geom_col(position = "dodge") +
+  labs(title = "Patients 65 and older are admitted to the hospital most often",
+       subtitle = "But there are very few of them, so this number is less reliable",
+       x = "Age group", y = "% admitted",
+       caption = "Source: NEISS 2019-2025, trampolines")
+p25
+ggsave("images/q25_admission.png", p25, width = 8, height = 4.5)
+```
+
+## Question 26: Location by sex
+
+```{r}
+p26 <- topic %>%
+  filter(sex %in% c("Male", "Female")) %>%
+  group_by(sex, location) %>%
+  summarise(estimate = sum(Weight)) %>%
+  ggplot(aes(x = estimate, y = location)) +
+  geom_col(fill = "steelblue") +
+  facet_wrap(~ sex) +
+  labs(title = "Injuries mostly occur at home or at trampoline parks for both boys and girls",
+       x = "Estimated ER visits", y = "Location",
+       caption = "Source: NEISS 2019-2025, trampolines")
+p26
+ggsave("images/q26_location.png", p26, width = 9, height = 4.5)
+```
+
+## Question 27: Other products in trampoline visits
+
+`pivot_longer()` turns the 3 product columns into rows (one row per product). Then we drop the empty slots ("0") and the trampoline code, and add the product names.
+
+```{r}
+topic_long <- topic %>%
+  pivot_longer(c(Product_1, Product_2, Product_3),
+               names_to = "slot", values_to = "Product") %>%
+  filter(Product != "0", !Product %in% codes) %>%
+  left_join(products, by = "Product")
+
+p27 <- topic_long %>%
+  group_by(product) %>%
+  summarise(estimate = sum(Weight)) %>%
+  slice_max(estimate, n = 10) %>%
+  ggplot(aes(x = estimate, y = reorder(product, estimate))) +
+  geom_col(fill = "steelblue") +
+  labs(title = "Floors are the most common other product in trampoline ER visits",
+       x = "Estimated ER visits", y = "Other product",
+       caption = "Source: NEISS 2019-2025, trampolines") +
+  theme(plot.title.position = "plot")
+p27
+ggsave("images/q27_other_products.png", p27, width = 9, height = 5)
+```
+
+# Optional Model (extra credit)
+
+```{r}
+library(caret)
+library(rpart.plot)
+```
+
+## Question 29: Target
+
+Keep only the rows where admitted is "yes" or "no".
+
+```{r}
+model_df <- filter(topic, !is.na(admitted))
+
+model_df %>% count(admitted) %>% mutate(percent = 100 * n / sum(n))
+```
+
+## Question 30: Inputs
+
+Keep a few columns, and turn text into factors (categories). `fct_lump_n()` groups rare categories into "Other". The model cannot use rows with missing values, so I drop them.
+
+```{r}
+model_df <- model_df %>%
+  select(admitted, age, sex, body_part, diagnosis, location) %>%
+  mutate(admitted  = factor(admitted),
+         sex       = factor(sex),
+         body_part = fct_lump_n(body_part, 10),
+         diagnosis = fct_lump_n(diagnosis, 10),
+         location  = factor(location)) %>%
+  drop_na()
+```
+
+## Question 31: Baseline
+
+If we always guess "no", we are right this percent of the time:
+
+```{r}
+mean(model_df$admitted == "no")
+```
+
+## Question 32: Split into training (70%) and testing (30%)
+
+```{r}
+set.seed(2025)
+split <- createDataPartition(model_df$admitted, p = 0.7, list = FALSE)
+train <- model_df[split, ]
+test  <- model_df[-split, ]
+```
+
+## Question 33: Decision tree
+
+```{r}
+set.seed(2025)
+ctrl <- trainControl(method = "cv", number = 5, sampling = "down")
+tree <- train(x = select(train, -admitted), y = train$admitted,
+              method = "rpart2", trControl = ctrl,
+              tuneGrid = data.frame(maxdepth = 1:6))
+
+rpart.plot(tree$finalModel)
+```
+
+```{r}
+# Save the tree picture for the slides
+png("images/q33_tree.png", width = 2400, height = 800, res = 150)
+rpart.plot(tree$finalModel)
+dev.off()
+```
+
+## Question 34: Test the tree
+
+```{r}
+pred <- predict(tree, newdata = select(test, -admitted))
+confusionMatrix(pred, test$admitted, positive = "yes")
+```
+
+The model found 282 out of 320 admitted patients. Guessing "no" every time gets 93% accuracy, but it doesn't find any of the admitted patients, because the data is so imbalanced (most patients are not admitted).
