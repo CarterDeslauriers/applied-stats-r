@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting Wine Quality</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reset.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+<style>
+  :root {
+    --bg: #070b16; --bg2: #0e1528; --card: #111a30; --line: rgba(255,255,255,.09);
+    --ink: #e8edf7; --muted: #9aa6bf; --struct: #8ea3c7;
+    --good: #34d399; --bad: #f43f5e; --gold: #fbbf24;
+  }
+  html, body { background: var(--bg); }
+  .reveal-viewport { background: radial-gradient(ellipse at 50% 0%, #121c34 0%, var(--bg) 62%); }
+  .reveal { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 30px; color: var(--ink); }
+  .reveal .slides { text-align: left; }
+  .reveal .slides section { height: 100%; padding: 46px 64px 40px; box-sizing: border-box; }
+  .reveal h1, .reveal h2, .reveal h3 { font-family: inherit; color: var(--ink); text-transform: none; letter-spacing: -.2px; margin: 0; }
+  .reveal h1 { font-size: 64px; font-weight: 750; line-height: 1.08; }
+  .reveal h2 { font-size: 46px; font-weight: 700; line-height: 1.12; margin-bottom: 22px; }
+  .reveal h3 { font-size: 26px; font-weight: 650; margin-bottom: 8px; }
+  .reveal p, .reveal li { line-height: 1.38; }
+  .reveal ul { margin: 0 0 0 1.05em; padding: 0; }
+  .reveal li { margin: 6px 0; }
+  .reveal li::marker { color: var(--gold); }
+  .reveal a { color: var(--gold); }
+  .muted { color: var(--muted); }
+  .good { color: var(--good); } .bad { color: var(--bad); } .gold { color: var(--gold); }
+  .small { font-size: 22px; } .tiny { font-size: 17px; }
+
+
+  /* layout helpers */
+  .row { display: flex; gap: 34px; align-items: flex-start; }
+  .col { flex: 1; min-width: 0; }
+  .center { text-align: center; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 24px; }
+  .img-card { background: #fff; border-radius: 16px; padding: 10px; display: block; }
+  .img-card img { display: block; width: 100%; height: auto; margin: 0; }
+  .stat { font-size: 54px; font-weight: 750; line-height: 1; }
+  .stat-label { font-size: 21px; color: var(--muted); margin-top: 8px; }
+  .chip { display: inline-block; border-radius: 999px; padding: 6px 16px; margin: 4px 6px 4px 0; font-size: 22px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+  .accent-rule { width: 84px; height: 5px; border-radius: 3px; margin: 22px 0;
+    background: linear-gradient(90deg, var(--bad), var(--gold), var(--good)); }
+
+  /* the good / not-good split bar */
+  .split { display: flex; height: 64px; border-radius: 14px; overflow: hidden; font-weight: 700; font-size: 26px; }
+  .split > div { display: flex; align-items: center; justify-content: center; color: #071016; }
+
+  /* embedded animations */
+  .embeds { display: flex; gap: 30px; justify-content: center; }
+  .embed { width: 548px; }
+  .embed .frame { width: 548px; height: 330px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,.12);
+    background: var(--bg); box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+  .embed iframe, .embed .still { width: 100%; height: 100%; border: 0; display: block; }
+  .embed h3 { margin-top: 14px; }
+  .embed ul { font-size: 23px; }
+  .embed .open { font-size: 16px; display: inline-block; margin-top: 4px; }
+
+  /* results table */
+  table.res { border-collapse: collapse; width: 100%; font-size: 23px; }
+  table.res th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 7px 12px; }
+  table.res td { padding: 6px 12px; border-bottom: 1px solid rgba(255,255,255,.05); }
+  table.res td.n, table.res th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.res tr.best td { background: rgba(52,211,153,.12); color: var(--good); font-weight: 700; }
+  table.res tr.base td { color: var(--muted); font-style: italic; }
+
+  .reveal .slide-number { background: transparent; color: var(--muted); font-size: 15px; }
+  .reveal .progress { color: var(--gold); }
+  .reveal .controls { color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================================================ 1. Title -->
+<section>
+  <div style="margin-top:120px">
+    <div class="muted small">Math 460 &middot; Final Project</div>
+    <h1 style="margin-top:14px">Predicting Wine Quality<br>from Chemical Measurements</h1>
+    <div class="accent-rule"></div>
+    <p class="small muted">Classification models in SAS Enterprise Miner and Python</p>
+    <p style="margin-top:46px;font-size:28px">Carter Deslauriers &nbsp;&middot;&nbsp; Nicolas Petrell</p>
+    <p class="small muted">Bryant University</p>
+  </div>
+</section>
+
+<!-- ============================================================ 2. The data -->
+<section>
+  <h2>The data</h2>
+  <p class="small muted">UCI Wine Quality: Portuguese red and white <i>Vinho Verde</i> wines (Cortez et al., 2009)</p>
+  <div class="row" style="margin-top:34px">
+    <div class="col card center"><div class="stat">5,320</div><div class="stat-label">wines after cleaning</div></div>
+    <div class="col card center"><div class="stat bad">1,177</div><div class="stat-label">duplicate rows removed</div></div>
+    <div class="col card center"><div class="stat">11 + 1</div><div class="stat-label">chemical measurements + wine type</div></div>
+  </div>
+  <ul style="margin-top:38px" class="small">
+    <li>No missing values; extreme but plausible values kept</li>
+    <li>The tasters' <b>quality score is removed</b> after building the target (no leakage)</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 3. The problem -->
+<section>
+  <h2>The question</h2>
+  <p style="font-size:34px">Can lab measurements alone tell us whether a wine is <b class="good">good</b>?</p>
+  <p class="small muted" style="margin-top:6px"><b class="good">good</b> = quality score 6 or higher &nbsp;&middot;&nbsp; a yes/no <b>classification</b> problem</p>
+  <div class="split" style="margin-top:36px">
+    <div style="width:62.6%;background:var(--good)">62.6% good</div>
+    <div style="width:37.4%;background:var(--bad)">37.4% not good</div>
+  </div>
+  <p class="tiny muted" style="margin-top:8px">Balanced enough: the smaller class is above 30%. Always guessing "good" is right 62.6% of the time: the baseline to beat.</p>
+  <div class="card" style="margin-top:30px">
+    <h3>Who cares?</h3>
+    <p class="small" style="margin:0">A winery could screen a batch quickly and cheaply before sending wines to expert tasters.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 4. What the data shows -->
+<section>
+  <h2>What the data shows</h2>
+  <div class="img-card"><img src="../images/eda_violins.png" alt="Violin plots of alcohol, volatile acidity, chlorides and total sulfur dioxide by quality class and wine type"></div>
+  <div style="margin-top:22px">
+    <span class="chip">alcohol <b class="good">r = +0.41</b></span>
+    <span class="chip">volatile acidity <b class="bad">r = &minus;0.27</b></span>
+    <span class="chip">density <b class="bad">r = &minus;0.29</b></span>
+  </div>
+  <p class="small" style="margin-top:14px">Good wines: <b class="good">more alcohol</b>, <b class="bad">less volatile acidity</b> (the vinegar taste).</p>
+</section>
+
+<!-- ============================================================ 5. Method -->
+<section>
+  <h2>Method</h2>
+  <h3 class="muted" style="font-weight:600">The same 40 / 30 / 30 split in SAS and Python</h3>
+  <div class="split" style="margin-top:10px;font-size:22px">
+    <div style="width:40%;background:#8ea3c7">training 2,127</div>
+    <div style="width:30%;background:#c9d3e6">validation 1,597</div>
+    <div style="width:30%;background:#5b6a8a;color:#e8edf7">test 1,596</div>
+  </div>
+  <div class="row" style="margin-top:34px">
+    <div class="col card">
+      <h3>Tuning</h3>
+      <p class="small" style="margin:0">Hyperparameters chosen by <b>5-fold cross-validation on the training set</b>; models compared on validation, then checked once on test.</p>
+    </div>
+    <div class="col card">
+      <h3>7 model families</h3>
+      <p class="small" style="margin:0">decision tree &middot; random forest &middot; AdaBoost &middot; gradient boosting &middot; logistic regression / LASSO &middot; k-nearest neighbors &middot; neural network</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 6. SAS workflow + results -->
+<section>
+  <h2>SAS Enterprise Miner</h2>
+  <div class="row">
+    <div style="flex:1.75"><div class="img-card"><img src="../sas_screenshots/diagram.png" alt="SAS Enterprise Miner process flow"></div></div>
+    <div class="col">
+      <div class="card center" style="margin-bottom:18px"><div class="stat-label" style="margin:0 0 8px">best model</div>
+        <div class="stat good">75.2%</div><div class="stat-label">HP Forest</div></div>
+      <div class="card center"><div class="stat-label" style="margin:0 0 8px">lowest</div>
+        <div class="stat bad">71.0%</div><div class="stat-label">MBR (k-nearest neighbors)</div></div>
+      <p class="tiny muted center" style="margin-top:10px">validation accuracy</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 7. SAS tree + importance -->
+<section>
+  <h2>Inside the SAS decision tree</h2>
+  <div class="row">
+    <div style="flex:1.25"><div class="img-card" style="height:440px;overflow:hidden"><img src="../sas_screenshots/sas_tree_main.png" alt="Top branches of the SAS decision tree"></div></div>
+    <div class="col">
+      <div class="img-card"><img src="../sas_screenshots/sas_tree_importance.png" alt="SAS variable importance table"></div>
+      <ul class="small" style="margin-top:22px">
+        <li>First question: <b>alcohol</b></li>
+        <li>Second question: <b>volatile acidity</b></li>
+        <li>Same two variables lead the importance ranking</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 8. How the models think 1 -->
+<section>
+  <h2>How the models think: trees</h2>
+  <div class="embeds">
+    <div class="embed">
+      <div class="frame"><iframe data-src="../viz/decision_tree.html?embed=1" title="Decision tree animation"></iframe></div>
+      <h3>Decision tree</h3>
+      <ul><li>Wines fall through yes/no questions</li><li>Tuned depth: 5</li></ul>
+      <a class="open" href="../viz/decision_tree.html" target="_blank">open full screen &#8599;</a>
+    </div>
+    <div class="embed">
+      <div class="frame"><iframe data-src="../viz/random_forest.html?embed=1" title="Random forest animation"></iframe></div>
+      <h3>Random forest</h3>
+      <ul><li>300 trees each vote</li><li>3 variables tried per split</li></ul>
+      <a class="open" href="../viz/random_forest.html" target="_blank">open full screen &#8599;</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 9. How the models think 2 -->
+<section>
+  <h2>How the models think: neighbors and neurons</h2>
+  <div class="embeds">
+    <div class="embed">
+      <div class="frame"><iframe data-src="../viz/knn.html?embed=1" title="K-nearest neighbors animation"></iframe></div>
+      <h3>K-nearest neighbors</h3>
+      <ul><li>A <span class="gold">new wine</span> asks its most similar wines</li><li>Tuned k = 21</li></ul>
+      <a class="open" href="../viz/knn.html" target="_blank">open full screen &#8599;</a>
+    </div>
+    <div class="embed">
+      <div class="frame"><iframe data-src="../viz/neural_network.html?embed=1" title="Neural network animation"></iframe></div>
+      <h3>Neural network</h3>
+      <ul><li>12 &rarr; 10 &rarr; 1 neurons, ReLU</li><li>Real learned weights</li></ul>
+      <a class="open" href="../viz/neural_network.html" target="_blank">open full screen &#8599;</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 10. How the models think 3 -->
+<section>
+  <h2>How the models think: boosting and penalties</h2>
+  <div class="embeds">
+    <div class="embed">
+      <div class="frame"><iframe data-src="../viz/gradient_boosting.html?embed=1" title="Gradient boosting animation"></iframe></div>
+      <h3>Gradient boosting</h3>
+      <ul><li>100 small trees, each fixes the last errors</li><li>Learning rate 0.1</li></ul>
+      <a class="open" href="../viz/gradient_boosting.html" target="_blank">open full screen &#8599;</a>
+      &nbsp; <a class="open" href="../viz/adaboost.html" target="_blank">AdaBoost &#8599;</a>
+    </div>
+    <div class="embed">
+      <div class="frame"><iframe data-src="../viz/logistic_lasso.html?embed=1" title="LASSO animation"></iframe></div>
+      <h3>Logistic regression &amp; LASSO</h3>
+      <ul><li>The penalty shrinks coefficients to zero</li><li>Tuned C = 0.3</li></ul>
+      <a class="open" href="../viz/logistic_lasso.html" target="_blank">open full screen &#8599;</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 11. Python results -->
+<section>
+  <h2>Python results</h2>
+  <div class="row">
+    <div style="flex:1.5">
+      <table class="res">
+        <tr><th>Model</th><th class="n">Validation</th><th class="n">Test</th></tr>
+        <tr class="best"><td>Random forest</td><td class="n">77.7%</td><td class="n">77.1%</td></tr>
+        <tr><td>Neural network</td><td class="n">77.5%</td><td class="n">74.9%</td></tr>
+        <tr><td>Gradient boosting</td><td class="n">76.8%</td><td class="n">74.9%</td></tr>
+        <tr><td>AdaBoost</td><td class="n">75.6%</td><td class="n">72.1%</td></tr>
+        <tr><td>Logistic regression</td><td class="n">75.6%</td><td class="n">72.9%</td></tr>
+        <tr><td>LASSO</td><td class="n">75.4%</td><td class="n">72.6%</td></tr>
+        <tr><td>K-nearest neighbors</td><td class="n">74.6%</td><td class="n">72.3%</td></tr>
+        <tr><td>Decision tree</td><td class="n">73.2%</td><td class="n">70.6%</td></tr>
+        <tr class="base"><td>Baseline: always "good"</td><td class="n">62.6%</td><td class="n"></td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <div class="card center"><div class="stat-label" style="margin:0 0 8px">final model</div>
+        <div class="stat good" style="font-size:44px">Random forest</div>
+        <div class="stat-label">best on validation <b>and</b> test</div></div>
+      <div class="card center" style="margin-top:18px"><div class="stat">0.840</div><div class="stat-label">AUC (random forest)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 12. Tuning matters -->
+<section>
+  <h2>Tuning matters</h2>
+  <div class="row">
+    <div style="flex:1.45"><div class="img-card"><img src="../images/tree_overfitting.png" alt="Training and validation accuracy of the decision tree by depth"></div></div>
+    <div class="col">
+      <div class="card center"><div class="stat-label" style="margin:0 0 8px">decision tree</div>
+        <div class="stat"><span class="bad">68.7%</span> &rarr; <span class="good">73.2%</span></div>
+        <div class="stat-label">default &rarr; tuned depth</div></div>
+      <ul class="small" style="margin-top:22px">
+        <li>Deep trees memorize the training data</li>
+        <li>KNN with k = 1 overfits the same way</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 13. What drives quality -->
+<section>
+  <h2>What drives quality</h2>
+  <div class="row">
+    <div class="col"><div class="img-card"><img src="../images/variable_importance.png" alt="Variable importance of the random forest and gradient boosting"></div></div>
+    <div class="col">
+      <div class="img-card"><img src="../images/partial_dependence.png" alt="Partial dependence of the predicted probability on alcohol and volatile acidity"></div>
+      <ul class="small" style="margin-top:22px">
+        <li><b class="good">More alcohol</b> &rarr; higher chance of good</li>
+        <li><b class="bad">More volatile acidity</b> &rarr; lower chance</li>
+        <li>SAS and Python agree on both</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 14. SAS vs Python -->
+<section>
+  <h2>SAS vs. Python</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="col card center"><div class="stat-label" style="margin:0 0 8px">SAS: HP Forest</div><div class="stat">75.2%</div></div>
+    <div class="col card center"><div class="stat-label" style="margin:0 0 8px">Python: random forest</div><div class="stat good">77.7%</div></div>
+  </div>
+  <p style="margin-top:26px">Both pick the <b class="good">random forest</b>. Why the gap?</p>
+  <ul class="small">
+    <li>Same 40/30/30 ratio, but a different random draw of wines</li>
+    <li>Different defaults and implementations of each model</li>
+    <li>Python tuned every model by cross-validation</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 15. Conclusions -->
+<section>
+  <h2>Conclusions and limitations</h2>
+  <div class="row">
+    <div class="col card">
+      <h3 class="good">What we found</h3>
+      <ul class="small">
+        <li>Random forest wins in both tools</li>
+        <li>Alcohol and volatile acidity matter most</li>
+        <li>Accuracy tops out near 77%</li>
+      </ul>
+    </div>
+    <div class="col card">
+      <h3 class="bad">Limits</h3>
+      <ul class="small">
+        <li>Tasters' scores are subjective</li>
+        <li>Scores of 5 and 6 are hard to tell apart</li>
+        <li>Association, not causation</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h3 class="gold">Next</h3>
+    <p class="small" style="margin:0">Model red and white wines separately &middot; predict the full score (regression)</p>
+  </div>
+</section>
+
+<!-- ============================================================ 16. Questions -->
+<section>
+  <div class="center" style="margin-top:190px">
+    <h1>Questions?</h1>
+    <div class="accent-rule" style="margin:26px auto"></div>
+    <p class="small muted">All seven models in motion: <a href="../viz/index.html" target="_blank">open the 3-D gallery &#8599;</a></p>
+  </div>
+</section>
+
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1280, height: 720, margin: 0.03,
+    hash: true, slideNumber: "c/t", transition: "fade", backgroundTransition: "fade",
+    center: false, viewDistance: 2,      // iframes load (data-src) only when their slide is near
+    pdfSeparateFragments: false
+  });
+</script>
+</body>
+</html>

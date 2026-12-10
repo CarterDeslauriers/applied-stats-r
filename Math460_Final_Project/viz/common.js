@@ -8,6 +8,12 @@ const CSS = { GOOD: "#34d399", BAD: "#f43f5e", GOLD: "#fbbf24", STRUCT: "#8ea3c7
 
 const VIZ = { paused: false, onNext: null, frames: 0, speed: 1 };
 
+// Compact "slide mode" for embedding in the presentation: add ?embed=1 to the URL.
+// It hides the title, explanations, legend, controls, side panels and 3-D text labels, keeps one
+// small caption line, and rotates a little more slowly. Without the parameter nothing changes.
+const EMBED = new URLSearchParams(location.search).has("embed");
+if (EMBED) document.documentElement.classList.add("embed");
+
 // ---------- error reporting (also used by the headless test) ----------
 window.addEventListener("error", e => {
   document.documentElement.setAttribute("data-error", String(e.message || e));
@@ -48,6 +54,12 @@ window.addEventListener("error", e => {
   .vbar>div{height:100%;width:0;border-radius:6px;transition:width .12s linear}
   .vnum{min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
   .green{color:${CSS.GOOD}} .red{color:${CSS.BAD}} .gold{color:${CSS.GOLD}}
+  /* slide mode (?embed=1) */
+  html.embed #v-title, html.embed #v-controls, html.embed #v-legend, html.embed #v-panel,
+  html.embed #v-status .small{display:none !important}
+  html.embed #v-status{left:50%;right:auto;bottom:8px;transform:translateX(-50%);min-width:0;max-width:94vw;
+    padding:4px 12px;border-radius:9px;background:rgba(7,11,22,.72);border-color:rgba(255,255,255,.06)}
+  html.embed #v-status .big{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   `;
   const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
 })();
@@ -143,7 +155,10 @@ function initScene({ camPos = [0, 2, 12], target = [0, 0, 0], autoRotate = 0.55,
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.target.set(...target);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.autoRotate = true; controls.autoRotateSpeed = autoRotate;
+  controls.autoRotate = true; controls.autoRotateSpeed = EMBED ? autoRotate * 0.7 : autoRotate;
+  if (EMBED) {   // a small frame: step the camera back a little so the whole scene fits
+    camera.position.sub(new THREE.Vector3(...target)).multiplyScalar(1.12).add(new THREE.Vector3(...target));
+  }
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(5, 10, 7); scene.add(key);
@@ -170,10 +185,12 @@ function initScene({ camPos = [0, 2, 12], target = [0, 0, 0], autoRotate = 0.55,
   const api = { scene, camera, renderer, controls, onTick: fn => tickers.push(fn) };
   // After the page has set itself up, render a few frames right away (simulating ~2 s of animation),
   // so a headless test can confirm that drawing works, then hand over to the normal animation loop.
+  // ?warm=N simulates N frames first (used to pick the moment captured in the PDF's still images).
+  const WARM = Math.max(1, parseInt(new URLSearchParams(location.search).get("warm"), 10) || 120);
   setTimeout(() => {
-    for (let i = 0; i < 120; i++) { tickers.forEach(fn => fn(16, performance.now())); controls.update(); renderer.render(scene, camera); }
+    for (let i = 0; i < WARM; i++) { tickers.forEach(fn => fn(16, performance.now())); controls.update(); renderer.render(scene, camera); }
     const gl = renderer.getContext();
-    document.documentElement.setAttribute("data-frames", "120");
+    document.documentElement.setAttribute("data-frames", String(WARM));
     document.documentElement.setAttribute("data-webgl", gl && !gl.isContextLost() ? "ok" : "lost");
     requestAnimationFrame(loop);
   }, 0);
@@ -207,6 +224,7 @@ function makeText(text, { size = 0.5, color = "#e8edf7", weight = 500 } = {}) {
   const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
   s.scale.set(size * w / c.height, size, 1);
+  if (EMBED) s.visible = false;   // no 3-D text in slide mode: the slide itself carries the words
   return s;
 }
 
@@ -216,8 +234,10 @@ function makePoints(positions, colors, sizes, { opacity = 0.9 } = {}) {
   geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   geo.setAttribute("size", new THREE.Float32BufferAttribute(sizes, 1));
+  const boost = EMBED ? 1.3 : 1;   // small frames: slightly larger, brighter points
   const mat = new THREE.ShaderMaterial({
-    uniforms: { map: { value: GLOW_TEX }, opacity: { value: opacity }, scale: { value: innerHeight / 2 } },
+    uniforms: { map: { value: GLOW_TEX }, opacity: { value: Math.min(1, opacity * boost) },
+                scale: { value: boost * innerHeight / 2 } },
     vertexShader: `attribute float size; varying vec3 vColor;
       uniform float scale;
       void main(){ vColor = color; vec4 mv = modelViewMatrix * vec4(position,1.0);

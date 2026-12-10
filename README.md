@@ -34,7 +34,8 @@
 |Item|Link|
 |:-|:-|
 |Paper (PDF)|[paper.pdf](Math460_Final_Project/paper/paper.pdf) ([LaTeX source](Math460_Final_Project/paper/paper_body.tex))|
-|Slides|[Slide show](Math460_Final_Project/wine_classification.slides.html) (arrow keys to move, F for full screen)|
+|Presentation|[Slides with live 3D animations](Math460_Final_Project/presentation/index.html) ([PDF](Math460_Final_Project/presentation/presentation.pdf))|
+|Notebook slide show|[Python notebook as slides](Math460_Final_Project/wine_classification.slides.html) (arrow keys to move, F for full screen)|
 |3D model animations|[Gallery of all 7 models](Math460_Final_Project/viz/index.html)|
 |Python notebook|[HTML](Math460_Final_Project/wine_classification.html) ([.ipynb](Math460_Final_Project/wine_classification.ipynb))|
 |Cleaned dataset|[wine_clean.csv](Math460_Final_Project/wine_clean.csv)|
