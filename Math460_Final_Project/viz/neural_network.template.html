@@ -12,43 +12,46 @@
 <script>
 /*__DATA:nn__*/
 pageChrome({
-  title: "Neural network: a wine travels through 12 → 50 → 50 → 1 neurons",
-  subtitle: "The tuned network from the paper, with its real learned weights. Each wine's 12 measurements enter on the left; " +
-            "pulses carry the strongest signals forward; the output neuron gives the chance the wine is good. " +
-            "Hyperparameters shown: the number of layers (2), neurons per layer (50) and the activation (logistic).",
-  legend: "Connection color = sign of the weight &middot; brightness of a neuron = its activation"
+  title: "Neural network: a wine travels through 12 → 10 → 1 neurons",
+  subtitle: "The tuned network from the paper, with its real learned weights: one hidden layer of 10 neurons with the ReLU " +
+            "activation, and a logistic output. Each wine's 12 measurements enter on the left; pulses carry the strongest " +
+            "signals forward; the output neuron gives the chance the wine is good. Hyperparameters shown: the number of layers (1), " +
+            "neurons per layer (10) and the activation function (ReLU).",
+  legend: "Connection color = sign of the weight &middot; brightness of a neuron = its activation (ReLU: 0 = silent)"
 });
 
-const { scene, onTick } = initScene({ camPos: [2, 4, 17], target: [0, 0, 0], autoRotate: 0.45 });
-const sizes = [DATA.features.length, ...DATA.biases.map(b => b.length)];   // 12, 50, 50, 1
+const { scene, onTick } = initScene({ camPos: [3, 3.5, 15], target: [0, 0, 0], autoRotate: 0.45 });
+const relu = z => Math.max(0, z);
 
-// ---------- forward pass with the real weights ----------
+// ---------- forward pass with the real weights: ReLU in the hidden layer, logistic at the output ----------
 function forward(z) {
   const acts = [z.slice()]; let a = z;
   DATA.weights.forEach((W, l) => {
-    a = DATA.biases[l].map((b, j) => { let s = b; for (let i = 0; i < a.length; i++) s += a[i] * W[i][j]; return sigmoid(s); });
+    const last = l === DATA.weights.length - 1;
+    a = DATA.biases[l].map((b, j) => {
+      let s = b; for (let i = 0; i < a.length; i++) s += a[i] * W[i][j];
+      return last ? sigmoid(s) : relu(s);
+    });
     acts.push(a);
   });
   return acts;
 }
 
-// ---------- neuron positions: each layer is a grid standing in 3D ----------
-const LX = [-7.2, -2.4, 2.4, 6.8];
-function gridPositions(n, rows, cols, dy, dz, x) {
-  const p = [];
-  for (let i = 0; i < n; i++) {
-    const r = Math.floor(i / cols), c = i % cols;
-    p.push(new THREE.Vector3(x, (rows - 1) / 2 * dy - r * dy, (c - (cols - 1) / 2) * dz));
-  }
-  return p;
-}
-const pos = [gridPositions(12, 12, 1, 0.58, 0, LX[0]), gridPositions(50, 10, 5, 0.62, 0.75, LX[1]),
-             gridPositions(50, 10, 5, 0.62, 0.75, LX[2]), [new THREE.Vector3(LX[3], 0, 0)]];
-const radii = [0.22, 0.14, 0.14, 0.55];
+// ---------- positions: inputs in a column, the 10 hidden neurons in a ring, one output ----------
+const LX = [-6.2, 0.2, 6.2];
+const pos = [
+  DATA.features.map((_, i) => new THREE.Vector3(LX[0], (5.5 - i) * 0.6, 0)),
+  DATA.biases[0].map((_, j) => {
+    const ang = (j / DATA.biases[0].length) * Math.PI * 2;
+    return new THREE.Vector3(LX[1], Math.cos(ang) * 2.6, Math.sin(ang) * 2.6);
+  }),
+  [new THREE.Vector3(LX[2], 0, 0)]
+];
+const radii = [0.22, 0.32, 0.6];
 
 const neurons = pos.map((layer, l) => layer.map(p => {
   const mat = new THREE.MeshStandardMaterial({ color: 0x1b2438, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.4 });
-  const m = new THREE.Mesh(new THREE.SphereGeometry(radii[l], 20, 14), mat); m.position.copy(p); scene.add(m);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(radii[l], 24, 16), mat); m.position.copy(p); scene.add(m);
   const g = makeGlow(0xffffff, radii[l] * 6, 0); g.position.copy(p); scene.add(g);
   return { mesh: m, glow: g, act: 0 };
 }));
@@ -60,8 +63,8 @@ const GOOD = new THREE.Color(COLORS.GOOD), BAD = new THREE.Color(COLORS.BAD);
   const v = [], c = [];
   DATA.weights.forEach((W, l) => {
     for (let i = 0; i < W.length; i++) for (let j = 0; j < W[i].length; j++) {
-      const s = Math.abs(W[i][j]) / maxW[l]; if (s < 0.12) continue;
-      const A = pos[l][i], B = pos[l + 1][j], col = (W[i][j] > 0 ? GOOD : BAD).clone().multiplyScalar(0.04 + 0.22 * s);
+      const s = Math.abs(W[i][j]) / maxW[l]; if (s < 0.05) continue;
+      const A = pos[l][i], B = pos[l + 1][j], col = (W[i][j] > 0 ? GOOD : BAD).clone().multiplyScalar(0.06 + 0.3 * s);
       v.push(A.x, A.y, A.z, B.x, B.y, B.z); c.push(col.r, col.g, col.b, col.r, col.g, col.b);
     }
   });
@@ -72,98 +75,103 @@ const GOOD = new THREE.Color(COLORS.GOOD), BAD = new THREE.Color(COLORS.BAD);
     blending: THREE.AdditiveBlending, depthWrite: false })));
 })();
 
-// layer captions
-["12 measurements", "hidden layer 1 (50)", "hidden layer 2 (50)", "output"].forEach((t, l) => {
-  const s = makeText(t, { size: 0.42, color: "#9aa6bf" }); s.position.set(LX[l], l === 3 ? -1.4 : -4.1, 0); scene.add(s);
+["12 measurements", "hidden layer: 10 ReLU neurons", "output"].forEach((t, l) => {
+  const s = makeText(t, { size: 0.42, color: "#9aa6bf" });
+  s.position.set(LX[l], l === 0 ? -4.2 : l === 1 ? -3.6 : -1.5, 0); scene.add(s);
 });
 
 // ---------- highlighted connections + traveling pulses ----------
 let hotLines = null;
-const POOL = Array.from({ length: 520 }, () => { const s = makeGlow(0xffffff, 0.3, 0); scene.add(s); return { s, live: false }; });
+const POOL = Array.from({ length: 360 }, () => { const s = makeGlow(0xffffff, 0.3, 0); scene.add(s); return { s }; });
 let pulses = [];
 function spawn(l) {
   const a = acts[l], W = DATA.weights[l], cand = [];
   for (let i = 0; i < W.length; i++) for (let j = 0; j < W[i].length; j++) cand.push({ i, j, c: a[i] * W[i][j] });
   cand.sort((p, q) => Math.abs(q.c) - Math.abs(p.c));
-  const hot = cand.slice(0, l === 2 ? 50 : 160), maxC = Math.abs(hot[0].c) || 1;
-  if (hotLines) { scene.remove(hotLines); hotLines.geometry.dispose(); }
+  const hot = cand.filter(e => Math.abs(e.c) > 1e-9).slice(0, 80);
+  const maxC = hot.length ? Math.abs(hot[0].c) : 1;
+  if (hotLines) { scene.remove(hotLines); hotLines.geometry.dispose(); hotLines = null; }
   const v = [], col = [];
   hot.forEach(e => {
     const A = pos[l][e.i], B = pos[l + 1][e.j], s = Math.abs(e.c) / maxC;
-    const cc = (e.c > 0 ? GOOD : BAD).clone().multiplyScalar(0.2 + 0.8 * s);
+    const cc = (e.c > 0 ? GOOD : BAD).clone().multiplyScalar(0.25 + 0.75 * s);
     v.push(A.x, A.y, A.z, B.x, B.y, B.z); col.push(cc.r, cc.g, cc.b, cc.r, cc.g, cc.b);
   });
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  hotLines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true,
-    blending: THREE.AdditiveBlending, depthWrite: false }));
-  scene.add(hotLines);
+  if (hot.length) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    hotLines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true,
+      blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(hotLines);
+  }
   pulses = [];
   let k = 0;
   hot.forEach(e => {
-    const s = Math.abs(e.c) / maxC, n = 1 + Math.round(2 * s);
+    const s = Math.abs(e.c) / maxC, n = 1 + Math.round(3 * s);
     for (let r = 0; r < n && k < POOL.length; r++, k++) {
-      const p = POOL[k]; p.live = true;
+      const p = POOL[k];
       p.s.material.color.set(e.c > 0 ? COLORS.GOOD : COLORS.BAD);
-      p.s.scale.setScalar(0.22 + 0.4 * s);
-      pulses.push({ p, A: pos[l][e.i], B: pos[l + 1][e.j], t: -Math.random() * 0.9, v: 0.0011 + Math.random() * 0.0007, s });
+      p.s.scale.setScalar(0.28 + 0.5 * s);
+      pulses.push({ p, A: pos[l][e.i], B: pos[l + 1][e.j], t: -Math.random() * 0.9, v: 0.0010 + Math.random() * 0.0007, s });
     }
   });
-  POOL.slice(k).forEach(p => { p.live = false; p.s.material.opacity = 0; });
+  POOL.slice(k).forEach(p => p.s.material.opacity = 0);
 }
 
 // ---------- per-wine timeline ----------
-const PH = [900, 1500, 1500, 1100, 2600];
-let sample = 0, acts = null, phase = 0, clock = 0, t0 = 0, shown = 0, correct = 0, labels = [];
-const outText = makeText("P(good)", { size: 0.55 }); outText.position.set(LX[3], 1.3, 0); scene.add(outText);
+const PH = [900, 1700, 1500, 2800];      // inputs light up, input -> hidden, hidden -> output, verdict
+let sample = 0, acts = null, phase = 0, clock = 0, t0 = 0, shown = 0, correct = 0, labels = [], hiddenMax = 1;
+const outText = makeText("P(good)", { size: 0.55 }); outText.position.set(LX[2], 1.4, 0); scene.add(outText);
 
 function startWine() {
   const s = DATA.samples[sample % DATA.samples.length];
-  acts = forward(s.z); phase = 0; t0 = clock; pulses = [];
-  POOL.forEach(p => { p.live = false; p.s.material.opacity = 0; });
+  acts = forward(s.z); hiddenMax = Math.max(1e-9, ...acts[1]);
+  phase = 0; t0 = clock; pulses = [];
+  POOL.forEach(p => p.s.material.opacity = 0);
   if (hotLines) { scene.remove(hotLines); hotLines = null; }
   labels.forEach(l => { scene.remove(l); l.material.map.dispose(); }); labels = [];
   DATA.features.forEach((f, i) => {
     const t = makeText(`${PRETTY[f] || f}  ${s.raw[i]}`, { size: 0.3, color: "#c9d3e6" });
-    t.position.copy(pos[0][i]).add(new THREE.Vector3(-1.9, 0.0, 0)); scene.add(t); labels.push(t);
+    t.position.copy(pos[0][i]).add(new THREE.Vector3(-1.9, 0, 0)); scene.add(t); labels.push(t);
   });
   neurons.forEach(L => L.forEach(n => n.act = 0));
   const type = s.raw[DATA.features.indexOf("wine_type_white")] === 1 ? "white" : "red";
   setStatus(`Wine ${sample % DATA.samples.length + 1} of ${DATA.samples.length}: a ${type} wine`,
-            `alcohol ${s.raw[DATA.features.indexOf("alcohol")]}% &middot; volatile acidity ${s.raw[DATA.features.indexOf("volatile_acidity")]} g/L &middot; reading the measurements&hellip;`);
+    `alcohol ${s.raw[DATA.features.indexOf("alcohol")]}% &middot; volatile acidity ${s.raw[DATA.features.indexOf("volatile_acidity")]} g/L &middot; reading the measurements&hellip;`);
 }
 
 function reveal() {
-  const s = DATA.samples[sample % DATA.samples.length], p = acts[3][0], pred = p >= 0.5 ? 1 : 0, ok = pred === s.label;
+  const s = DATA.samples[sample % DATA.samples.length], p = acts[2][0], pred = p >= 0.5 ? 1 : 0, ok = pred === s.label;
+  const silent = acts[1].filter(a => a === 0).length;
   shown++; if (ok) correct++;
   setStatus(`Predicted <span class="${pred ? "green" : "red"}">${pred ? "GOOD" : "NOT GOOD"}</span> (${(100 * p).toFixed(0)}% chance of good)`
     + ` &middot; actually <b class="${s.label ? "green" : "red"}">${s.label ? "good" : "not good"}</b> ${ok ? "&#10003;" : "&#10007;"}`,
-    `computed live from the real weights (scikit-learn: ${(100 * s.prob_sklearn).toFixed(1)}%) &middot; shown so far: ${correct} of ${shown} correct &middot; network accuracy ${pct(DATA.val_accuracy)}`);
+    `computed live from the real weights (scikit-learn: ${(100 * s.prob_sklearn).toFixed(1)}%) &middot; ${silent} of 10 hidden neurons stayed silent (ReLU = 0)`
+    + ` &middot; ${correct} of ${shown} correct so far &middot; network accuracy ${pct(DATA.val_accuracy)}`);
 }
 VIZ.onNext = () => { sample++; startWine(); };
 
-const outMesh = neurons[3][0];
+const outMesh = neurons[2][0];
 onTick(d => {
   clock += d; const el = clock - t0;
   if (phase === 0 && el > PH[0]) { phase = 1; t0 = clock; spawn(0); }
   else if (phase === 1 && el > PH[1]) { phase = 2; t0 = clock; spawn(1); }
-  else if (phase === 2 && el > PH[2]) { phase = 3; t0 = clock; spawn(2); }
-  else if (phase === 3 && el > PH[3]) { phase = 4; t0 = clock; reveal(); if (hotLines) { scene.remove(hotLines); hotLines = null; } }
-  else if (phase === 4 && el > PH[4]) { sample++; startWine(); }
+  else if (phase === 2 && el > PH[2]) { phase = 3; t0 = clock; reveal(); if (hotLines) { scene.remove(hotLines); hotLines = null; } }
+  else if (phase === 3 && el > PH[3]) { sample++; startWine(); }
 
-  const on = [true, phase >= 2, phase >= 3, phase >= 4];
+  const on = [true, phase >= 2, phase >= 3];
   neurons.forEach((L, l) => L.forEach((n, i) => {
-    const goal = on[l] ? (l === 0 ? sigmoid(1.4 * acts[0][i]) : acts[l][i]) : 0;
+    let goal = 0;
+    if (on[l]) goal = l === 0 ? sigmoid(1.4 * acts[0][i]) : l === 1 ? acts[1][i] / hiddenMax : acts[2][0];
     n.act += (goal - n.act) * Math.min(1, d / 260);
     n.mesh.material.emissiveIntensity = 0.05 + 0.95 * n.act;
     n.glow.material.opacity = 0.65 * n.act;
   }));
   // the output neuron turns green or red with its prediction
-  const p = outMesh.act;
-  const c = new THREE.Color(COLORS.BAD).lerp(new THREE.Color(COLORS.GOOD), p);
-  outMesh.mesh.material.emissive.copy(phase >= 4 ? c : new THREE.Color(0xffffff));
-  outMesh.glow.material.color.copy(phase >= 4 ? c : new THREE.Color(0xffffff));
+  const p = outMesh.act, c = new THREE.Color(COLORS.BAD).lerp(new THREE.Color(COLORS.GOOD), p);
+  outMesh.mesh.material.emissive.copy(phase >= 3 ? c : new THREE.Color(0xffffff));
+  outMesh.glow.material.color.copy(phase >= 3 ? c : new THREE.Color(0xffffff));
   outMesh.glow.scale.setScalar(3 + 4 * p);
 
   pulses.forEach(q => {

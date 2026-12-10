@@ -13,13 +13,13 @@
 /*__DATA:tree__*/
 pageChrome({
   title: "Decision tree: wines fall through yes/no questions",
-  subtitle: "The tuned tree from the paper (maximum depth 4). Each validation wine starts at the top, answers one question " +
+  subtitle: "The tuned tree from the paper (maximum depth 5). Each validation wine starts at the top, answers one question " +
             "per level, and lands in a leaf. A wine's color is its true class; a leaf's color is what the tree predicts there. " +
             "Hyperparameter shown: the depth, the most questions in a row (deeper trees overfit).",
   legend: "Left branch = yes, right branch = no &middot; leaf label = the tree's prediction and the % of its training wines that are good"
 });
 
-const { scene, onTick } = initScene({ camPos: [0, 1, 24], target: [0, -0.8, 0], autoRotate: 0.35 });
+const { scene, onTick } = initScene({ camPos: [0, 1, 33], target: [0, -0.8, 0], autoRotate: 0.3 });
 const N = DATA.nodes;
 
 // ---------- layout: x from leaf order, y from depth, z alternates to make the tree 3-D ----------
@@ -32,8 +32,8 @@ let leafCount = 0;
   place(N[n].left, d + 1, z - dz); place(N[n].right, d + 1, z + dz);
   posOf[n] = { x: (posOf[N[n].left].x + posOf[N[n].right].x) / 2, y: d, z };
 })(0, 0, 0);
-const W = 19, maxD = Math.max(...depthOf);
-const P = posOf.map(p => new THREE.Vector3((p.x / (leafCount - 1) - 0.5) * W, 5.2 - p.y * (11 / maxD), p.z));
+const W = Math.max(19, leafCount * 1.2), maxD = Math.max(...depthOf);
+const P = posOf.map(p => new THREE.Vector3((p.x / (leafCount - 1) - 0.5) * W, 5.6 - p.y * (12.5 / maxD), p.z));
 
 // edges
 (function edges() {
@@ -53,13 +53,13 @@ N.forEach((n, i) => {
   m.position.copy(P[i]); scene.add(m);
   const g = makeGlow(col, leaf ? 2.2 : 1.3, leaf ? 0.55 : 0.3); g.position.copy(P[i]); scene.add(g);
   if (!leaf) {
-    const t = makeText(`${PRETTY[n.feature] || n.feature} ≤ ${fmt3(n.threshold)}?`, { size: 0.36, color: "#dfe6f3" });
+    const t = makeText(`${PRETTY[n.feature] || n.feature} ≤ ${fmt3(n.threshold)}?`, { size: 0.42 - 0.04 * depthOf[i], color: "#dfe6f3" });
     t.position.copy(P[i]).add(new THREE.Vector3(0, 0.55, 0)); scene.add(t);
   } else {
     // leaf labels alternate between two rows so neighbouring labels do not collide
     const row = posOf[i].x % 2 === 0 ? -0.7 : -1.15;
     const t = makeText(`${fracGood >= 0.5 ? "good" : "not good"} ${Math.round(100 * fracGood)}%`,
-      { size: 0.27, color: fracGood >= 0.5 ? CSS.GOOD : CSS.BAD });
+      { size: 0.3, color: fracGood >= 0.5 ? CSS.GOOD : CSS.BAD });
     t.position.copy(P[i]).add(new THREE.Vector3(0, row, 0)); scene.add(t);
     leafStats[i] = { n: 0 };
   }
@@ -92,7 +92,7 @@ onTick(d => {
       o.done = true; const leaf = path[path.length - 1];
       o.s.position.copy(P[leaf]).add(o.jitter); o.s.scale.setScalar(0.32); o.s.material.opacity = 0.85;
       landed++; if (o.w.pred === o.w.label) correct++;
-      setStatus(`${landed} wines have landed &middot; the leaf agreed with the truth for ${correct} (${pct(correct / landed)})`,
+      setStatus(`${landed} wine${landed === 1 ? " has" : "s have"} landed &middot; the leaf agreed with the truth for ${correct} (${pct(correct / landed)})`,
         `the whole validation set: ${pct(DATA.val_accuracy)} accuracy &middot; press &rarr; to drop them again`);
       return;
     }

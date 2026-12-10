@@ -16,7 +16,7 @@ pageChrome({
   subtitle: "1,500 real training wines placed in 3D by alcohol, volatile acidity and density. A new wine (gold) drops in; " +
             "a search sphere grows until it holds k neighbors, and they vote. Hyperparameter shown: k, the number of neighbors " +
             "(small k follows noise, large k smooths it out).",
-  legend: "A 3-D picture: the tuned model in the paper uses all 12 variables, with k = 51."
+  legend: "A 3-D picture: the tuned model in the paper uses all 12 variables, with k = 21."
 });
 
 const { scene, onTick } = initScene({ camPos: [11, 7, 15], target: [0, 0, 0], autoRotate: 0.5 });
@@ -42,7 +42,7 @@ const sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28),
 const sphereWire = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14),
   new THREE.MeshBasicMaterial({ color: COLORS.GOLD, wireframe: true, transparent: true, opacity: 0.12, depthWrite: false }));
 scene.add(sphere, sphereWire);
-const MAXK = 51;
+const MAXK = Math.max(...DATA.k_options);
 const halos = Array.from({ length: MAXK }, () => { const s = makeGlow(0xffffff, 0.9, 0); scene.add(s); return s; });
 const lineGeo = new THREE.BufferGeometry();
 lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(MAXK * 6), 3));
@@ -54,10 +54,10 @@ scene.add(lines);
 const pnl = panel(""); const setVotes = voteBars(pnl, "The vote");
 pnl.insertAdjacentHTML("beforeend", `<div id="kinfo" style="margin-top:10px;color:#9aa6bf"></div>`);
 
-let k = 51, qi = 0, q = null, shown = 0, correct = 0;
+let k = DATA.tuned_k, qi = 0, q = null, shown = 0, correct = 0;
 DATA.k_options.forEach(kk => {
-  const b = addButton(`k = ${kk}`, () => { k = kk; startQuery(); }, "k");
-  if (kk === 51) b.classList.add("on");
+  const b = addButton(kk === DATA.tuned_k ? `k = ${kk} (tuned)` : `k = ${kk}`, () => { k = kk; startQuery(); }, "k");
+  if (kk === DATA.tuned_k) b.classList.add("on");
 });
 
 function startQuery() {

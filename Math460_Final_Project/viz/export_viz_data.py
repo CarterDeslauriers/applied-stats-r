@@ -27,25 +27,27 @@ r4 = lambda v: round(float(v), 4)
 wine = pd.read_csv("wine_clean.csv")
 X = pd.get_dummies(wine.drop(columns="good"), columns=["wine_type"], drop_first=True, dtype=int)
 y = wine["good"]
-# Same partition as SAS Enterprise Miner: 40% training / 30% validation / 30% test, stratified.
-X_temp, X_test, y_temp, y_test = train_test_split(X, y, test_size=0.30, stratify=y, random_state=SEED)
-X_train, X_val, y_train, y_val = train_test_split(X_temp, y_temp, test_size=3 / 7, stratify=y_temp,
-                                                  random_state=SEED)
+# Same partition as the notebook and SAS Enterprise Miner: 40% training / 30% validation / 30% test,
+# stratified, with exactly the notebook's code so the counts match (2,127 / 1,597 / 1,596).
+X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.30, stratify=y, random_state=SEED)
+X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.30 / (0.40 + 0.30),
+                                                  stratify=y_rest, random_state=SEED)
 print(f"split: train {len(X_train)}, validation {len(X_val)}, test {len(X_test)}")
 FEATS = list(X.columns)
 out = {"features": FEATS}
 
 
-def check(name, acc, paper=None):
-    print(f"{name:<20} validation accuracy {100 * acc:5.1f}%")
+def check(name, acc, paper):
+    flag = "" if abs(100 * acc - paper) < 0.05 else "   <-- DIFFERS"
+    print(f"{name:<20} validation accuracy {100 * acc:5.1f}%   (paper: {paper:.1f}%){flag}")
 
 
-# ------------------------------------------------------------------ neural network
+# ------------------------------------------------------------------ neural network (tuned: 1 hidden layer of 10, ReLU)
 scaler = StandardScaler().fit(X_train)
-mlp = MLPClassifier(hidden_layer_sizes=(50, 50), activation="logistic", max_iter=1000, random_state=SEED)
+mlp = MLPClassifier(hidden_layer_sizes=(10,), activation="relu", max_iter=1000, random_state=SEED)
 mlp.fit(scaler.transform(X_train), y_train)
 nn_acc = mlp.score(scaler.transform(X_val), y_val)
-check("Neural network", nn_acc, "76.0%")
+check("Neural network", nn_acc, 77.5)
 idx = rng.choice(len(X_val), size=40, replace=False)
 samples = []
 for i in idx:
@@ -54,9 +56,16 @@ for i in idx:
     samples.append({"raw": [r4(v) for v in raw.values], "z": [r4(v) for v in z],
                     "label": int(y_val.iloc[i]),
                     "prob_sklearn": r4(mlp.predict_proba(z.reshape(1, -1))[0, 1])})
-out["nn"] = {"features": FEATS, "weights": [np.round(W, 5).tolist() for W in mlp.coefs_],
-             "biases": [np.round(b, 5).tolist() for b in mlp.intercepts_],
+out["nn"] = {"features": FEATS, "weights": [np.round(W, 6).tolist() for W in mlp.coefs_],
+             "biases": [np.round(b, 6).tolist() for b in mlp.intercepts_],
+             "hidden_activation": "relu", "output_activation": "logistic",
              "val_accuracy": r4(nn_acc), "samples": samples}
+
+# ------------------------------------------------------------------ KNN accuracy check (all 12 variables, tuned k = 21)
+from sklearn.neighbors import KNeighborsClassifier
+knn12 = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=21)).fit(X_train, y_train)
+knn_acc = knn12.score(X_val, y_val)
+check("KNN (k = 21)", knn_acc, 74.6)
 
 # ------------------------------------------------------------------ KNN in 3 dimensions
 cols3 = ["alcohol", "volatile_acidity", "density"]
@@ -69,12 +78,12 @@ out["knn"] = {"axes": ["Alcohol", "Volatile acidity", "Density"], "mean": [float
               "sd": [float(v) for v in sd],
               "points": [[r4(a), r4(b), r4(c), int(g)] for a, b, c, g in pts.values],
               "queries": [[r4(a), r4(b), r4(c), int(g)] for a, b, c, g in qs.values],
-              "k_options": [1, 5, 15, 51]}
+              "k_options": [1, 5, 21, 51], "tuned_k": 21, "val_accuracy": r4(knn_acc)}
 print(f"{'KNN (3-D picture)':<20} {len(pts)} points, {len(qs)} query wines")
 
-# ------------------------------------------------------------------ decision tree
-tree = DecisionTreeClassifier(max_depth=4, random_state=SEED).fit(X_train, y_train)
-check("Decision tree", tree.score(X_val, y_val), "72.4%")
+# ------------------------------------------------------------------ decision tree (tuned depth 5)
+tree = DecisionTreeClassifier(max_depth=5, random_state=SEED).fit(X_train, y_train)
+check("Decision tree", tree.score(X_val, y_val), 73.2)
 t = tree.tree_
 nodes = []
 for n in range(t.node_count):
@@ -96,8 +105,8 @@ for row, i in enumerate(vi):
 out["tree"] = {"nodes": nodes, "wines": dt_wines, "val_accuracy": r4(tree.score(X_val, y_val))}
 
 # ------------------------------------------------------------------ random forest
-rf = RandomForestClassifier(n_estimators=300, max_features=2, random_state=SEED, n_jobs=-1).fit(X_train, y_train)
-check("Random forest", rf.score(X_val, y_val), "77.3%")
+rf = RandomForestClassifier(n_estimators=300, max_features=3, random_state=SEED, n_jobs=-1).fit(X_train, y_train)
+check("Random forest", rf.score(X_val, y_val), 77.7)
 shown_trees = rf.estimators_[:24]
 qi = rng.choice(len(X_val), size=30, replace=False)
 Xq = X_val.iloc[qi].values
@@ -114,7 +123,7 @@ out["forest"] = {"trees": [{"depth": int(e.get_depth()), "leaves": int(e.get_n_l
 
 # ------------------------------------------------------------------ AdaBoost (stumps)
 ada = AdaBoostClassifier(n_estimators=400, learning_rate=1.0, random_state=SEED).fit(X_train, y_train)
-check("AdaBoost", ada.score(X_val, y_val), "72.6%")
+check("AdaBoost", ada.score(X_val, y_val), 75.6)
 staged = [r4(np.mean(p == y_val.values)) for p in ada.staged_predict(X_val)]
 ROUNDS = 60
 stumps = []
@@ -156,9 +165,9 @@ grid["volatile_acidity"] = np.tile(v_grid, G)
 grid_meta = {"alcohol": [r4(a_lo), r4(a_hi)], "volatile_acidity": [r4(v_lo), r4(v_hi)], "n": G}
 
 # ------------------------------------------------------------------ gradient boosting
-gb = GradientBoostingClassifier(n_estimators=200, learning_rate=0.1, random_state=SEED).fit(X_train, y_train)
-check("Gradient boosting", gb.score(X_val, y_val), "76.3%")
-STAGES = [1, 2, 3, 5, 10, 20, 50, 100, 200]
+gb = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, random_state=SEED).fit(X_train, y_train)
+check("Gradient boosting", gb.score(X_val, y_val), 76.8)
+STAGES = [1, 2, 3, 5, 10, 20, 50, 100]
 surfaces = {}
 for s, p in enumerate(gb.staged_predict_proba(grid), start=1):
     if s in STAGES:
@@ -173,7 +182,7 @@ out["gb"] = {"grid": grid_meta, "stages": STAGES, "surfaces": [surfaces[s] for s
 # ------------------------------------------------------------------ logistic regression / LASSO
 lasso = make_pipeline(StandardScaler(), LogisticRegression(l1_ratio=1, solver="liblinear", C=0.3, max_iter=1000))
 lasso.fit(X_train, y_train)
-check("LASSO (C = 0.3)", lasso.score(X_val, y_val), "72.8%")
+check("LASSO (C = 0.3)", lasso.score(X_val, y_val), 75.4)
 lasso_surface = np.round(lasso.predict_proba(grid)[:, 1], 3).tolist()
 Cs = np.logspace(-3, 2, 30)
 path = []

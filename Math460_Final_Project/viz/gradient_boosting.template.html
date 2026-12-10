@@ -15,7 +15,7 @@ pageChrome({
   title: "Gradient boosting: the prediction landscape builds itself, tree by tree",
   subtitle: "Height = the tuned model's predicted chance that a wine is good, for every mix of alcohol and volatile acidity " +
             "(other measurements held at their typical values). Each round adds a small tree that corrects the last errors. " +
-            "Hyperparameters shown: the number of rounds (up to 200) and the learning rate (0.1, the size of each correction).",
+            "Hyperparameters shown: the number of rounds (up to 100) and the learning rate (0.1, the size of each correction).",
   legend: "Dots = real validation wines, on the top sheet if good, on the floor if not &middot; glass sheet = 50%, the decision line"
 });
 
@@ -68,7 +68,7 @@ const l50 = makeText("50%", { size: 0.4, color: "#c9d3e6" }); l50.position.set(-
 })();
 
 // ---------- morphing between rounds ----------
-const pnl = panel(`<h2>Round <span id="rnd"></span> of 200</h2>
+const pnl = panel(`<h2>Round <span id="rnd"></span> of 100</h2>
   <div style="color:#9aa6bf;line-height:1.6">Validation accuracy of the full model after this many rounds:</div>
   <div id="acc" style="font-size:22px;font-weight:650;margin:4px 0 8px"></div>
   <div style="color:#9aa6bf;line-height:1.5">Early rounds: an almost flat sheet (the model barely knows anything).
@@ -81,7 +81,7 @@ function show(s) {
   document.getElementById("acc").textContent = pct(DATA.stage_accuracy[s]);
   slider.value = s;
   setStatus(`After ${DATA.stages[s]} round${DATA.stages[s] > 1 ? "s" : ""}: ${pct(DATA.stage_accuracy[s])} of validation wines classified correctly`,
-    s === DATA.stages.length - 1 ? "this is the tuned model (200 rounds, learning rate 0.1)" : "each new tree nudges the landscape by 0.1 × its correction");
+    s === DATA.stages.length - 1 ? "this is the tuned model (100 rounds, learning rate 0.1)" : "each new tree nudges the landscape by 0.1 × its correction");
 }
 function advance() { const nxt = (stage + 1) % DATA.stages.length; from = cur.slice(); to = DATA.surfaces[nxt]; stage = nxt; t = 0; hold = 0; show(nxt); }
 VIZ.onNext = advance;
