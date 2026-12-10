@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models in Motion</title>
+<style>
+  :root { --bg: #070b16; --ink: #e8edf7; --muted: #9aa6bf; --good: #34d399; --bad: #f43f5e; --gold: #fbbf24;
+          --card: rgba(16, 23, 41, .9); --line: rgba(255,255,255,.09); }
+  html, body { margin: 0; min-height: 100%; background: radial-gradient(ellipse at 50% 0%, #121c34 0%, var(--bg) 60%);
+    color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 44px 24px 56px; }
+  h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 15.5px; margin: 10px 0 0; max-width: 760px; line-height: 1.55; }
+  .key { display: flex; flex-wrap: wrap; gap: 18px; margin: 22px 0 30px; font-size: 14px; color: var(--muted); }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  a.model-card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 20px 22px 18px; transition: transform .15s, border-color .15s, box-shadow .15s; position: relative; overflow: hidden; }
+  a.model-card:hover { transform: translateY(-3px); border-color: rgba(251,191,36,.55); box-shadow: 0 10px 32px rgba(0,0,0,.35); }
+  a.model-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: linear-gradient(90deg, var(--bad), var(--gold), var(--good)); opacity: .85; }
+  .num { color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
+  .model-card h2 { margin: 6px 0 8px; font-size: 21px; font-weight: 650; }
+  .model-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .hp { margin-top: 12px; font-size: 13px; color: #c9d3e6; }
+  .go { margin-top: 14px; display: inline-block; font-size: 13.5px; color: var(--gold); font-weight: 600; }
+  footer { margin-top: 34px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Seven models, in motion</h1>
+  <p class="sub">Each animation runs on the real data and the tuned models from our wine-quality project: 5,320 wines,
+    12 chemical measurements, and the question <i>is this wine good?</i> Drag to rotate, scroll to zoom,
+    Space to pause, &rarr; for the next step.</p>
+  <div class="key">
+    <span><span class="dot" style="background:var(--good)"></span><b style="color:var(--good)">green</b> = good / pushes toward good</span>
+    <span><span class="dot" style="background:var(--bad)"></span><b style="color:var(--bad)">red</b> = not good / pushes toward not good</span>
+    <span><span class="dot" style="background:var(--gold)"></span><b style="color:var(--gold)">gold</b> = the wine being classified</span>
+  </div>
+  <div class="grid">
+    <a class="model-card" href="decision_tree.html">
+      <div class="num">Model 1</div><h2>Decision tree</h2>
+      <p>Wines fall through a 3-D tree of yes/no questions and pile up in the leaves.</p>
+      <div class="hp">Hyperparameter: maximum depth</div><span class="go">Open &rarr;</span></a>
+    <a class="model-card" href="random_forest.html">
+      <div class="num">Model 2</div><h2>Random forest</h2>
+      <p>A ring of real trees from the forest each cast a vote; the votes fly into a central ballot.</p>
+      <div class="hp">Hyperparameters: number of trees, variables per split</div><span class="go">Open &rarr;</span></a>
+    <a class="model-card" href="adaboost.html">
+      <div class="num">Model 3</div><h2>AdaBoost</h2>
+      <p>Each round adds one slicing plane; the wines it keeps getting wrong grow bigger.</p>
+      <div class="hp">Hyperparameters: number of rounds, learning rate</div><span class="go">Open &rarr;</span></a>
+    <a class="model-card" href="gradient_boosting.html">
+      <div class="num">Model 4</div><h2>Gradient boosting</h2>
+      <p>A 3-D probability landscape builds itself round by round, from flat to its final shape.</p>
+      <div class="hp">Hyperparameters: number of rounds, learning rate</div><span class="go">Open &rarr;</span></a>
+    <a class="model-card" href="logistic_lasso.html">
+      <div class="num">Model 5</div><h2>Logistic regression &amp; LASSO</h2>
+      <p>An S-shaped surface and twelve coefficient bars that shrink to zero as the penalty grows.</p>
+      <div class="hp">Hyperparameter: penalty strength</div><span class="go">Open &rarr;</span></a>
+    <a class="model-card" href="knn.html">
+      <div class="num">Model 6</div><h2>K-nearest neighbors</h2>
+      <p>A new wine drops into a 3-D cloud; a sphere grows until it holds its k nearest neighbors, who vote.</p>
+      <div class="hp">Hyperparameter: k, the number of neighbors</div><span class="go">Open &rarr;</span></a>
+    <a class="model-card" href="neural_network.html">
+      <div class="num">Model 7</div><h2>Neural network</h2>
+      <p>Glowing signals flow through 12 &rarr; 50 &rarr; 50 &rarr; 1 neurons, using the network's real learned weights.</p>
+      <div class="hp">Hyperparameters: layers, neurons per layer, activation</div><span class="go">Open &rarr;</span></a>
+  </div>
+  <footer>Data: UCI Wine Quality (Cortez et al., 2009). Models fit with scikit-learn on the same 40/30/30 split as the paper.
+    The 3-D pictures use two or three of the twelve variables so they can be drawn; the models themselves use all twelve.</footer>
+</main>
+</body>
+</html>

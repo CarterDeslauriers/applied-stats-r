@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision Tree in 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<script>
+const DATA = {"nodes":[{"feature":"alcohol","threshold":10.1167,"left":1,"right":16,"n":2128,"counts":[795,1333]},{"feature":"volatile_acidity","threshold":0.255,"left":2,"right":9,"n":947,"counts":[540,407]},{"feature":"volatile_acidity","threshold":0.195,"left":3,"right":6,"n":282,"counts":[98,184]},{"feature":"fixed_acidity","threshold":8.35,"left":4,"right":5,"n":109,"counts":[24,85]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":99,"counts":[17,82]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":10,"counts":[7,3]},{"feature":"total_sulfur_dioxide","threshold":229.0,"left":7,"right":8,"n":173,"counts":[74,99]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":166,"counts":[74,92]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":7,"counts":[0,7]},{"feature":"volatile_acidity","threshold":0.445,"left":10,"right":13,"n":665,"counts":[442,223]},{"feature":"total_sulfur_dioxide","threshold":59.5,"left":11,"right":12,"n":422,"counts":[256,166]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":45,"counts":[16,29]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":377,"counts":[240,137]},{"feature":"sulphates","threshold":0.535,"left":14,"right":15,"n":243,"counts":[186,57]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":91,"counts":[81,10]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":152,"counts":[105,47]},{"feature":"alcohol","threshold":11.975,"left":17,"right":24,"n":1181,"counts":[255,926]},{"feature":"free_sulfur_dioxide","threshold":18.5,"left":18,"right":21,"n":856,"counts":[235,621]},{"feature":"sulphates","threshold":0.495,"left":19,"right":20,"n":277,"counts":[121,156]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":89,"counts":[56,33]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":188,"counts":[65,123]},{"feature":"residual_sugar","threshold":14.575,"left":22,"right":23,"n":579,"counts":[114,465]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":567,"counts":[104,463]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":12,"counts":[10,2]},{"feature":"chlorides","threshold":0.0145,"left":25,"right":26,"n":325,"counts":[20,305]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":2,"counts":[2,0]},{"feature":"citric_acid","threshold":0.105,"left":27,"right":28,"n":323,"counts":[18,305]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":19,"counts":[6,13]},{"feature":null,"threshold":null,"left":-1,"right":-1,"n":304,"counts":[12,292]}],"wines":[{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":0,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":0,"pred":0},{"path":[0,16,17,21,23],"label":1,"pred":0},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,16,17,21,22],"label":0,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,20],"label":1,"pred":1},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,1,2,6,7],"label":0,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,2,3,4],"label":1,"pred":1},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,1,2,6,7],"label":0,"pred":1},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":1,"pred":0},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,16,24,26,27],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,10,11],"label":0,"pred":1},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,16,17,18,19],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,9,13,15],"label":1,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":1,"pred":0},{"path":[0,1,2,6,7],"label":0,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":1,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,2,6,7],"label":0,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":1,"pred":0},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,1,2,3,4],"label":1,"pred":1},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,16,17,18,20],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":0,"pred":1},{"path":[0,1,2,3,4],"label":0,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,20],"label":1,"pred":1},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,2,3,4],"label":0,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,9,13,14],"label":1,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,18,20],"label":0,"pred":1},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,1,9,10,11],"label":0,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,16,17,18,20],"label":1,"pred":1},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,16,24,26,28],"label":0,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,2,6,8],"label":0,"pred":1},{"path":[0,1,2,3,4],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,2,3,5],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":0,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,2,3,4],"label":1,"pred":1},{"path":[0,1,2,3,4],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,2,3,4],"label":1,"pred":1},{"path":[0,1,9,13,14],"label":1,"pred":0},{"path":[0,16,17,18,20],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":0,"pred":0},{"path":[0,16,17,18,19],"label":1,"pred":0},{"path":[0,1,2,3,4],"label":0,"pred":1},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,1,9,13,15],"label":1,"pred":0},{"path":[0,16,17,21,23],"label":1,"pred":0},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,2,3,4],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,13,14],"label":0,"pred":0},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,16,17,18,20],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,17,18,19],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,13,15],"label":0,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":1,"pred":0},{"path":[0,16,17,18,20],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,1,2,3,4],"label":0,"pred":1},{"path":[0,1,2,6,7],"label":0,"pred":1},{"path":[0,16,17,21,22],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,16,24,26,28],"label":1,"pred":1},{"path":[0,1,9,10,12],"label":0,"pred":0},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":0,"pred":1},{"path":[0,1,2,6,7],"label":1,"pred":1},{"path":[0,16,17,21,22],"label":0,"pred":1},{"path":[0,16,17,18,19],"label":1,"pred":0},{"path":[0,16,17,21,22],"label":1,"pred":1}],"val_accuracy":0.7368};
+pageChrome({
+  title: "Decision tree: wines fall through yes/no questions",
+  subtitle: "The tuned tree from the paper (maximum depth 4). Each validation wine starts at the top, answers one question " +
+            "per level, and lands in a leaf. A wine's color is its true class; a leaf's color is what the tree predicts there. " +
+            "Hyperparameter shown: the depth, the most questions in a row (deeper trees overfit).",
+  legend: "Left branch = yes, right branch = no &middot; leaf label = the tree's prediction and the % of its training wines that are good"
+});
+
+const { scene, onTick } = initScene({ camPos: [0, 1, 24], target: [0, -0.8, 0], autoRotate: 0.35 });
+const N = DATA.nodes;
+
+// ---------- layout: x from leaf order, y from depth, z alternates to make the tree 3-D ----------
+const depthOf = [], posOf = [];
+let leafCount = 0;
+(function place(n, d, z) {
+  depthOf[n] = d;
+  if (N[n].left === -1) { posOf[n] = { x: leafCount++, y: d, z }; return; }
+  const dz = 2.4 / (d + 1);
+  place(N[n].left, d + 1, z - dz); place(N[n].right, d + 1, z + dz);
+  posOf[n] = { x: (posOf[N[n].left].x + posOf[N[n].right].x) / 2, y: d, z };
+})(0, 0, 0);
+const W = 19, maxD = Math.max(...depthOf);
+const P = posOf.map(p => new THREE.Vector3((p.x / (leafCount - 1) - 0.5) * W, 5.2 - p.y * (11 / maxD), p.z));
+
+// edges
+(function edges() {
+  const v = [];
+  N.forEach((n, i) => { if (n.left !== -1) [n.left, n.right].forEach(c => v.push(...P[i].toArray(), ...P[c].toArray())); });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+  scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: COLORS.STRUCT, transparent: true, opacity: 0.45 })));
+})();
+
+// nodes and labels
+const leafStats = {};
+N.forEach((n, i) => {
+  const leaf = n.left === -1, fracGood = n.counts[1] / (n.counts[0] + n.counts[1]);
+  const col = leaf ? (fracGood >= 0.5 ? COLORS.GOOD : COLORS.BAD) : COLORS.STRUCT;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(leaf ? 0.36 : 0.26, 24, 16),
+    new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: leaf ? 0.55 : 0.25 }));
+  m.position.copy(P[i]); scene.add(m);
+  const g = makeGlow(col, leaf ? 2.2 : 1.3, leaf ? 0.55 : 0.3); g.position.copy(P[i]); scene.add(g);
+  if (!leaf) {
+    const t = makeText(`${PRETTY[n.feature] || n.feature} ≤ ${fmt3(n.threshold)}?`, { size: 0.36, color: "#dfe6f3" });
+    t.position.copy(P[i]).add(new THREE.Vector3(0, 0.55, 0)); scene.add(t);
+  } else {
+    // leaf labels alternate between two rows so neighbouring labels do not collide
+    const row = posOf[i].x % 2 === 0 ? -0.7 : -1.15;
+    const t = makeText(`${fracGood >= 0.5 ? "good" : "not good"} ${Math.round(100 * fracGood)}%`,
+      { size: 0.27, color: fracGood >= 0.5 ? CSS.GOOD : CSS.BAD });
+    t.position.copy(P[i]).add(new THREE.Vector3(0, row, 0)); scene.add(t);
+    leafStats[i] = { n: 0 };
+  }
+});
+
+// ---------- wines falling through the tree ----------
+const STEP = 420, EMIT = 95;
+let order = [], emitted = 0, clock = 0, wines = [], landed = 0, correct = 0, round = 0;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function restart() {
+  wines.forEach(w => scene.remove(w.s));
+  wines = []; order = shuffle(DATA.wines.map((_, i) => i)); emitted = 0; clock = 0; landed = 0; correct = 0; round++;
+  Object.values(leafStats).forEach(s => s.n = 0);
+  setStatus("Validation wines are falling through the tree&hellip;", "each glowing dot is one real wine, colored by its true class");
+}
+VIZ.onNext = restart;
+
+onTick(d => {
+  clock += d;
+  while (emitted < order.length && clock > emitted * EMIT) {
+    const w = DATA.wines[order[emitted++]];
+    const s = makeGlow(w.label ? COLORS.GOOD : COLORS.BAD, 0.55, 1); scene.add(s);
+    wines.push({ w, s, t: 0, done: false, jitter: new THREE.Vector3((Math.random() - .5) * 0.9, -0.3 - Math.random() * 0.5, (Math.random() - .5) * 0.9) });
+  }
+  wines.forEach(o => {
+    if (o.done) return;
+    o.t += d;
+    const path = o.w.path, k = Math.min(path.length - 1, Math.floor(o.t / STEP)), f = easeInOut((o.t % STEP) / STEP);
+    if (k >= path.length - 1) {
+      o.done = true; const leaf = path[path.length - 1];
+      o.s.position.copy(P[leaf]).add(o.jitter); o.s.scale.setScalar(0.32); o.s.material.opacity = 0.85;
+      landed++; if (o.w.pred === o.w.label) correct++;
+      setStatus(`${landed} wines have landed &middot; the leaf agreed with the truth for ${correct} (${pct(correct / landed)})`,
+        `the whole validation set: ${pct(DATA.val_accuracy)} accuracy &middot; press &rarr; to drop them again`);
+      return;
+    }
+    o.s.position.lerpVectors(P[path[k]], P[path[k + 1]], f);
+  });
+});
+
+restart();
+</script>
+</body>
+</html>

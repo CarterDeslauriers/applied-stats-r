@@ -1,0 +1,18 @@
+% Helpers for the parts of the paper that still need SAS results.
+% Everything here is black and white. Delete each placeholder once its content is in.
+
+% \sas{...}: a boxed note for text that still has to be written
+\newcommand{\sas}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\itshape [To be completed from the SAS results:] #1}}\par\medskip}
+
+% \sasfig{file name}{caption}: shows the screenshot if ../sas_screenshots/<file name>.png exists,
+% otherwise an empty box saying which file to save.
+\newcommand{\sasfig}[3][0.9\linewidth]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{../sas_screenshots/#2.png}{\includegraphics[width=#1]{#2.png}}%
+  {\fbox{\parbox[c][1.6in][c]{0.8\linewidth}{\centering\small\itshape
+   SAS screenshot to be inserted\\[4pt]\upshape Save it as \texttt{\detokenize{sas_screenshots/#2.png}}}}}
+  \caption{#3}\label{fig:#2}
+  \end{figure}}
+
+% \tbd: a "?" for a number that still has to be filled in
+\newcommand{\tbd}{\textbf{?}}

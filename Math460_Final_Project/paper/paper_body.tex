@@ -1,0 +1,482 @@
+% The text of the paper. Edit the paper here; paper.tex holds the layout.
+
+\begin{abstract}%
+The quality of a wine is customarily judged by expert tasters, a procedure that is slow, costly and, to some degree, subjective. This paper asks to what extent the same judgment can be anticipated from routine laboratory measurements. Using 5,320 red and white Portuguese \emph{Vinho Verde} wines from the UCI Machine Learning Repository, we predict whether a wine is \emph{good}, defined as a taster score of 6 or higher (62.6\% of the wines), or \emph{not good}, from eleven physicochemical measurements and the type of the wine. Seven families of classifiers (a decision tree, a random forest, AdaBoost, gradient boosting, logistic regression with and without a LASSO penalty, $k$-nearest neighbors, and neural networks) are built in both SAS Enterprise Miner and Python on the same cleaned data. In Python the random forest performs best, with a validation accuracy of 77.7\%, an area under the ROC curve of 0.840 and an accuracy of 77.1\% on a held-out test set, against 62.6\% for the rule that always predicts ``good.'' Tuning benefits the decision tree, the neural network and $k$-nearest neighbors by two to five percentage points, and leaves the other models essentially unchanged. In SAS Enterprise Miner the random forest is likewise the most accurate model, with a validation accuracy of 75.2\%. In every method, in both programs, alcohol content and volatile acidity emerge as the most important predictors.
+\end{abstract}
+
+\begin{keywords}
+  classification, model tuning, variable selection, random forest, SAS Enterprise Miner, scikit-learn
+\end{keywords}
+
+% =====================================================================
+\section{Introduction}
+
+\subsection{Machine learning}
+By machine learning we shall mean the study of computational methods that infer patterns from data, rather than following rules specified in advance by the analyst. A model is exposed to a body of examples and adjusts its parameters so that it may make predictions about examples it has not seen \citep{james2021}.
+
+It is customary to distinguish two kinds of learning. In \emph{supervised learning}, each example in the training data is accompanied by the correct answer, which we call the \emph{target} or \emph{label}; the model learns the relation between the inputs and the target and is then used to predict the target for new cases. In \emph{unsupervised learning} there is no target, and the object is rather to discover structure in the data, for instance groups of similar customers (clustering) or a smaller set of variables that summarizes a larger one (principal component analysis). Supervised problems are in turn divided according to the nature of the target. When the target is a category, such as ``spam'' or ``not spam,'' the problem is one of \emph{classification}; when it is a number, such as the price of a house, it is one of \emph{regression}.
+
+The importance of supervised learning lies in the fact that many practical decisions must be made before the relevant outcome is known. A bank must decide on a loan before it learns whether the borrower will default; a hospital must allocate care before it learns which patients will be readmitted; a retailer must act before it learns which customers will leave. In each case a model estimated on past examples permits the decision to be made earlier and more consistently than would otherwise be possible.
+
+\subsection{The problem}
+The quality of a wine is ordinarily rated by trained tasters. Tasting is slow and costly, and its results depend in some measure on the individual taster. Laboratory measurements, such as the alcohol content, the acidity and the concentration of sulfur dioxide, are by contrast inexpensive and objective. The question we address is the following: \emph{can one predict, from its chemical measurements alone, whether a wine will be rated good (a score of 6 or more out of 10) or not good (a score of 5 or less)?} A satisfactory answer would permit a winery to screen a batch quickly, to decide which wines merit the attention of expert tasters, and to identify the chemical properties that are associated with higher ratings.\footnote{Throughout, we speak of association rather than causation. The data are observational, and nothing in the analysis establishes that changing a chemical property would change a wine's rating.}
+
+\subsection{Summary of the paper}
+We first clean the Wine Quality data, removing duplicated observations and constructing a binary target, and partition it into training, validation and test sets. We then build seven families of models in SAS Enterprise Miner and in Python and tune the principal hyperparameters of each. The models are compared by validation accuracy, sensitivity, specificity, ROC curves and lift. In Python the random forest proves to be the best model, with a validation accuracy of 77.7\% and an AUC of 0.840; in SAS the random forest is again the best, with an accuracy of 75.2\%. Alcohol and volatile acidity are the most important variables in all methods.
+
+The argument proceeds as follows. Section~\ref{sec:modeling} describes the modeling process and the models employed, and Section~\ref{sec:eval} the measures by which they are evaluated. Section~\ref{sec:data} presents the data. Sections~\ref{sec:sas} and~\ref{sec:python} describe the implementations in SAS and in Python, Section~\ref{sec:results} reports the results, and Section~\ref{sec:conclusion} concludes.
+
+% =====================================================================
+\section{Predictive Modeling Explained}\label{sec:modeling}
+
+\subsection{The process}
+The construction of a predictive model proceeds in three steps. The data are first \emph{partitioned} into a training set and a validation set, and sometimes also a test set; the partitions used in this paper are described in Section~\ref{sec:partition}. The model is then \emph{trained}, that is, its parameters are estimated from the training set alone. Finally, it is \emph{validated}: the trained model predicts the target for the validation set, which it has not seen, and the comparison of these predictions with the true values indicates how well the model may be expected to perform on new data. The validation set is indispensable, because the accuracy of a model on the very data from which it was estimated is systematically too optimistic.
+
+\subsection{Overfitting}
+A model is said to \emph{overfit} when it learns the accidental features of the training data rather than the underlying regularity. The symptom of overfitting is a high accuracy on the training data accompanied by a lower accuracy on the validation data. A very deep decision tree, for example, may create a separate leaf for nearly every training wine and so attain almost perfect training accuracy, while performing worse on wines it has not seen (Figure~\ref{fig:overfit}). The opposite failure, \emph{underfitting}, occurs when a model is too simple to capture the regularity at all, and it performs poorly on both sets.
+
+\subsection{Model tuning}
+Every model possesses \emph{hyperparameters}: quantities fixed by the analyst before training, such as the depth of a tree or the number of neighbors in $k$-nearest neighbors. Since they govern the complexity of the model, they determine whether it underfits or overfits. To \emph{tune} a model is to try several values of its hyperparameters and to retain those that perform best on data not used to estimate it. In Python we use five-fold cross-validation on the training set: the training set is divided into five parts, and each part serves in turn as a small validation set while the model is estimated on the remaining four. The validation set proper is held back for the final comparison. Tuning is warranted because default settings are seldom the best for a particular body of data.
+
+\subsection{The models}
+
+\paragraph{Decision tree.} A decision tree poses a sequence of yes-or-no questions about the inputs (for instance, ``is the alcohol content above 10.5\%?''), dividing the data at each question until it reaches a leaf, which supplies the prediction. Its hyperparameter is the \emph{maximum depth}, or equivalently the number of leaves. A deeper tree can represent more intricate patterns but is more prone to overfitting. The tree has the merit of being easy to interpret and explain; it requires no scaling of the inputs and accepts both numerical and categorical variables. Its defects are instability, since a small change in the data may alter the tree considerably, and a lower accuracy than that of the ensembles described below.
+
+\paragraph{Random forest.} A random forest \citep{breiman2001} consists of many decision trees, each estimated on a bootstrap sample of the training data (rows drawn with replacement), and each split within a tree considers only a random subset of the variables. The forest predicts by majority vote. Its hyperparameters are the \emph{number of trees} and the \emph{number of variables considered at each split}. Additional trees make the forest more stable, with diminishing returns and increasing cost of computation. Fewer variables per split make the trees more dissimilar from one another, which reduces overfitting when their votes are combined; too few, however, weaken each individual tree. The method is usually accurate, resistant to overfitting, and provides a measure of variable importance; it is, on the other hand, harder to interpret than a single tree, slower, and costly to store.
+
+\paragraph{AdaBoost.} AdaBoost, or adaptive boosting \citep{freund1997}, builds many small trees in sequence. After each round, the wines that were misclassified receive a larger weight, so that the next tree concentrates upon them; the final prediction is a weighted vote of all the trees. Its hyperparameters are the \emph{number of rounds} and the \emph{learning rate}. More rounds permit a closer fit to the data, at the risk of overfitting and at greater cost. The learning rate shrinks the contribution of each tree: a smaller rate learns more slowly and generally requires more rounds, but often generalizes better. AdaBoost frequently attains good accuracy with very simple trees, but it is sensitive to noise and to outliers, whose weights continue to grow from round to round.
+
+\paragraph{Gradient boosting.} Gradient boosting \citep{friedman2001} likewise adds trees in sequence, but each new tree is fitted to the errors of the current model, or, more precisely, to the negative gradient of the loss function. Its hyperparameters are again the \emph{number of rounds} and the \emph{learning rate} (also called shrinkage), and they interact as in AdaBoost: many rounds combined with a high learning rate lead to overfitting, whereas a low learning rate with a sufficient number of rounds is usually best. The method is often among the most accurate available for tabular data; its disadvantages are the number of hyperparameters to be chosen, a longer training time, and a tendency to overfit when it is not tuned.
+
+\paragraph{Logistic regression and the LASSO.} Logistic regression models the probability that a wine with inputs $\mathbf{x} = (x_1, \dots, x_k)$ belongs to the positive class as
+\begin{equation}\label{eq:logit}
+p(\mathbf{x}) = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x_1 + \dots + \beta_k x_k)}},
+\end{equation}
+and predicts ``good'' when $p(\mathbf{x}) > 0.5$. The coefficients $\beta_j$ are chosen to maximize the log-likelihood $\ell(\boldsymbol\beta)$ of the training data. The LASSO \citep{tibshirani1996} instead chooses them to solve
+\begin{equation}\label{eq:lasso}
+\min_{\boldsymbol\beta} \; -\ell(\boldsymbol\beta) + \lambda \sum_{j=1}^{k} |\beta_j|,
+\end{equation}
+where $\lambda \geq 0$ is the \emph{penalty strength}, its single hyperparameter.\footnote{In scikit-learn the penalty is expressed through the parameter $C = 1/\lambda$, so that a small $C$ corresponds to a strong penalty.} A stronger penalty shrinks the coefficients and sets some of them exactly to zero, which removes the corresponding variables from the model. Too strong a penalty removes useful variables and the model underfits; too weak a penalty returns ordinary logistic regression. Both methods are simple, fast and yield interpretable coefficients, and the LASSO in addition selects variables. Their limitation is the assumption that the log-odds are a linear function of the inputs, so that more complex patterns are missed unless they are introduced explicitly.
+
+\paragraph{$k$-nearest neighbors.} To classify a new wine, the method of $k$-nearest neighbors (KNN) finds the $k$ wines in the training data whose measurements are closest to it and predicts the class held by the majority of them. Its hyperparameter is the \emph{number of neighbors} $k$. A small $k$ follows the training data very closely and overfits (with $k = 1$ the training data are reproduced perfectly); a large $k$ yields a smoother and more stable rule but may underfit. The method is simple and flexible and requires no training step; it requires, however, that the inputs be scaled, it is slow to predict on large data, and it deteriorates when many of the variables are irrelevant.
+
+\paragraph{Neural networks.} A neural network passes the inputs through one or more \emph{hidden layers} of neurons. Each neuron forms a weighted sum of its inputs and applies to it an \emph{activation function}; the output layer yields the probability of the class, and the weights are estimated by gradient descent. The hyperparameters are the \emph{number of hidden layers}, the \emph{number of neurons in each layer}, and the \emph{activation function}, commonly the rectified linear unit $\max(0, z)$, the hyperbolic tangent $\tanh(z)$, or the logistic function $1/(1 + e^{-z})$. More layers and neurons permit more complex patterns to be represented, but they require more data and overfit more readily; the activation function determines the shape of the patterns the network can learn and the ease with which it is trained. Neural networks are highly flexible, but they are difficult to interpret, require scaled inputs, have many hyperparameters, and give results that depend on the random starting values of the weights.
+
+% =====================================================================
+\section{Model Evaluation}\label{sec:eval}
+
+Let ``good'' be the positive class. Every prediction of a binary classifier then falls into one of the four cells of Table~\ref{tab:confusion}, and the measures below are defined in terms of the counts in these cells.
+
+\begin{table}[H]
+\centering
+\caption{Confusion matrix.}\label{tab:confusion}
+\begin{tabular}{lcc}
+\toprule
+ & \textbf{Predicted good} & \textbf{Predicted not good} \\
+\midrule
+\textbf{Actually good} & True positive ($TP$) & False negative ($FN$) \\
+\textbf{Actually not good} & False positive ($FP$) & True negative ($TN$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Accuracy and misclassification.} The accuracy is the proportion of all predictions that are correct, and the misclassification rate the proportion that are not:
+\begin{align}
+\text{Accuracy} &= \frac{TP+TN}{TP+TN+FP+FN}, \label{eq:acc}\\
+\text{Misclassification} &= 1-\text{Accuracy} = \frac{FP+FN}{TP+TN+FP+FN}. \label{eq:mis}
+\end{align}
+
+\paragraph{Sensitivity and specificity.} The sensitivity (also called the true positive rate or recall) is the proportion of actual positives that the model identifies; the specificity (the true negative rate) is the proportion of actual negatives that it correctly rejects:
+\begin{equation}\label{eq:sens}
+\text{Sensitivity} = \frac{TP}{TP+FN}, \qquad \text{Specificity} = \frac{TN}{TN+FP}.
+\end{equation}
+
+\paragraph{The ROC curve and the ROC index.} A classifier produces a probability, which a cutoff, usually 0.5, converts into a class. The ROC curve plots the sensitivity against $1-\text{specificity}$ as the cutoff ranges over all possible values. A classifier that guesses at random follows the diagonal, and a better classifier bends toward the upper left corner. The \emph{area under the curve} (AUC), which SAS calls the ROC index, summarizes the curve in a single number between 0.5 (random guessing) and 1 (perfect classification). It equals the probability that the model assigns a higher score to a randomly chosen positive case than to a randomly chosen negative one, and, unlike accuracy, it does not depend on the choice of cutoff.
+
+\paragraph{Cumulative response and cumulative lift.} Let the validation cases be sorted from the highest to the lowest predicted probability, and consider the top $d$ percent of them. The cumulative percentage response is the percentage of actual positives among these cases, and the cumulative lift is its ratio to the overall percentage of positives:
+\begin{align}
+\text{Cum.\ \% response}(d) &= 100\times\frac{\text{positives in the top } d\%}{\text{cases in the top } d\%}, \label{eq:resp}\\
+\text{Cum.\ lift}(d) &= \frac{\text{Cum.\ \% response}(d)}{\text{overall \% of positives}}. \label{eq:lift}
+\end{align}
+A lift of 1.3 at the top 20\%, for example, means that the fifth of the wines about which the model is most confident contains 1.3 times as many good wines as a randomly chosen fifth. Lift is the relevant measure when only a portion of the cases can be acted upon, as when only some wines can be sent to expert tasters.
+
+% =====================================================================
+\section{Data}\label{sec:data}
+
+\subsection{Source}
+The data are the \emph{Wine Quality} data set of the UCI Machine Learning Repository \citep{cortez2009data}, obtained as two files, \texttt{winequality-red.csv} and \texttt{winequality-white.csv}. They describe red and white variants of the Portuguese \emph{Vinho Verde} wine \citep{cortez2009}. For each wine the data record eleven physicochemical laboratory measurements and a quality score between 0 and 10.\footnote{The score is the median of at least three evaluations by wine experts \citep{cortez2009}.}
+
+\subsection{The target}
+The target is the variable \texttt{good}, equal to 1 if the quality score is 6 or more and to 0 if it is 5 or less. Its prediction would be of use to a winery seeking a rapid and inexpensive first assessment of a batch before tasting, and to anyone wishing to understand which chemical properties are associated with better ratings. After the cleaning described in Section~\ref{sec:cleaning}, the two classes are distributed as in Table~\ref{tab:target}.
+
+\begin{table}[H]
+\centering
+\caption{Distribution of the target after cleaning.}\label{tab:target}
+\begin{tabular}{clrr}
+\toprule
+\texttt{good} & Meaning & Count & Percent \\
+\midrule
+1 & Good (quality $\geq 6$) & 3,332 & 62.6\% \\
+0 & Not good (quality $\leq 5$) & 1,988 & 37.4\% \\
+\midrule
+ & Total & 5,320 & 100.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The smaller class comprises 37.4\% of the observations, so that the target may be regarded as reasonably balanced. It should be borne in mind that a rule which always predicts ``good'' attains an accuracy of 62.6\%; this is the baseline that every model must surpass.
+
+\subsection{Size and variables}
+After cleaning, the data contain 5,320 observations and 12 input variables, of which 11 are numerical and one is categorical, in addition to the target. The variables are described in Table~\ref{tab:vars}.
+
+\begin{table}[H]
+\centering
+\caption{Variables in the cleaned data set.}\label{tab:vars}
+\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}l l X}
+\toprule
+\textrm{\textbf{Variable}} & \textbf{Type (unit)} & \textbf{Meaning} \\
+\midrule
+fixed\_acidity & Numeric (g/L) & Non-volatile acids, mostly tartaric acid \\
+volatile\_acidity & Numeric (g/L) & Acetic acid; in excess it gives a vinegar taste \\
+citric\_acid & Numeric (g/L) & Adds freshness and flavor \\
+residual\_sugar & Numeric (g/L) & Sugar remaining after fermentation \\
+chlorides & Numeric (g/L) & Salt content \\
+free\_sulfur\_dioxide & Numeric (mg/L) & Free SO$_2$; protects against microbes and oxidation \\
+total\_sulfur\_dioxide & Numeric (mg/L) & Free plus bound SO$_2$ \\
+density & Numeric (g/cm$^3$) & Density; depends on alcohol and sugar content \\
+pH & Numeric & Acidity level (lower = more acidic) \\
+sulphates & Numeric (g/L) & Potassium sulphate, an additive that contributes SO$_2$ \\
+alcohol & Numeric (\% vol.) & Alcohol content \\
+wine\_type & Categorical & Red or white \\
+\midrule
+\textbf{good} & Binary (target) & 1 = quality $\geq 6$; 0 = quality $\leq 5$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Exploration}
+Figures~\ref{fig:eda1} and~\ref{fig:eda2} reveal three principal regularities. In the first place, \emph{alcohol} bears by far the strongest association with quality: good wines have a markedly higher alcohol content, and the correlation of alcohol with \texttt{good} is 0.41. In the second place, good wines have lower \emph{volatile acidity} (correlation $-0.27$), as one would expect of a substance that imparts a taste of vinegar. In the third place, good wines have a lower \emph{density} (correlation $-0.29$), in part because alcohol is lighter than water. Chlorides show a weak negative association ($-0.19$), and the correlations of the remaining variables with the target are very weak; we should therefore expect the models to rely chiefly on a small number of variables. Finally, white wines are more often good (66\%) than red wines (53\%). It will nevertheless appear that the type of wine is among the least important variables in the models, presumably because measurements that differ sharply between red and white wines, such as chlorides and total sulfur dioxide, already carry that information.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{eda_boxplots.png}
+\caption{Alcohol, volatile acidity and density by class (0 = not good, 1 = good).}\label{fig:eda1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{eda_correlation.png}
+\caption{Correlation of each input with the target.}\label{fig:eda2}
+\end{figure}
+
+The correlations among the inputs themselves (Figure~\ref{fig:corrmatrix}) show that several of them carry overlapping information. Free and total sulfur dioxide are strongly correlated (0.72), as are density and alcohol ($-0.67$). The type of wine is closely related to total sulfur dioxide (0.69), to volatile acidity ($-0.65$) and to chlorides ($-0.50$), white wines having more sulfur dioxide and less volatile acidity and salt than red wines. These relations account for the small importance that the models attach to the type of wine, and for the tendency of a model to use one member of a correlated pair in place of the other.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{eda_corr_matrix.png}
+\caption{Correlation matrix of all variables, including the indicator of white wine.}\label{fig:corrmatrix}
+\end{figure}
+
+The split violin plots of Figure~\ref{fig:violins} show the full distribution of four variables, separately for red and white wines. The difference between good and not-good wines persists within each type. The median alcohol content of good wines is 10.8\% among red wines and 10.9\% among white wines, against 9.7\% for not-good wines of either type. The median volatile acidity of good wines is lower than that of not-good wines among red wines (0.45 against 0.59~g/L) and among white wines (0.25 against 0.29~g/L), and the same is true of total sulfur dioxide (33 against 47~mg/L among red wines, 127 against 148~mg/L among white). The two types differ greatly in their levels, white wines containing roughly four times as much total sulfur dioxide, but the direction of the association with quality is the same in both.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{eda_violins.png}
+\caption{Distributions of alcohol, volatile acidity, chlorides and total sulfur dioxide by quality class, split by type of wine (left half of each violin: red; right half: white). The most extreme 0.5\% of values are not shown.}\label{fig:violins}
+\end{figure}
+
+\subsection{Cleaning}\label{sec:cleaning}
+The two files were stacked into a single data set, to which we added the variable \texttt{wine\_type}; the spaces in the column names were replaced with underscores, since SAS does not accept spaces in variable names. The data contain no missing values, and no imputation was therefore required. We found, however, that 1,177 rows were exact copies of other rows, and these were removed. Were they retained, a copy might fall in the training set and its twin in the validation set, so that the model would be validated on data it had already seen and its validation accuracy would be overstated. Their removal leaves 5,320 observations.
+
+We also examined the minimum and maximum of each variable for recording errors. A few values are extreme, for instance a free sulfur dioxide concentration of 289~mg/L and a residual sugar content of 65.8~g/L, but they are physically possible, and we have retained them. Lastly, the original \texttt{quality} score was removed once \texttt{good} had been constructed from it, for to keep it would allow the models to read the answer directly, a defect known as target leakage. The cleaned data were saved as \texttt{wine\_clean.csv} and used in both SAS and Python.
+
+\subsection{Data partition}\label{sec:partition}
+In both programs the data were divided in the same proportions: 40\% for training, 30\% for validation and 30\% for testing. In SAS Enterprise Miner the Data Partition node assigned 2,128 wines to training, 1,595 to validation and 1,597 to testing. In Python the same proportions, with stratification on the target, yield 2,127 training, 1,597 validation and 1,596 test wines.\footnote{The random seed was fixed at 1, so that the Python partition, and hence every Python result reported here, can be reproduced exactly.} Every partition preserves the proportion of good wines (62.6\% in the SAS training set and 62.7\% in its validation set). The models are estimated on the training set and compared on the validation set, and the test set is held out for a final check of the selected model on wines that played no part in either estimation or selection. Although the proportions are the same, the two programs draw their samples independently, so that the individual wines in each set differ.
+
+% =====================================================================
+\section{SAS Enterprise Miner Implementation}\label{sec:sas}
+
+The analysis in SAS Enterprise Miner \citep{sas2018} follows the process flow shown in Figure~\ref{fig:diagram}. The cleaned file \texttt{wine\_clean.csv} is read by a File Import node, with \texttt{good} declared as the binary target and the remaining twelve variables as inputs. A Data Partition node then divides the wines into training, validation and test sets in the proportions described in Section~\ref{sec:partition}. A Control Point node passes the partitioned data to seven modeling nodes, namely a Decision Tree, Gradient Boosting, a Neural Network, a Regression, an HP Forest (the random forest), MBR (memory-based reasoning, the SAS implementation of $k$-nearest neighbors) and an HP Regression, and a Model Comparison node gathers their results.
+
+\sasfig{diagram}{The SAS Enterprise Miner process flow.}
+
+\paragraph{The decision tree.} The tree estimated by SAS (Figure~\ref{fig:sas_tree_main}) splits first on alcohol, at 10.5833\%. The wines above this threshold form a single leaf in which 84.1\% of the training wines and 82.4\% of the 717 validation wines are good. The wines below it are divided by volatile acidity at 0.295~g/L. On the side of low volatile acidity, the tree splits on alcohol again, at 9.5667\%, and then on volatile acidity at 0.2375~g/L. On the side of high volatile acidity, it splits on sulphates at 0.495~g/L, then on volatile acidity at 0.5725~g/L, and finally on total sulfur dioxide at 36~mg/L. The tree has eight leaves. Its misclassification rate is 0.2411 on the training set, 0.2577 on the validation set and 0.2661 on the test set, so that the tree generalizes with only a modest loss of accuracy.
+
+\sasfig{sas_tree_main}{The main branches of the SAS decision tree. Each node reports the percentage of not-good (0) and good (1) wines and the number of wines, in the training and validation sets.}
+
+\paragraph{Variable importance.} Table~\ref{tab:sas_importance} reports the most important variables in the three tree-based models. The decision tree uses only four variables, and the importance of each is expressed relative to that of the most important. Gradient boosting reports its importance on the same relative scale. The HP Forest reports the reduction in the Gini index attributable to each variable.
+
+\begin{table}[H]
+\centering
+\caption{SAS Enterprise Miner: the most important variables in the three tree-based models.}\label{tab:sas_importance}
+\small
+\begin{tabular}{lr@{\hspace{2.2em}}lr@{\hspace{2.2em}}lr}
+\toprule
+\multicolumn{2}{c}{\textbf{Decision tree}} & \multicolumn{2}{c}{\textbf{Gradient boosting}} & \multicolumn{2}{c}{\textbf{HP Forest (Gini)}} \\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+alcohol & 1.0000 & alcohol & 1.0000 & alcohol & 0.0717 \\
+volatile acidity & 0.6659 & volatile acidity & 0.6713 & volatile acidity & 0.0649 \\
+sulphates & 0.2808 & free SO$_2$ & 0.3922 & density & 0.0570 \\
+total SO$_2$ & 0.2528 & sulphates & 0.3596 & total SO$_2$ & 0.0548 \\
+ & & total SO$_2$ & 0.2706 & & \\
+\midrule
+\multicolumn{2}{l}{(only 4 variables used)} & wine type & 0.0000 & wine type & 0.0009 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three models agree on the order of the first two variables: alcohol is the most important and volatile acidity the second. Beyond these, the models differ. The tree turns next to sulphates and total sulfur dioxide, gradient boosting to free sulfur dioxide and sulphates, and the forest to density and total sulfur dioxide. The type of wine contributes nothing to gradient boosting and almost nothing to the forest. One further observation deserves mention. In the HP Forest, only alcohol and wine type have a positive Gini reduction when measured on the out-of-bag observations, that is, on the wines not used to grow each tree. The importance of the other variables is therefore partly an artifact of the training data, a symptom of the overfitting discussed in Section~\ref{sec:results}.
+
+% =====================================================================
+\section{Python Implementation}\label{sec:python}
+
+All seven families of models, including AdaBoost, were implemented in Python with the scikit-learn library \citep{pedregosa2011}, using the same file \texttt{wine\_clean.csv}; the complete code is contained in the notebook \texttt{wine\_classification.ipynb}. The data were partitioned with \texttt{train\_test\_split} in two steps, stratified on \texttt{good} and with the random seed set to 1: a test set of 30\% was first set aside, and the remainder was then divided into training (40\% of the whole) and validation (30\%) sets. The categorical variable \texttt{wine\_type} was encoded as a single indicator, \texttt{wine\_type\_white}. For logistic regression, the LASSO, $k$-nearest neighbors and the neural network, whose results depend on the scale of the inputs, the inputs were standardized with \texttt{StandardScaler}. The scaler was placed inside a pipeline, so that it is estimated on the training data alone, and within cross-validation on the training portion of each fold alone; the validation data were used neither for scaling nor for tuning.
+
+Each model was first estimated with scikit-learn's default hyperparameters and then tuned with \texttt{GridSearchCV}, which evaluates every combination of the values listed in Table~\ref{tab:grid} by five-fold cross-validation on the training set, with accuracy as the criterion. The best combination was then re-estimated on the whole training set and evaluated on the validation set, on which the models are compared, and once more on the test set, which played no part in either estimation or selection.\footnote{In this version of scikit-learn (1.9), the LASSO is specified as \texttt{LogisticRegression} with \texttt{l1\_ratio=1}, which is equivalent to the older \texttt{penalty="l1"}.}
+
+\begin{table}[H]
+\centering
+\caption{Hyperparameter grids searched in Python.}\label{tab:grid}
+\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Model} & \textbf{scikit-learn class} & \textbf{Values tried} \\
+\midrule
+Decision tree & \texttt{DecisionTreeClassifier} & \texttt{max\_depth}: 2, 3, 4, 5, 6, 8, 10, 15, none \\
+Random forest & \texttt{RandomForestClassifier} & \texttt{n\_estimators}: 100, 300, 500; \texttt{max\_features}: 2, 3, 4, 6, 8 \\
+AdaBoost & \texttt{AdaBoostClassifier} & \texttt{n\_estimators}: 50, 100, 200, 400; \texttt{learning\_rate}: 0.01, 0.1, 0.5, 1 \\
+Gradient boosting & \texttt{GradientBoostingClassifier} & \texttt{n\_estimators}: 100, 200, 400; \texttt{learning\_rate}: 0.01, 0.05, 0.1, 0.2 \\
+Logistic regression & \texttt{LogisticRegression} & none (no penalty) \\
+LASSO & \texttt{LogisticRegression} (L1) & $C = 1/\lambda$: 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 10, 100 \\
+KNN & \texttt{KNeighborsClassifier} & \texttt{n\_neighbors}: 1, 3, 5, 7, 9, 15, 21, 31, 41, 51, 71, 101, 151 \\
+Neural network & \texttt{MLPClassifier} & layers: (10), (50), (100), (50,50), (100,50), (50,50,50); activation: ReLU, tanh, logistic \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Results}\label{sec:results}
+
+\subsection{SAS results}
+
+\begin{table}[H]
+\centering
+\caption{SAS Enterprise Miner: misclassification rate and accuracy of the models on the validation set (1,595 wines), from the Model Comparison node.}\label{tab:sas_perf}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model (SAS node)} & \textbf{Misclassification} & \textbf{Accuracy} \\
+\midrule
+Random forest (HP Forest) & 0.2483 & \textbf{75.2\%} \\
+Gradient boosting$^{\dagger}$ & 0.2502 & 75.0\% \\
+Neural network$^{\dagger}$ & 0.2533 & 74.7\% \\
+Logistic regression (Regression) & 0.2577 & 74.2\% \\
+HP Regression & 0.2577 & 74.2\% \\
+Decision tree & 0.2577 & 74.2\% \\
+$k$-nearest neighbors (MBR) & 0.2897 & 71.0\% \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize $^{\dagger}$ The exported Model Comparison table omits the column of model names; these}\\
+\multicolumn{3}{l}{\footnotesize \phantom{$^{\dagger}$} two rows were assigned by comparison with the training ROC curves.}
+\end{tabular}
+\end{table}
+
+The rows of Table~\ref{tab:sas_perf} were identified by matching the fit statistics of the Model Comparison node with those of the individual nodes. The decision tree's validation misclassification rate (0.2577) and root average squared error coincide with its own fit statistics, and the Regression and HP Regression nodes produce results that are identical to the fourth decimal. The random forest is the most accurate model on the validation set, with an accuracy of 75.2\%, and memory-based reasoning, the SAS form of $k$-nearest neighbors, is the least accurate, at 71.0\%. All seven models surpass the baseline of 62.7\% obtained by always predicting ``good.''
+
+\sasfig{model_comparison}{Fit statistics reported by the Model Comparison node, on the training, validation and test sets.}
+
+The ROC curves in Figure~\ref{fig:sas_roc} and the cumulative lift curves in Figure~\ref{fig:sas_lift} confirm this ordering. On the training set the curve of the HP Forest reaches a sensitivity of 1 at a specificity of 1. The forest thus classifies its own training wines perfectly, and its root average squared error on the training set is only 0.164, against 0.410 on the validation set. Despite this overfitting of the training data, it remains the most accurate model on the validation set, for the averaging of many trees protects its predictions on new wines. On the validation set, the cumulative lift of the best models in the top 5\% of wines is about 1.55 to 1.6: the twentieth of the wines that these models rate most likely to be good contains about 1.6 times as many good wines as a random twentieth. The lift of the decision tree is flat at about 1.31, because a tree with eight leaves can assign only eight distinct probabilities, and its curve cannot separate the wines within its most favorable leaf. Memory-based reasoning has the lowest curves of all.
+
+\sasfig{sas_roc}{ROC curves of the SAS models on the training, validation and test sets.}
+
+\sasfig{sas_lift}{Cumulative lift of the SAS models on the training, validation and test sets.}
+
+The differences among the leading SAS models are small: the accuracies of the forest, gradient boosting, the neural network, the regressions and the tree lie within about one percentage point of one another, a range comparable to the variation one would expect from a different random partition of 1,595 validation wines. Only memory-based reasoning falls clearly behind.
+
+\subsection{Python results}
+
+\paragraph{Model performance.} Table~\ref{tab:py_perf} reports the validation accuracy of each model under scikit-learn's default hyperparameters and under the tuned ones, the accuracy of the tuned model on the test set, and its AUC on the validation set.
+
+\begin{table}[H]
+\centering
+\caption{Python: validation accuracy with default and tuned hyperparameters, test accuracy and validation AUC of the tuned model (validation set of 1,597 wines, test set of 1,596).}\label{tab:py_perf}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Model} & \textbf{Best hyperparameters} & \multicolumn{2}{c}{\textbf{Validation acc.}} & \textbf{Test acc.} & \textbf{AUC} \\
+\cmidrule(lr){3-4}
+ & & \textbf{default} & \textbf{tuned} & \textbf{tuned} & \\
+\midrule
+Random forest & 300 trees, 3 variables/split & 77.8\% & \textbf{77.7\%} & \textbf{77.1\%} & \textbf{0.840} \\
+Neural network & 1 layer of 10, ReLU & 75.2\% & 77.5\% & 74.9\% & 0.833 \\
+Gradient boosting & 100 rounds, learning rate 0.1 & 76.8\% & 76.8\% & 74.9\% & 0.831 \\
+AdaBoost & 400 rounds, learning rate 1.0 & 75.8\% & 75.6\% & 72.1\% & 0.822 \\
+Logistic regression & (none) & 75.6\% & 75.6\% & 72.9\% & 0.823 \\
+LASSO & $C = 0.3$ & 75.7\% & 75.4\% & 72.6\% & 0.824 \\
+KNN & $k = 21$ & 72.4\% & 74.6\% & 72.3\% & 0.814 \\
+Decision tree & max depth 5 & 68.7\% & 73.2\% & 70.6\% & 0.771 \\
+\midrule
+\emph{Baseline (always ``good'')} & & & \emph{62.6\%} & \emph{62.7\%} & \emph{0.500} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every model surpasses the baseline of 62.6\%. The random forest, the neural network and gradient boosting form a leading group, with validation accuracies between 76.8\% and 77.7\%, while $k$-nearest neighbors and the single decision tree are the weakest. On the test set every model loses some accuracy, from 0.6 points for the random forest to 3.5 points for AdaBoost. Some loss is to be expected, since the validation set was used to compare the models, whereas the test set was used for nothing else. It is noteworthy that the random forest loses least, and that its advantage over the other models is larger on the test set (2.2 points over the next best) than on the validation set (0.2 points).
+
+\paragraph{Sensitivity and specificity.} Table~\ref{tab:sens_spec} decomposes the validation accuracy of each tuned model into its sensitivity and specificity, and Figure~\ref{fig:confusion} shows the corresponding confusion matrices. Every model finds between 83\% and 87\% of the good wines, but correctly rejects only 56\% to 64\% of the not-good ones. The models are, in other words, more apt to mistake a not-good wine for a good one than the reverse, a natural consequence of the larger number of good wines in the training data. The random forest owes its first place chiefly to its specificity (64.3\%), the highest of all the models.
+
+\begin{table}[H]
+\centering
+\caption{Python: accuracy, sensitivity, specificity and AUC of the tuned models on the validation set.}\label{tab:sens_spec}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Sensitivity} & \textbf{Specificity} & \textbf{AUC} \\
+\midrule
+Random forest & 0.777 & 0.857 & \textbf{0.643} & \textbf{0.840} \\
+Neural network & 0.775 & 0.860 & 0.633 & 0.833 \\
+Gradient boosting & 0.768 & 0.862 & 0.610 & 0.831 \\
+AdaBoost & 0.756 & 0.845 & 0.606 & 0.822 \\
+Logistic regression & 0.756 & \textbf{0.865} & 0.573 & 0.823 \\
+LASSO & 0.754 & 0.862 & 0.573 & 0.824 \\
+KNN & 0.746 & 0.859 & 0.556 & 0.814 \\
+Decision tree & 0.732 & 0.827 & 0.573 & 0.771 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{confusion_matrices.png}
+\caption{Confusion matrices of the tuned Python models on the validation set. Each cell gives the number of wines and, in parentheses, the percentage of its row; the diagonal therefore shows the specificity (upper left) and the sensitivity (lower right).}\label{fig:confusion}
+\end{figure}
+
+\paragraph{The effect of tuning.} Tuning was of greatest benefit to the decision tree. Under the default settings the tree is grown until every leaf is pure, and it overfits, attaining a validation accuracy of only 68.7\%; restricting its depth to 5 raises the accuracy to 73.2\%. Figure~\ref{fig:overfit} exhibits the characteristic pattern of overfitting: as the depth increases, the training accuracy rises steadily toward 100\%, while the validation accuracy reaches its maximum at a depth of two or three and declines thereafter.\footnote{Cross-validation on the training set selected a depth of 5, whereas the validation set would have favored a depth of 2 or 3 (about 74.5\%). We retain the depth chosen by cross-validation, since choosing it by the validation set would make the validation accuracy an optimistic estimate.}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{tree_overfitting.png}
+\caption{Training and validation accuracy of the decision tree by maximum depth.}\label{fig:overfit}
+\end{figure}
+
+Tuning also improved the neural network, by 2.3 points (from 75.2\% to 77.5\%), and $k$-nearest neighbors, by 2.2 points (from 72.4\% to 74.6\%). For the remaining models it made little difference. Gradient boosting kept its default settings, which were already the best combination tried, and the tuned random forest, AdaBoost and LASSO were in fact very slightly worse on the validation set than their defaults ($-0.1$, $-0.2$ and $-0.3$ points respectively). This is not paradoxical. Tuning selects the settings that perform best in cross-validation within the training set, and differences of a few tenths of a point between settings lie within the range of random variation.
+
+The hyperparameters differ considerably in their influence (Figure~\ref{fig:tuning}). The depth of the decision tree matters a great deal: the cross-validated accuracy falls from 71.7\% at depth 5 to 67.2\% at depth 15. The learning rate of AdaBoost is similarly important, for at a rate of 0.01 the model learns too slowly (66.7\% to 70.0\%, according to the number of rounds), whereas at a rate of 1.0 with 400 rounds it reaches 73.8\%. The penalty of the LASSO has a sharp threshold. At $C \leq 0.003$ every coefficient is zero, the model assigns every wine to the class ``not good,'' and its accuracy (37.4\%) is merely the share of that class; from $C = 0.1$ upward the accuracy is stable between 73.5\% and 74.0\%. For $k$-nearest neighbors, the choice $k = 1$ clearly overfits (66.8\% in cross-validation); the accuracy improves up to $k = 21$ (73.5\%) and then declines for larger values (68.7\% at $k = 151$), as the rule becomes too smooth. Among the neural networks, the small ones perform best, a single layer of ten ReLU neurons being selected, and the deeper networks with ReLU or tanh activations do worse, at 70.6\% to 71.2\%, which we take to be a sign of overfitting. By contrast, the number of trees in the random forest and the number of variables considered at each split make little difference, every combination lying between 74.2\% and 75.1\%. The tuned random forest attains 100\% accuracy on the training data against 77.7\% on the validation data. A gap of this kind is to be expected of random forests, whose individual trees are grown deep, and the averaging of many such trees nonetheless yields the highest validation and test accuracy of all the models considered.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{tuning_heatmaps.png}
+\caption{Cross-validated accuracy (\%) on the training set for every combination of hyperparameters tried, for the random forest, gradient boosting, AdaBoost and the neural network. Darker cells indicate higher accuracy.}\label{fig:tuning}
+\end{figure}
+
+\paragraph{ROC curves.} The ROC curves of Figure~\ref{fig:roc} confirm the ranking obtained from accuracy. The random forest has the highest AUC (0.840), followed by the neural network (0.833) and gradient boosting (0.831); the next four models lie close together, between 0.814 and 0.824, and the decision tree has the lowest (0.771). The curve of the latter is visibly less smooth, because a tree of depth 5 can produce only a small number of distinct probabilities.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{roc_curves.png}
+\caption{ROC curves of the tuned Python models on the validation data.}\label{fig:roc}
+\end{figure}
+
+\paragraph{Cumulative response and lift.} Figure~\ref{fig:lift} shows the cumulative percentage response and the cumulative lift of each model on the validation set. In the tenth of the wines that each model rates most likely to be good, the lift lies between 1.46 (the decision tree) and 1.57 (gradient boosting); in the top fifth it lies between 1.40 and 1.53. Since good wines make up 62.6\% of the validation set, a lift of 1.5 means that about 94\% of the wines in that group are good. All the models other than the decision tree are close together on this measure, and a winery that wished to send to its tasters only the wines most likely to be good would find any of them of comparable use.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{lift_chart.png}
+\caption{Cumulative percentage response (left) and cumulative lift (right) of the tuned Python models on the validation set. The dashed line corresponds to random selection.}\label{fig:lift}
+\end{figure}
+
+\paragraph{Variable importance.} Both ensemble methods rank alcohol first and volatile acidity second (Figure~\ref{fig:importance}). Gradient boosting relies far more heavily on alcohol, to which it attributes 36\% of the total importance (and 20\% to volatile acidity), than does the random forest (15\% and 12\%), which distributes importance more evenly and places density third; in both, the type of wine is the least important variable. Under its tuned penalty ($C = 0.3$) the LASSO retains all 12 variables, the largest coefficients in absolute value being those of alcohol (0.94) and volatile acidity ($-0.84$) on the standardized inputs. As the penalty is strengthened, the variables leave the model in the reverse order of their importance: at $C = 0.01$ only volatile acidity and alcohol remain, and at $C = 0.003$ only alcohol, an ordering in agreement with the tree-based models.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{variable_importance.png}
+\caption{Variable importance of the random forest and gradient boosting models.}\label{fig:importance}
+\end{figure}
+
+Importance measures say how much a model uses a variable, but not in what direction. Figure~\ref{fig:pdp} supplies the direction for the two leading variables, by means of the partial dependence of the tuned gradient boosting model: the average predicted probability that a wine is good as one variable is varied while the others keep their observed values. The predicted probability rises from about 0.46 at an alcohol content of 9\% to about 0.87 above 12\%, and falls from about 0.80 at a volatile acidity of 0.16~g/L to about 0.38 at 0.69~g/L. The joint surface on the right shows that the two effects compound one another. A wine low in alcohol and high in volatile acidity has a predicted probability of about 0.25, and one high in alcohol and low in volatile acidity a probability above 0.8. The steps in each curve reflect the construction of the model from trees, each of which divides a variable at a finite number of thresholds.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{partial_dependence.png}
+\caption{Partial dependence of the predicted probability of a good wine on alcohol (left), on volatile acidity (center), and on both together (right), from the tuned gradient boosting model. The ticks along the horizontal axes mark the deciles of the data.}\label{fig:pdp}
+\end{figure}
+
+These rankings agree closely with those obtained in SAS (Table~\ref{tab:sas_importance}). In all three SAS models, as in both Python ensembles, alcohol is the most important variable and volatile acidity the second. Density ranks third in the random forests of both programs. And in both programs the type of wine is the least important variable, contributing little or nothing once the chemical measurements are known. That two independent implementations, estimated on different partitions of the data, arrive at the same ordering lends some confidence that it reflects the data rather than the peculiarities of a particular algorithm.
+
+\subsection{SAS versus Python}
+Table~\ref{tab:sas_vs_python} sets the validation accuracy of each model in SAS beside that of the corresponding tuned model in Python.
+
+\begin{table}[H]
+\centering
+\caption{Validation accuracy of the same models in SAS Enterprise Miner and in Python.}\label{tab:sas_vs_python}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{SAS} & \textbf{Python} & \textbf{Difference} \\
+\midrule
+Random forest & 75.2\% & 77.7\% & $+2.5$ \\
+Gradient boosting & 75.0\%$^{\dagger}$ & 76.8\% & $+1.8$ \\
+Neural network & 74.7\%$^{\dagger}$ & 77.5\% & $+2.8$ \\
+Logistic regression & 74.2\% & 75.6\% & $+1.4$ \\
+Decision tree & 74.2\% & 73.2\% & $-1.0$ \\
+$k$-nearest neighbors & 71.0\% & 74.6\% & $+3.6$ \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^{\dagger}$ See the note to Table~\ref{tab:sas_perf}. Difference = Python $-$ SAS, in points.}
+\end{tabular}
+\end{table}
+
+The two programs agree on the principal conclusion: in both, the random forest is the most accurate model, with a validation accuracy of 75.2\% in SAS and 77.7\% in Python. They agree also that the single decision tree and $k$-nearest neighbors are among the weakest models. The Python models are, however, generally the more accurate, by between 1.4 and 3.6 points, the decision tree being the one exception, for the SAS tree is more accurate by 1.0 point. Where the accuracies of the same method differ between the programs, several causes may be distinguished. The first is the random draw of the partition. The two programs use the same proportions, but each draws its own sample, so that the training and validation sets contain different wines, and with validation sets of about 1,600 wines a difference of a percentage point or so may arise from the draw alone. The second is the difference in default settings. The SAS decision tree is grown and pruned by the rules of the Decision Tree node and has eight leaves, at depths of up to five, whereas the Python tree was restricted by tuning to a depth of five without pruning. The third is that the same method is implemented differently in the two programs: the HP Forest and \texttt{RandomForestClassifier}, or memory-based reasoning and \texttt{KNeighborsClassifier}, follow different algorithms and defaults. The fourth is that the Python models were tuned by cross-validation, whereas the SAS models are compared as estimated; the gains from tuning reported above (2.2 points for $k$-nearest neighbors and 2.3 for the neural network) are of the same order as the differences between the programs for those two models. Differences of one or two points should therefore not be taken as evidence that either program is superior.
+
+\subsection{Final model}
+We select the random forest as the final model. In Python it has the highest validation accuracy (77.7\%), the highest AUC (0.840) and the highest specificity (64.3\%); on the held-out test set it retains an accuracy of 77.1\%, losing less than any other model; and it proved insensitive to the number of trees and to the number of variables considered at each split, which is evidence of its stability. Its principal drawback is that it is harder to explain than a single tree or a logistic regression, although its variable importance indicates which measurements drive its predictions. The choice is confirmed by SAS Enterprise Miner, in which the HP Forest is likewise the most accurate of the seven models, with a validation accuracy of 75.2\%.
+
+\subsection{Comments on our effort}
+Tuning yielded gains that were real but unevenly distributed: 4.5 points for the decision tree, whose complexity it controlled, and more than 2 points for the neural network and $k$-nearest neighbors, but nothing of consequence for the ensembles and the regressions, whose default settings were already close to the best. That no model exceeds approximately 78\% on the validation set, or 77\% on the test set, suggests that the chemical measurements alone do not fully account for the way in which tasters score a wine. The scores are in part subjective, and wines scored 5 and 6 are probably very similar, so that the boundary between ``good'' and ``not good'' is not sharply defined.
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+We have examined whether a wine's rating as good (a quality score of at least 6) can be predicted from eleven chemical measurements and its type, using 5,320 wines from the UCI Wine Quality data. Having cleaned the data, we built seven families of models in SAS Enterprise Miner and tuned eight models in Python, and compared them by accuracy, ROC curves and lift. The random forest was the best model in both programs, with a validation accuracy of 77.7\%, an AUC of 0.840 and a test accuracy of 77.1\% in Python, and a validation accuracy of 75.2\% in SAS, well above the baseline of about 62.6\%. Alcohol and volatile acidity were the most important variables in every method of both programs.
+
+Several extensions suggest themselves. The target might be defined differently, either by predicting the full quality score as a regression problem or by predicting only the very good wines (quality $\geq 7$), although the latter definition would render the target unbalanced. Red and white wines might be modeled separately, since their chemistry differs. A larger set of hyperparameters might be tuned, such as the depth of the trees within gradient boosting or the learning rate of the neural network, with a finer grid or a randomized search. Finally, information not contained in these data, such as the grape variety, the price or the vintage, would very probably improve the predictions.
+
+% =====================================================================
+\bibliographystyle{plainnat}
+\begin{thebibliography}{9}
+\bibitem[Breiman(2001)]{breiman2001} L.~Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.
+\bibitem[Cortez et~al.(2009a)]{cortez2009} P.~Cortez, A.~Cerdeira, F.~Almeida, T.~Matos, and J.~Reis. Modeling wine preferences by data mining from physicochemical properties. \emph{Decision Support Systems}, 47(4):547--553, 2009.
+\bibitem[Cortez et~al.(2009b)]{cortez2009data} P.~Cortez, A.~Cerdeira, F.~Almeida, T.~Matos, and J.~Reis. Wine Quality [data set]. UCI Machine Learning Repository, 2009. \url{https://doi.org/10.24432/C56S3T}.
+\bibitem[Freund and Schapire(1997)]{freund1997} Y.~Freund and R.~E. Schapire. A decision-theoretic generalization of on-line learning and an application to boosting. \emph{Journal of Computer and System Sciences}, 55(1):119--139, 1997.
+\bibitem[Friedman(2001)]{friedman2001} J.~H. Friedman. Greedy function approximation: A gradient boosting machine. \emph{The Annals of Statistics}, 29(5):1189--1232, 2001.
+\bibitem[James et~al.(2021)]{james2021} G.~James, D.~Witten, T.~Hastie, and R.~Tibshirani. \emph{An Introduction to Statistical Learning}. Springer, 2nd edition, 2021.
+\bibitem[Pedregosa et~al.(2011)]{pedregosa2011} F.~Pedregosa et~al. Scikit-learn: Machine learning in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\bibitem[SAS Institute(2018)]{sas2018} SAS Institute Inc. \emph{SAS Enterprise Miner 15.1: Reference Help}. SAS Institute Inc., Cary, NC, 2018.
+\bibitem[Tibshirani(1996)]{tibshirani1996} R.~Tibshirani. Regression shrinkage and selection via the lasso. \emph{Journal of the Royal Statistical Society: Series B}, 58(1):267--288, 1996.
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\section{Additional SAS Screenshots}
+\sasfig{sas_tree_lower}{The lower branches of the SAS decision tree: the final split on total sulfur dioxide.}
+
+\sasfig{sas_tree_results}{Results of the Decision Tree node: cumulative lift on the training and validation sets, leaf statistics, the treemap, and fit statistics.}
+
+\sasfig[0.75\linewidth]{sas_tree_importance}{Variable importance reported by the Decision Tree node.}
+
+\sasfig[0.8\linewidth]{sas_gb_importance}{Variable importance reported by the Gradient Boosting node.}
+
+\sasfig[0.8\linewidth]{sas_forest_importance}{Loss-reduction variable importance reported by the HP Forest node, measured by the Gini index and by the margin, on the training data, the out-of-bag observations and the validation set.}
+
+\sasfig{sas_score_rankings}{Mean predicted probability of a good wine by depth of the ranked list, for each SAS model.}
+
+\sasfig{sas_score_distribution}{Mean predicted and mean observed values by model score, for the HP Regression, HP Forest and Gradient Boosting nodes.}
+
+\section{Python Notebook}
+The complete code and its output are contained in two files submitted with this paper: the notebook \texttt{wine\_classification.ipynb}, and its HTML export, \texttt{wine\_classification.html}.
+
+\section{Statement on the Use of Artificial Intelligence}
+We used Claude (Anthropic) to assist in writing the Python code and in drafting parts of this paper, principally the exposition of the models and of the evaluation measures in Sections~\ref{sec:modeling} and~\ref{sec:eval}, and to typeset the paper in \LaTeX. The SAS Enterprise Miner analysis was carried out by the authors without the assistance of artificial intelligence. Examples of our requests were the following:
+\begin{enumerate}
+\item ``Write a scikit-learn notebook that tunes a decision tree, random forest, AdaBoost, gradient boosting, LASSO, KNN and a neural network with \texttt{GridSearchCV}, using the same 70/30 split as SAS.''
+\item ``Make sure the scaling is fit only on the training data.''
+\item ``Explain what the learning rate does in gradient boosting in simple words.''
+\end{enumerate}
+Several errors were found and corrected in the course of the work. First, the assistant initially specified the LASSO as \texttt{LogisticRegression} with \texttt{penalty="l1"}, a form deprecated in the current version of scikit-learn (1.9); it was replaced by the equivalent \texttt{l1\_ratio=1}. Second, in an early run (on a 70/30 partition) the best number of neighbors for KNN was 51, the largest value in the grid, so that the true optimum might have been larger; the values 71, 101 and 151 were added and the search repeated. The Python partition was later changed from 70/30 to 40/30/30, so as to match the partition used in SAS, and all the Python results were re-estimated. Third, the first draft of the paper stated that red and white wines contained a similar proportion of good wines and gave an incorrect correlation for alcohol (0.39); on checking the data, both statements were corrected (53\% as against 66\%, and 0.41). Finally, we verified that the validation data were used neither for scaling nor for tuning, since the scaler lies inside the pipeline and \texttt{GridSearchCV} draws only on the training set.

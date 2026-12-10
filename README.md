@@ -27,6 +27,18 @@
 |L|[LASSO vs. OLS](Assignments/LASSO_vs_OLS.html)|In-class - LASSO vs. Linear Regression ([notebook](Assignments/LASSO_vs_OLS.ipynb))|
 |LLM|[Three Stages of Training an LLM](LLM_Assignment/LLM_three_stages_slides.pdf)|LLM - Pre-training, SFT and DPO with SmolLM2-135M ([notebook](LLM_Assignment/smollm2_three_stages.ipynb), [OLMo 2 1B version for Colab](LLM_Assignment/olmo_three_stages.ipynb))|
 
+## MATH460 - Final Project
+
+**Predicting Wine Quality from Chemical Measurements: SAS Enterprise Miner vs. Python** (Carter Deslauriers and Nicolas Petrell)
+
+|Item|Link|
+|:-|:-|
+|Paper (PDF)|[paper.pdf](Math460_Final_Project/paper/paper.pdf) ([LaTeX source](Math460_Final_Project/paper/paper_body.tex))|
+|Slides|[Slide show](Math460_Final_Project/wine_classification.slides.html) (arrow keys to move, F for full screen)|
+|3D model animations|[Gallery of all 7 models](Math460_Final_Project/viz/index.html)|
+|Python notebook|[HTML](Math460_Final_Project/wine_classification.html) ([.ipynb](Math460_Final_Project/wine_classification.ipynb))|
+|Cleaned dataset|[wine_clean.csv](Math460_Final_Project/wine_clean.csv)|
+
 ## Archived
 
 The Imbalanced Learning material (Data-level, Hybrid-level, IBL general code, and Notes) has been moved to [Archive/](Archive/) and is being migrated to a separate repository.

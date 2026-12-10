@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdaBoost in 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<script>
+/*__DATA:ada__*/
+pageChrome({
+  title: "AdaBoost: each round slices the data once and focuses on its mistakes",
+  subtitle: "600 real training wines in 3D. Every round adds one stump, a single yes/no split, drawn as a slicing plane. " +
+            "Wines the model keeps getting wrong gain weight and grow, so the next stump pays attention to them. " +
+            "Hyperparameters shown: the number of rounds and the learning rate (1.0 here).",
+  legend: "Dot size = the wine's weight in the next round &middot; plane = a stump on one of the three axes shown"
+});
+
+const { scene, onTick } = initScene({ camPos: [12, 7, 14], target: [0, 0, 0], autoRotate: 0.5 });
+const S = 1.55, LIM = 5.2, disp = v => Math.max(-LIM, Math.min(LIM, v * S));
+scene.add(axisBox(2 * LIM, DATA.axes));
+
+const n = DATA.points.length, GOOD = hexToRGB(COLORS.GOOD), BAD = hexToRGB(COLORS.BAD);
+const pos = [], col = [], size = [];
+DATA.points.forEach(([a, b, c, g]) => { pos.push(disp(a), disp(b), disp(c)); col.push(...(g ? GOOD : BAD)); size.push(0.3); });
+const cloud = makePoints(pos, col, size, { opacity: 0.85 }); scene.add(cloud);
+const sizeAttr = cloud.geometry.attributes.size;
+const sizeFor = w => Math.min(1.6, 0.16 + 0.26 * Math.sqrt(w));
+
+// planes for the stumps
+const planes = [];
+function planeFor(stump) {
+  const ax = DATA.axis_features.indexOf(stump.feature);
+  if (ax < 0) return null;
+  const v = disp((stump.threshold - DATA.mean[ax]) / DATA.sd[ax]);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * LIM, 2 * LIM),
+    new THREE.MeshBasicMaterial({ color: COLORS.STRUCT, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),
+    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+  m.add(edge);
+  if (ax === 0) { m.rotation.y = Math.PI / 2; m.position.x = v; }
+  if (ax === 1) { m.rotation.x = Math.PI / 2; m.position.y = v; }
+  if (ax === 2) { m.position.z = v; }
+  scene.add(m);
+  return { m, edge, born: clock };
+}
+
+// panel: round, stump, and the accuracy curve over all 400 rounds
+const pnl = panel(`<h2>Round <span id="rnd">0</span> of ${DATA.stumps.length} shown</h2>
+  <div id="stump" style="min-height:58px;color:#c9d3e6;line-height:1.5"></div>
+  <div style="margin-top:8px;color:#9aa6bf">Validation accuracy after each of the 400 rounds</div>
+  <canvas id="curve" width="440" height="200" style="width:220px;height:100px;margin-top:4px"></canvas>
+  <div id="accnow" style="color:#9aa6bf"></div>`);
+const cv = document.getElementById("curve"), cx = cv.getContext("2d");
+function drawCurve(r) {
+  const A = DATA.staged_accuracy, lo = Math.min(...A) - 0.01, hi = Math.max(...A) + 0.01;
+  cx.clearRect(0, 0, 440, 200);
+  cx.strokeStyle = "rgba(255,255,255,.12)"; cx.strokeRect(0, 0, 440, 200);
+  cx.strokeStyle = CSS.STRUCT; cx.lineWidth = 3; cx.beginPath();
+  A.forEach((a, i) => { const x = i / (A.length - 1) * 440, y = 200 - (a - lo) / (hi - lo) * 200; i ? cx.lineTo(x, y) : cx.moveTo(x, y); });
+  cx.stroke();
+  if (r > 0) {
+    const i = r - 1, x = i / (A.length - 1) * 440, y = 200 - (A[i] - lo) / (hi - lo) * 200;
+    cx.fillStyle = CSS.GOLD; cx.beginPath(); cx.arc(x, y, 9, 0, Math.PI * 2); cx.fill();
+    document.getElementById("accnow").innerHTML = `after round ${r}: ${pct(A[i])} &middot; after 400: ${pct(A[A.length - 1])}`;
+  }
+}
+
+let round = 0, clock = 0, roundStart = 0, prevW = DATA.weights[0], nextW = DATA.weights[0];
+const ROUND = 1400, HOLD_END = 3000;
+function goRound(r) {
+  round = r; roundStart = clock;
+  if (r === 0) {
+    planes.forEach(p => scene.remove(p.m)); planes.length = 0;
+    prevW = nextW = DATA.weights[0];
+    document.getElementById("stump").innerHTML = "Every wine starts with the same weight.";
+    setStatus("Round 0: all 600 wines count equally", "watch the misclassified wines grow as the rounds go by");
+  } else {
+    const s = DATA.stumps[r - 1];
+    const p = planeFor(s); if (p) planes.push(p);
+    prevW = DATA.weights[r - 1]; nextW = DATA.weights[r];
+    const big = nextW.filter(w => w > 2).length;
+    document.getElementById("stump").innerHTML = `Stump ${r}: is <b>${PRETTY[s.feature] || s.feature}</b> ≤ ${fmt3(s.threshold)}?<br>` +
+      `its say in the final vote (alpha): ${s.alpha.toFixed(2)}` + (p ? "" : `<br><span style="color:#9aa6bf">(not one of the three axes shown, so no plane)</span>`);
+    setStatus(`Round ${r}: ${big} of 600 wines now carry more than twice the average weight`,
+      "they are the ones the stumps so far keep getting wrong");
+  }
+  document.getElementById("rnd").textContent = r;
+  drawCurve(r);
+}
+VIZ.onNext = () => goRound(round >= DATA.stumps.length ? 0 : round + 1);
+
+onTick(d => {
+  clock += d;
+  const el = clock - roundStart, f = easeInOut(el / 900);
+  for (let i = 0; i < n; i++) sizeAttr.array[i] = sizeFor(prevW[i] + (nextW[i] - prevW[i]) * f);
+  sizeAttr.needsUpdate = true;
+  planes.forEach((p, k) => {
+    const age = clock - p.born, newest = k === planes.length - 1;
+    const target = newest ? 0.22 : Math.max(0.03, 0.12 - 0.012 * (planes.length - 1 - k));
+    p.m.material.opacity = Math.min(target, age / 400 * target);
+    p.edge.material.opacity = newest ? 0.7 : 0.15;
+  });
+  if (round < DATA.stumps.length && el > ROUND) goRound(round + 1);
+  else if (round >= DATA.stumps.length && el > HOLD_END) goRound(0);
+});
+
+goRound(0);
+</script>
+</body>
+</html>

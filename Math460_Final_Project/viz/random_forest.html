@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Forest in 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<script>
+const DATA = {"trees":[{"depth":22,"leaves":374},{"depth":21,"leaves":381},{"depth":25,"leaves":372},{"depth":20,"leaves":376},{"depth":22,"leaves":370},{"depth":21,"leaves":369},{"depth":18,"leaves":400},{"depth":21,"leaves":340},{"depth":22,"leaves":379},{"depth":18,"leaves":364},{"depth":24,"leaves":394},{"depth":22,"leaves":359},{"depth":23,"leaves":381},{"depth":19,"leaves":378},{"depth":22,"leaves":383},{"depth":21,"leaves":360},{"depth":22,"leaves":379},{"depth":21,"leaves":380},{"depth":22,"leaves":387},{"depth":21,"leaves":394},{"depth":19,"leaves":355},{"depth":21,"leaves":358},{"depth":23,"leaves":394},{"depth":19,"leaves":385}],"queries":[{"label":0,"pred":0,"votes":[0,1,0,0,0,0,1,1,1,0,0,0,1,0,1,1,0,0,0,0,0,1,0,1],"total_good":118,"n_trees":300,"alcohol":9.3,"volatile_acidity":0.52},{"label":1,"pred":1,"votes":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"total_good":295,"n_trees":300,"alcohol":12.5,"volatile_acidity":0.27},{"label":0,"pred":1,"votes":[1,1,1,1,0,0,0,1,1,0,1,1,0,1,0,0,1,1,0,0,0,1,1,0],"total_good":195,"n_trees":300,"alcohol":11.4,"volatile_acidity":0.27},{"label":1,"pred":1,"votes":[0,0,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1],"total_good":249,"n_trees":300,"alcohol":10.6,"volatile_acidity":0.18},{"label":0,"pred":0,"votes":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,1,0,1,1],"total_good":65,"n_trees":300,"alcohol":9.4,"volatile_acidity":0.38},{"label":1,"pred":1,"votes":[1,1,1,1,0,0,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1],"total_good":246,"n_trees":300,"alcohol":11.0,"volatile_acidity":0.31},{"label":0,"pred":0,"votes":[0,0,0,1,0,0,0,1,1,0,1,0,1,1,1,0,0,1,1,1,0,1,1,0],"total_good":113,"n_trees":300,"alcohol":10.0,"volatile_acidity":0.26},{"label":1,"pred":1,"votes":[1,0,0,1,1,0,0,1,1,0,0,0,0,1,0,0,1,0,1,1,0,0,0,1],"total_good":168,"n_trees":300,"alcohol":9.5,"volatile_acidity":0.49},{"label":1,"pred":1,"votes":[0,1,1,1,1,1,1,0,0,1,1,0,0,1,1,1,0,1,1,1,1,1,1,1],"total_good":199,"n_trees":300,"alcohol":9.2,"volatile_acidity":0.26},{"label":1,"pred":1,"votes":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,0,1,1],"total_good":279,"n_trees":300,"alcohol":12.2,"volatile_acidity":0.32},{"label":1,"pred":1,"votes":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1],"total_good":292,"n_trees":300,"alcohol":11.3,"volatile_acidity":0.21},{"label":1,"pred":1,"votes":[0,1,0,0,0,1,1,1,1,0,0,1,1,1,1,1,1,1,0,1,1,0,1,0],"total_good":196,"n_trees":300,"alcohol":10.3,"volatile_acidity":0.27},{"label":0,"pred":0,"votes":[0,0,0,1,0,0,0,0,0,1,1,0,0,1,0,0,0,0,1,1,0,0,0,0],"total_good":97,"n_trees":300,"alcohol":9.5,"volatile_acidity":0.52},{"label":0,"pred":1,"votes":[0,0,1,0,0,0,0,1,0,1,1,1,0,1,0,0,1,1,1,0,1,0,0,0],"total_good":168,"n_trees":300,"alcohol":9.0,"volatile_acidity":0.425},{"label":1,"pred":1,"votes":[1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"total_good":285,"n_trees":300,"alcohol":11.7,"volatile_acidity":0.31},{"label":1,"pred":1,"votes":[1,0,1,1,1,1,0,1,0,1,1,1,1,0,0,0,1,1,0,0,0,0,0,0],"total_good":157,"n_trees":300,"alcohol":9.8,"volatile_acidity":0.63},{"label":0,"pred":0,"votes":[0,0,1,0,1,0,0,1,0,1,1,0,0,0,0,0,1,0,1,0,1,0,1,0],"total_good":129,"n_trees":300,"alcohol":8.9,"volatile_acidity":0.37},{"label":0,"pred":0,"votes":[0,0,0,1,1,1,0,1,0,1,1,1,1,0,1,0,1,0,0,0,0,0,0,1],"total_good":116,"n_trees":300,"alcohol":9.8,"volatile_acidity":0.36},{"label":1,"pred":1,"votes":[1,1,0,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"total_good":263,"n_trees":300,"alcohol":9.7,"volatile_acidity":0.19},{"label":1,"pred":0,"votes":[1,0,1,1,0,0,1,0,0,1,0,1,0,1,1,0,1,0,0,0,0,0,1,1],"total_good":106,"n_trees":300,"alcohol":9.5,"volatile_acidity":0.43},{"label":0,"pred":0,"votes":[0,0,1,0,0,0,0,0,1,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0],"total_good":35,"n_trees":300,"alcohol":9.4,"volatile_acidity":0.66},{"label":1,"pred":1,"votes":[1,1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,0,1,1,1,1,1,0,1],"total_good":244,"n_trees":300,"alcohol":10.9,"volatile_acidity":0.25},{"label":1,"pred":1,"votes":[1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1],"total_good":283,"n_trees":300,"alcohol":12.2,"volatile_acidity":0.25},{"label":1,"pred":1,"votes":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1],"total_good":283,"n_trees":300,"alcohol":12.4,"volatile_acidity":0.41},{"label":1,"pred":1,"votes":[0,0,1,0,1,1,0,0,1,1,1,1,0,1,1,0,0,1,1,1,1,0,1,0],"total_good":229,"n_trees":300,"alcohol":10.5,"volatile_acidity":0.28},{"label":0,"pred":0,"votes":[1,1,0,1,0,0,0,1,0,1,1,1,0,0,0,0,0,0,1,0,1,0,0,0],"total_good":89,"n_trees":300,"alcohol":9.1,"volatile_acidity":0.39},{"label":0,"pred":0,"votes":[0,0,0,0,1,0,1,1,0,0,0,1,1,0,1,1,0,0,1,1,1,0,1,1],"total_good":143,"n_trees":300,"alcohol":9.8,"volatile_acidity":0.34},{"label":1,"pred":1,"votes":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"total_good":292,"n_trees":300,"alcohol":12.1,"volatile_acidity":0.23},{"label":0,"pred":0,"votes":[1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],"total_good":139,"n_trees":300,"alcohol":8.6,"volatile_acidity":0.24},{"label":0,"pred":0,"votes":[1,0,1,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0],"total_good":38,"n_trees":300,"alcohol":9.2,"volatile_acidity":0.935}],"val_accuracy":0.7788};
+pageChrome({
+  title: "Random forest: many trees vote on one wine",
+  subtitle: "24 real trees from the tuned forest (it has 300). The gold wine is shown to every tree; each tree answers good or " +
+            "not good and sends its vote to the ballot in the middle. Hyperparameters shown: the number of trees (300) and the " +
+            "number of variables each split may consider (2), which makes the trees different from each other.",
+  legend: "Taller tree = deeper tree &middot; the center columns count the votes of the 24 trees shown"
+});
+
+const { scene, onTick } = initScene({ camPos: [0, 8.5, 20], target: [0, 1.8, 0], autoRotate: 0.6 });
+const T = DATA.trees.length, R = 8.5;
+const maxDepth = Math.max(...DATA.trees.map(t => t.depth));
+
+// ground ring
+const ring = new THREE.Mesh(new THREE.RingGeometry(R - 0.05, R + 0.05, 96),
+  new THREE.MeshBasicMaterial({ color: COLORS.STRUCT, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+ring.rotation.x = -Math.PI / 2; scene.add(ring);
+
+// the trees: trunk + layered canopy, height from the tree's real depth
+const trees = DATA.trees.map((t, i) => {
+  const ang = (i / T) * Math.PI * 2, x = Math.cos(ang) * R, z = Math.sin(ang) * R;
+  const h = 2 + 3.5 * t.depth / maxDepth;
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, h * 0.35, 8),
+    new THREE.MeshStandardMaterial({ color: 0x55607a }));
+  trunk.position.y = h * 0.175; g.add(trunk);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x2a3550, emissive: 0x000000, emissiveIntensity: 1, roughness: 0.6,
+    transparent: true, opacity: 0.95 });
+  [0, 1, 2].forEach(k => {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.75 - 0.17 * k, h * 0.38, 10), mat);
+    c.position.y = h * (0.42 + 0.2 * k); g.add(c);
+  });
+  const glow = makeGlow(0xffffff, 3.2, 0); glow.position.y = h * 0.65; g.add(glow);
+  const lab = makeText(`depth ${t.depth}`, { size: 0.28, color: "#7f8aa3" }); lab.position.y = -0.4; g.add(lab);
+  scene.add(g);
+  return { g, mat, glow, top: new THREE.Vector3(x, h * 0.65, z) };
+});
+
+// ballot: two growing columns in the middle
+const colGood = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1, 0.9),
+  new THREE.MeshStandardMaterial({ color: COLORS.GOOD, emissive: COLORS.GOOD, emissiveIntensity: 0.5 }));
+const colBad = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1, 0.9),
+  new THREE.MeshStandardMaterial({ color: COLORS.BAD, emissive: COLORS.BAD, emissiveIntensity: 0.5 }));
+colGood.position.x = -0.7; colBad.position.x = 0.7; scene.add(colGood, colBad);
+const UNIT = 0.32;
+function setColumns(g, b) {
+  colGood.scale.y = Math.max(0.001, g * UNIT); colGood.position.y = g * UNIT / 2;
+  colBad.scale.y = Math.max(0.001, b * UNIT); colBad.position.y = b * UNIT / 2;
+}
+
+// gold wine hovering above the ballot, beams to the trees, vote particles flying back
+const gold = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 16),
+  new THREE.MeshStandardMaterial({ color: COLORS.GOLD, emissive: COLORS.GOLD, emissiveIntensity: 0.9 }));
+const goldGlow = makeGlow(COLORS.GOLD, 3, 0.9);
+gold.position.set(0, 6.5, 0); scene.add(gold, goldGlow);
+const beamGeo = new THREE.BufferGeometry();
+beamGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(T * 6), 3));
+const beams = new THREE.LineSegments(beamGeo, new THREE.LineBasicMaterial({ color: COLORS.GOLD, transparent: true,
+  opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+scene.add(beams);
+const flyers = trees.map(() => { const s = makeGlow(0xffffff, 0.9, 0); scene.add(s); return s; });
+
+const pnl = panel(""); const setVotes = voteBars(pnl, "Votes of the 24 trees shown");
+pnl.insertAdjacentHTML("beforeend", `<div id="all300" style="margin-top:12px;color:#9aa6bf;line-height:1.6"></div>`);
+
+let qi = 0, q = null, shown = 0, correct = 0;
+const ASK = 1300, VOTE = 1800, HOLD = 2800;
+function startQuery() {
+  const Q = DATA.queries[qi % DATA.queries.length];
+  q = { ...Q, t: 0, phase: "ask", good: 0, bad: 0, arrived: new Array(T).fill(false) };
+  trees.forEach(t => { t.mat.emissive.set(0x000000); t.glow.material.opacity = 0; });
+  flyers.forEach(f => f.material.opacity = 0);
+  setColumns(0, 0); setVotes(0, 0, T);
+  document.getElementById("all300").innerHTML = "";
+  setStatus(`Wine ${qi % DATA.queries.length + 1}: alcohol ${Q.alcohol}%, volatile acidity ${Q.volatile_acidity} g/L`,
+    "showing the wine to every tree&hellip;");
+}
+VIZ.onNext = () => { qi++; startQuery(); };
+
+onTick((d, now) => {
+  if (!q) return;
+  q.t += d;
+  goldGlow.position.copy(gold.position); goldGlow.scale.setScalar(3 + 0.5 * Math.sin(now / 220));
+  const pa = beamGeo.attributes.position.array;
+  if (q.phase === "ask") {
+    // beams reach out to the trees one after another
+    const reach = Math.min(1, q.t / ASK) * T;
+    for (let i = 0; i < T; i++) {
+      const f = Math.max(0, Math.min(1, reach - i)), tip = gold.position.clone().lerp(trees[i].top, f);
+      pa.set([gold.position.x, gold.position.y, gold.position.z, tip.x, tip.y, tip.z], i * 6);
+      if (f >= 1 && !q.arrived[i]) {
+        q.arrived[i] = true;
+        const v = q.votes[i], col = v ? COLORS.GOOD : COLORS.BAD;
+        trees[i].mat.emissive.set(col); trees[i].mat.emissiveIntensity = 0.55;
+        trees[i].glow.material.color.set(col); trees[i].glow.material.opacity = 0.75;
+      }
+    }
+    beamGeo.attributes.position.needsUpdate = true; beams.material.opacity = 0.5;
+    if (q.t > ASK) { q.phase = "vote"; q.t = 0; }
+  } else if (q.phase === "vote") {
+    beams.material.opacity = Math.max(0, 0.5 - q.t / 800);
+    let g = 0, b = 0;
+    trees.forEach((t, i) => {
+      const delay = (i / T) * 700, f = easeInOut((q.t - delay) / 900);
+      const v = q.votes[i];
+      if (f <= 0) return;
+      const dest = new THREE.Vector3(v ? -0.7 : 0.7, 0.5, 0);
+      flyers[i].material.color.set(v ? COLORS.GOOD : COLORS.BAD);
+      flyers[i].material.opacity = f < 1 ? 1 : 0;
+      flyers[i].position.copy(t.top).lerp(dest, f).add(new THREE.Vector3(0, Math.sin(Math.PI * f) * 3, 0));
+      if (f >= 1) v ? g++ : b++;
+    });
+    setColumns(g, b); setVotes(g, b, T);
+    if (q.t > VOTE) {
+      q.phase = "hold"; q.t = 0;
+      const pred = q.pred, ok = pred === q.label;   // scikit-learn's own prediction (it averages the trees' probabilities)
+      shown++; if (ok) correct++;
+      document.getElementById("all300").innerHTML =
+        `All ${q.n_trees} trees: <b class="green">${q.total_good} good</b>, <b class="red">${q.n_trees - q.total_good} not good</b>`;
+      setStatus(`The forest says <span class="${pred ? "green" : "red"}">${pred ? "GOOD" : "NOT GOOD"}</span> (${q.total_good} of ${q.n_trees} votes)`
+        + ` &middot; actually <b class="${q.label ? "green" : "red"}">${q.label ? "good" : "not good"}</b> ${ok ? "&#10003;" : "&#10007;"}`,
+        `forest accuracy on the validation set: ${pct(DATA.val_accuracy)} &middot; tried so far: ${correct} of ${shown} correct`);
+    }
+  } else if (q.t > HOLD) { qi++; startQuery(); }
+});
+
+startQuery();
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-Nearest Neighbors in 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<script>
+/*__DATA:knn__*/
+pageChrome({
+  title: "K-nearest neighbors: a new wine asks its k most similar wines",
+  subtitle: "1,500 real training wines placed in 3D by alcohol, volatile acidity and density. A new wine (gold) drops in; " +
+            "a search sphere grows until it holds k neighbors, and they vote. Hyperparameter shown: k, the number of neighbors " +
+            "(small k follows noise, large k smooths it out).",
+  legend: "A 3-D picture: the tuned model in the paper uses all 12 variables, with k = 51."
+});
+
+const { scene, onTick } = initScene({ camPos: [11, 7, 15], target: [0, 0, 0], autoRotate: 0.5 });
+const S = 1.55, LIM = 5.2;                              // 1 standard deviation = 1.55 units; box half-size
+const disp = v => Math.max(-LIM, Math.min(LIM, v * S));
+scene.add(axisBox(2 * LIM, DATA.axes));
+
+const P = DATA.points.map(([a, b, c, g]) => ({ z: [a, b, c], g, p: new THREE.Vector3(disp(a), disp(b), disp(c)) }));
+const GOOD = hexToRGB(COLORS.GOOD), BAD = hexToRGB(COLORS.BAD);
+(function cloud() {
+  const pos = [], col = [], size = [];
+  P.forEach(q => { pos.push(q.p.x, q.p.y, q.p.z); col.push(...(q.g ? GOOD : BAD)); size.push(0.26); });
+  scene.add(makePoints(pos, col, size, { opacity: 0.75 }));
+})();
+
+// the new wine, the search sphere, neighbor highlights and lines
+const gold = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16),
+  new THREE.MeshStandardMaterial({ color: COLORS.GOLD, emissive: COLORS.GOLD, emissiveIntensity: 0.9 }));
+const goldGlow = makeGlow(COLORS.GOLD, 2.2, 0.9);
+scene.add(gold, goldGlow);
+const sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false }));
+const sphereWire = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14),
+  new THREE.MeshBasicMaterial({ color: COLORS.GOLD, wireframe: true, transparent: true, opacity: 0.12, depthWrite: false }));
+scene.add(sphere, sphereWire);
+const MAXK = 51;
+const halos = Array.from({ length: MAXK }, () => { const s = makeGlow(0xffffff, 0.9, 0); scene.add(s); return s; });
+const lineGeo = new THREE.BufferGeometry();
+lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(MAXK * 6), 3));
+lineGeo.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(MAXK * 6), 3));
+const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true,
+  opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+scene.add(lines);
+
+const pnl = panel(""); const setVotes = voteBars(pnl, "The vote");
+pnl.insertAdjacentHTML("beforeend", `<div id="kinfo" style="margin-top:10px;color:#9aa6bf"></div>`);
+
+let k = 51, qi = 0, q = null, shown = 0, correct = 0;
+DATA.k_options.forEach(kk => {
+  const b = addButton(`k = ${kk}`, () => { k = kk; startQuery(); }, "k");
+  if (kk === 51) b.classList.add("on");
+});
+
+function startQuery() {
+  const [a, b, c, g] = DATA.queries[qi % DATA.queries.length];
+  const nn = P.map((p, i) => ({ i, d: Math.hypot(p.z[0] - a, p.z[1] - b, p.z[2] - c) })).sort((x, y) => x.d - y.d).slice(0, k);
+  q = { g, z: [a, b, c], at: new THREE.Vector3(disp(a), disp(b), disp(c)), nn, t: 0, phase: "drop", cap: 0 };
+  halos.forEach(h => h.material.opacity = 0);
+  lineGeo.setDrawRange(0, 0);
+  setVotes(0, 0, k);
+  document.getElementById("kinfo").innerHTML = `k = ${k}: the ${k} closest wine${k > 1 ? "s" : ""} vote`;
+  setStatus(`New wine ${qi % DATA.queries.length + 1}: where does it land?`, "dropping into the cloud&hellip;");
+}
+VIZ.onNext = () => { qi++; startQuery(); };
+
+const DROP = 800, SEARCH = 1700, HOLD = 2600;
+onTick((d, now) => {
+  if (!q) return;
+  q.t += d;
+  const target = q.at;
+  if (q.phase === "drop") {
+    const e = easeOut(q.t / DROP);
+    gold.position.set(target.x, target.y + (1 - e) * 9, target.z);
+    sphere.scale.setScalar(0.001); sphereWire.scale.setScalar(0.001);
+    if (q.t > DROP) { q.phase = "search"; q.t = 0; }
+  } else {
+    gold.position.copy(target);
+  }
+  goldGlow.position.copy(gold.position);
+  goldGlow.scale.setScalar(2 + 0.4 * Math.sin(now / 200));
+
+  if (q.phase === "search" || q.phase === "verdict") {
+    const R = q.nn[q.nn.length - 1].d, r = q.phase === "search" ? R * easeOut(q.t / SEARCH) : R;
+    sphere.position.copy(target); sphereWire.position.copy(target);
+    sphere.scale.setScalar(Math.max(0.001, r * S)); sphereWire.scale.setScalar(Math.max(0.001, r * S));
+    let cap = 0; while (cap < q.nn.length && q.nn[cap].d <= r + 1e-9) cap++;
+    if (cap !== q.cap) {
+      const pa = lineGeo.attributes.position.array, ca = lineGeo.attributes.color.array;
+      let g = 0;
+      for (let j = 0; j < cap; j++) {
+        const p = P[q.nn[j].i], col = p.g ? GOOD : BAD; g += p.g;
+        halos[j].position.copy(p.p); halos[j].material.color.setRGB(...col); halos[j].material.opacity = 1;
+        pa.set([target.x, target.y, target.z, p.p.x, p.p.y, p.p.z], j * 6);
+        ca.set([...col, ...col], j * 6);
+      }
+      lineGeo.attributes.position.needsUpdate = true; lineGeo.attributes.color.needsUpdate = true;
+      lineGeo.setDrawRange(0, cap * 2);
+      setVotes(g, cap - g, k);
+      q.cap = cap; q.good = g;
+    }
+    if (q.phase === "search" && q.t > SEARCH) {
+      q.phase = "verdict"; q.t = 0;
+      const g = q.nn.reduce((s, n) => s + P[n.i].g, 0), pred = g / k > 0.5 ? 1 : 0, ok = pred === q.g;
+      setVotes(g, k - g, k);
+      shown++; if (ok) correct++;
+      setStatus(`Prediction: <span class="${pred ? "green" : "red"}">${pred ? "GOOD" : "NOT GOOD"}</span> (${g} of ${k} neighbors are good)`
+        + ` &middot; actually <b class="${q.g ? "green" : "red"}">${q.g ? "good" : "not good"}</b> ${ok ? "&#10003;" : "&#10007;"}`,
+        `alcohol ${(DATA.mean[0] + q.z[0] * DATA.sd[0]).toFixed(1)}% &middot; volatile acidity ${(DATA.mean[1] + q.z[1] * DATA.sd[1]).toFixed(2)} g/L`
+        + ` &middot; tried so far: ${correct} of ${shown} correct`);
+    }
+    if (q.phase === "verdict" && q.t > HOLD) { qi++; startQuery(); }
+  }
+});
+
+startQuery();
+</script>
+</body>
+</html>

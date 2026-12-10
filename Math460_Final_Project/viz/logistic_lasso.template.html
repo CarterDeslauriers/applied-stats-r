@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LASSO in 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<script>
+/*__DATA:lasso__*/
+pageChrome({
+  title: "Logistic regression and LASSO: turning up the penalty",
+  subtitle: "Left: the S-shaped probability surface of logistic regression over alcohol and volatile acidity (other measurements " +
+            "at typical values). Right: one bar per variable, its coefficient. As the LASSO penalty grows, coefficients shrink and " +
+            "snap to exactly zero, removing variables, and the surface flattens. Hyperparameter shown: the penalty strength (C = 1 / penalty).",
+  legend: "Bar up and green = raises the chance of good &middot; bar down and red = lowers it &middot; grey disc = removed (coefficient 0)"
+});
+
+const { scene, onTick } = initScene({ camPos: [-1, 7, 23], target: [-0.5, 0.8, 0], autoRotate: 0.15 });
+const F = DATA.features, G = DATA.grid.n, SPAN = 9, H = 4.5, OX = -7;
+const ia = F.indexOf("alcohol"), iv = F.indexOf("volatile_acidity");
+const [aLo, aHi] = DATA.grid.alcohol, [vLo, vHi] = DATA.grid.volatile_acidity;
+
+// ---------- probability surface, recomputed for any point on the LASSO path ----------
+const geo = new THREE.BufferGeometry();
+const P = new Float32Array(G * G * 3), C = new Float32Array(G * G * 3), idx = [];
+for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+  const k = i * G + j;
+  P[3 * k] = OX + (i / (G - 1) - 0.5) * SPAN; P[3 * k + 2] = (j / (G - 1) - 0.5) * SPAN;
+  if (i < G - 1 && j < G - 1) idx.push(k, k + 1, k + G, k + 1, k + G + 1, k + G);
+}
+geo.setAttribute("position", new THREE.BufferAttribute(P, 3));
+geo.setAttribute("color", new THREE.BufferAttribute(C, 3));
+geo.setIndex(idx);
+scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.5,
+  transparent: true, opacity: 0.93 })));
+scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.06 })));
+const grid = new THREE.GridHelper(SPAN, 10, COLORS.STRUCT, COLORS.STRUCT);
+grid.position.x = OX; grid.material.transparent = true; grid.material.opacity = 0.18; scene.add(grid);
+const half = new THREE.Mesh(new THREE.PlaneGeometry(SPAN, SPAN), new THREE.MeshBasicMaterial({ color: 0xffffff,
+  transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }));
+half.rotation.x = -Math.PI / 2; half.position.set(OX, H / 2, 0); scene.add(half);
+const lx = makeText(`alcohol ${aLo.toFixed(1)} → ${aHi.toFixed(1)}%`, { size: 0.42, color: "#9aa6bf" }); lx.position.set(OX, -0.6, SPAN / 2 + 1.1); scene.add(lx);
+const lz = makeText(`volatile acidity →`, { size: 0.42, color: "#9aa6bf" }); lz.position.set(OX - SPAN / 2 - 1.8, -0.6, 0); scene.add(lz);
+const ly = makeText("P(good) ↑", { size: 0.42, color: "#9aa6bf" }); ly.position.set(OX - SPAN / 2, H + 0.5, -SPAN / 2); scene.add(ly);
+
+const cGood = new THREE.Color(COLORS.GOOD), cBad = new THREE.Color(COLORS.BAD), tmp = new THREE.Color();
+function surfaceFor(coef, b) {
+  // the linear score from every variable except the two on the axes, held at their medians
+  let base = b;
+  F.forEach((f, j) => { if (j !== ia && j !== iv) base += coef[j] * (DATA.median[j] - DATA.mean[j]) / DATA.scale[j]; });
+  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+    const a = aLo + (aHi - aLo) * i / (G - 1), v = vLo + (vHi - vLo) * j / (G - 1), k = i * G + j;
+    const p = sigmoid(base + coef[ia] * (a - DATA.mean[ia]) / DATA.scale[ia] + coef[iv] * (v - DATA.mean[iv]) / DATA.scale[iv]);
+    P[3 * k + 1] = p * H;
+    tmp.copy(cBad).lerp(cGood, p); C[3 * k] = tmp.r; C[3 * k + 1] = tmp.g; C[3 * k + 2] = tmp.b;
+  }
+  geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; geo.computeVertexNormals();
+}
+
+// ---------- coefficient bars ----------
+// bars stand in a row from left to right, to the right of the surface; labels in two staggered rows below
+const BX0 = 1.6, STEPX = 0.9, BH = 3.2, maxC = Math.max(...DATA.path.flatMap(p => p.coef.map(Math.abs)));
+const bars = F.map((f, j) => {
+  const x = BX0 + j * STEPX;
+  const mat = new THREE.MeshStandardMaterial({ color: COLORS.GOOD, emissive: COLORS.GOOD, emissiveIntensity: 0.4 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1, 0.55), mat); m.position.set(x, 0, 0); scene.add(m);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 20), new THREE.MeshBasicMaterial({ color: 0x55607a }));
+  disc.position.set(x, 0, 0); scene.add(disc);
+  const t = makeText(PRETTY[f] || f, { size: 0.27, color: "#c9d3e6" });
+  t.position.set(x, -BH - 0.45 - (j % 2) * 0.45, 0); scene.add(t);
+  return { m, mat, disc };
+});
+const base = new THREE.Mesh(new THREE.PlaneGeometry(F.length * STEPX + 0.4, 1.2), new THREE.MeshBasicMaterial({
+  color: COLORS.STRUCT, transparent: true, opacity: 0.12, side: THREE.DoubleSide }));
+base.rotation.x = -Math.PI / 2; base.position.set(BX0 + (F.length - 1) * STEPX / 2, 0, 0); scene.add(base);
+const zeroLine = makeText("coefficient = 0", { size: 0.26, color: "#7f8aa3" });
+zeroLine.position.set(BX0 - 1.4, 0, 0); scene.add(zeroLine);
+function setBars(coef) {
+  coef.forEach((c, j) => {
+    const h = Math.abs(c) / maxC * BH, b = bars[j];
+    b.m.visible = Math.abs(c) > 1e-9; b.disc.visible = !b.m.visible;
+    b.m.scale.y = Math.max(0.001, h); b.m.position.y = c >= 0 ? h / 2 : -h / 2;
+    const col = c >= 0 ? COLORS.GOOD : COLORS.BAD; b.mat.color.set(col); b.mat.emissive.set(col);
+  });
+}
+
+// ---------- walking along the LASSO path ----------
+const path = DATA.path, last = path.length - 1;
+const pnl = panel(`<h2>Penalty</h2><div id="cinfo" style="line-height:1.7;color:#c9d3e6"></div>`);
+pnl.style.top = "128px"; pnl.style.transform = "none";   // keep the panel above the coefficient bars
+const slider = addSlider("penalty →", 0, last, 1, 0, v => { idx0 = last - v; from = to = path[idx0]; t = STEP; show(idx0); });
+let idx0 = last, dir = -1, from = path[last], to = path[last], t = 0, hold = 0;
+const STEP = 650;
+function show(i) {
+  const p = path[i], kept = p.coef.filter(c => c !== 0).length;
+  slider.value = last - i;
+  document.getElementById("cinfo").innerHTML =
+    `C = <b>${p.C < 0.01 ? p.C.toFixed(4) : p.C < 1 ? p.C.toFixed(3) : p.C.toFixed(1)}</b> (penalty = 1/C = ${(1 / p.C).toFixed(p.C < 1 ? 1 : 3)})<br>` +
+    `variables kept: <b>${kept} of ${F.length}</b><br>validation accuracy: <b>${pct(p.accuracy)}</b><br>` +
+    `<span style="color:#9aa6bf">tuned value in the paper: C = ${DATA.tuned_C} (${pct(DATA.val_accuracy)})</span>`;
+  setStatus(kept === 0 ? "Penalty so strong that every coefficient is zero: the model ignores the wine entirely"
+    : kept === F.length ? "Weak penalty: every variable is kept, as in plain logistic regression"
+    : `The penalty has removed ${F.length - kept} variable${F.length - kept > 1 ? "s" : ""}; ${kept} remain`,
+    kept > 0 && kept <= 3 ? "the last survivors are the variables that matter most" : "&nbsp;");
+}
+function step() {
+  if (idx0 + dir < 0 || idx0 + dir > last) dir = -dir;
+  from = path[idx0]; idx0 += dir; to = path[idx0]; t = 0; hold = 0; show(idx0);
+}
+VIZ.onNext = step;
+
+const curC = new Array(F.length).fill(0);
+onTick(d => {
+  if (t < STEP) {
+    t += d; const f = easeInOut(t / STEP);
+    for (let j = 0; j < F.length; j++) curC[j] = from.coef[j] + (to.coef[j] - from.coef[j]) * f;
+    const b = from.intercept + (to.intercept - from.intercept) * f;
+    setBars(curC); surfaceFor(curC, b);
+  } else {
+    hold += d;
+    if (hold > ((idx0 === 0 || idx0 === last) ? 2200 : 250)) step();
+  }
+});
+
+setBars(path[last].coef); surfaceFor(path[last].coef, path[last].intercept); show(last); t = STEP;
+</script>
+</body>
+</html>
